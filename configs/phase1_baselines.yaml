@@ -1,0 +1,39 @@
+# Phase 1: actuarial baselines. Nothing here may be tuned on test-company results.
+phase: 1
+seed: 20261216
+device: auto                      # cuda -> mps -> cpu (DeepTriangle only; other baselines are NumPy/CPU)
+phase0_config: configs/phase0_data.yaml
+vintages: [cas_1988_1997, cas_1998_2007]   # primary benchmark, out-of-time benchmark
+n_workers: 12                     # processes for the per-company baselines
+peer_pool: validation             # BF prior and DeepTriangle learn only from validation companies' upper triangles
+
+methods:
+  mack:
+    n_samples: 4000               # lognormal (normal if reserve <= 0) with Mack (1993) variance
+  odp_bootstrap:
+    n_boot: 1000
+  bf:
+    n_boot: 1000
+  bayes_csr:                      # Meyers CSR + hierarchical AY levels, NUTS (dense metric, Stan warm-up)
+    n_chains: 4
+    n_warmup: 1000
+    n_draws: 1000                 # per chain
+    max_depth: 10
+    target_accept: 0.95           # 0.8 left 1-25% divergent transitions on 12 validation triangles
+    settlement_trend: true
+    rhat_max: 1.05                # above: status warning (rank-normalised split R-hat of E[R_total|theta])
+    max_divergent_frac: 0.01      # above: status warning
+  deep_triangle:
+    hidden: 64
+    embed: 4
+    dropout: 0.1
+    lr: 0.001
+    weight_decay: 0.00001
+    batch_size: 128
+    max_epochs: 300
+    patience: 25
+    ensemble: 5
+    n_samples: 4000
+
+metrics:
+  levels: [0.75, 0.90, 0.95, 0.995]

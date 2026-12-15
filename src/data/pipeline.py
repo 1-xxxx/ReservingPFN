@@ -204,3 +204,13 @@ def load_targets(processed_dir: Path, vintage: str, line: str) -> dict[str, np.n
     """Evaluation truth. Only evaluation code may call this."""
     with np.load(Path(processed_dir) / vintage / "targets" / f"{line}.npz") as z:
         return {k: z[k] for k in z.files}
+
+
+def observed_triangles(processed_dir: Path, vintage: str, line: str) -> tuple[list[ObservedTriangle], np.ndarray]:
+    """Rebuild ObservedTriangle objects (and their split labels) from the frozen observed/ file."""
+    z = load_observed(processed_dir, vintage, line)
+    out = [
+        ObservedTriangle(vintage, line, int(g), z["ep_net"][k], z["paid_cum"][k], z["incurred_total"][k], z["bulk"][k])
+        for k, g in enumerate(z["grcode"])
+    ]
+    return out, z["split"]
