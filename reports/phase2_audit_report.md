@@ -229,3 +229,10 @@
 审核通过后，请回复放行口令：
 
 `APPROVE PHASE 2 -> START PHASE 3`
+
+## 13. 审核结论（2026-12-15，项目负责人 Jingxi）
+
+- 放行：`APPROVE PHASE 2 -> START PHASE 3`。负责人独立核查了 PPC 图、支撑集表、5 个随机合成样本和防泄露记录。
+- §11 决定：接受提交 `43feefd` / `0dae8ba` 冻结的先验，不再修改。已知缺口记录在案：R3 稀疏三角形覆盖不足；prodliab、othliab 低损失率的左尾覆盖不足；样本 4 所代表的“低衰减指数曲线 + 高个案准备金噪声”组合。后续按预登记的 R3 分层检验这些缺口的影响。
+- §8 Mac Studio 补测：进入 Phase 3 正式训练之前，先把最新代码推送到私有 GitHub，在 Mac Studio 上拉取，补跑 `scripts/bench_prior.py --report` 和全套 pytest，把 M4 Max 的吞吐量和测试结果写进 `reports/phase2_throughput.md` 和本报告 §8。
+- Phase 3 衔接（登记为 `docs/preregistration.md` R6）：ReservingPFN 的概率输出头（例如分箱 / Bar Distribution 的边界）的支撑集必须覆盖负准备金区间，与 Phase 1、Phase 2 保留追偿和负准备金的口径一致。Phase 3 架构设计完成后先停下来交负责人过目，再启动大规模预训练。
