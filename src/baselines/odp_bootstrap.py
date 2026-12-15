@@ -41,7 +41,7 @@ from src.baselines.base import (
     point_mass,
     require_observed,
 )
-from src.baselines.chain_ladder import LATEST, N, chain_ladder_factors, fit_chain_ladder, project
+from src.baselines.mack_cl import LATEST, N, chain_ladder_factors, fit_chain_ladder, project
 from src.data.schedule_p import LOWER_MASK, UPPER_MASK, ObservedTriangle
 
 N_PARAMS = 2 * N - 1

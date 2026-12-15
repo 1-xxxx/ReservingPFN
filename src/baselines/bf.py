@@ -23,7 +23,7 @@ import dataclasses
 import numpy as np
 
 from src.baselines.base import STATUS_FALLBACK, STATUS_OK, ReservePrediction, company_rng, require_observed
-from src.baselines.chain_ladder import LATEST, N, fit_chain_ladder
+from src.baselines.mack_cl import LATEST, N, fit_chain_ladder
 from src.baselines.odp_bootstrap import bootstrap_factors, odp_setup, process_draw
 from src.data.schedule_p import ObservedTriangle
 

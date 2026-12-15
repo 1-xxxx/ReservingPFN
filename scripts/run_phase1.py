@@ -45,9 +45,9 @@ def _worker_init() -> None:
 
 
 def _build_per_company(cfg: dict, seed: int, bf_priors: dict):
-    from src.baselines.bayes_lognormal import BayesianCSR
+    from src.baselines.bayesian_reserving import BayesianCSR
     from src.baselines.bf import BornhuetterFerguson
-    from src.baselines.chain_ladder import MackChainLadder
+    from src.baselines.mack_cl import MackChainLadder
     from src.baselines.odp_bootstrap import OdpBootstrap
 
     m = cfg["methods"]

@@ -12,10 +12,10 @@ import torch
 from scipy.stats import norm
 
 from src.baselines.base import STATUS_FAILED, STATUS_FALLBACK, STATUS_OK, STATUS_WARNING
-from src.baselines.bayes_lognormal import D as CSR_DIM
-from src.baselines.bayes_lognormal import BayesianCSR, CSRModel
+from src.baselines.bayesian_reserving import D as CSR_DIM
+from src.baselines.bayesian_reserving import BayesianCSR, CSRModel
 from src.baselines.bf import BFPrior, BornhuetterFerguson, cdf_to_ultimate, company_cl_elr, fit_bf_prior
-from src.baselines.chain_ladder import MackChainLadder, fit_chain_ladder, mack
+from src.baselines.mack_cl import MackChainLadder, fit_chain_ladder, mack
 from src.baselines.deep_triangle import CAL, DeepTriangle, DeepTriangleConfig, build_sequences
 from src.baselines.nuts import ess, run_chain, split_rhat, warmup_schedule
 from src.baselines.odp_bootstrap import OdpBootstrap, odp_setup

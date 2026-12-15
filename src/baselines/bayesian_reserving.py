@@ -50,7 +50,7 @@ from src.baselines.base import (
     company_rng,
     require_observed,
 )
-from src.baselines.chain_ladder import LATEST, N, fit_chain_ladder
+from src.baselines.mack_cl import LATEST, N, fit_chain_ladder
 from src.baselines.nuts import ess, run_chain, split_rhat
 from src.data.schedule_p import UPPER_MASK, ObservedTriangle
 
