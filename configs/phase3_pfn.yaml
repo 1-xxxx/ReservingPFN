@@ -31,7 +31,8 @@ step3a:
   grad_clip: 1.0
   eval_every: 100                            # steps; synthetic validation NLL + checkpoint
 
-step3b:                                      # not run until APPROVE PHASE 3A -> RUN FULL PRETRAINING
+step3b:                                      # approved by Jingxi 2026-12-15 (reports/phase3a_audit_report.md §7)
+  enabled: true
   model: {n_layers: 8, d_model: 256, n_heads: 8, d_ff: 1024, n_buckets: 200}
   init_seed: 20261222
   data_seed: 20261223

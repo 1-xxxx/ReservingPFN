@@ -256,5 +256,8 @@ def test_phase3_evaluation_reads_validation_companies_only():
     assert mod.allowed_splits() == ("validation",)
 
 
-def test_step3b_is_locked_until_approved():
-    assert not CFG["step3b"].get("enabled", False)
+def test_step3b_unlock_is_recorded_with_the_approval():
+    """3B may only be enabled together with the recorded approval (audit report section 7)."""
+    if CFG["step3b"].get("enabled", False):
+        text = (ROOT / "reports/phase3a_audit_report.md").read_text(encoding="utf-8")
+        assert "## 7. 审核结论" in text
