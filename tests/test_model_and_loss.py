@@ -261,3 +261,24 @@ def test_step3b_unlock_is_recorded_with_the_approval():
     if CFG["step3b"].get("enabled", False):
         text = (ROOT / "reports/phase3a_audit_report.md").read_text(encoding="utf-8")
         assert "## 7. 审核结论" in text
+
+
+def test_r8_scaled_distribution():
+    from src.eval.calibration import ScaledBar, fit_scale
+
+    bar = _bar()
+    torch.manual_seed(3)
+    logits = torch.randn(3, bar.n_queries, bar.n_buckets)
+    y = torch.rand(3, bar.n_queries) * 0.5
+    one = ScaledBar(bar, 1.0)
+    assert torch.allclose(one.crps(logits, y), bar.crps(logits, y), atol=1e-6)
+    assert torch.allclose(one.quantile(logits, 0.9), bar.quantile(logits, 0.9))
+    sc = ScaledBar(bar, 2.0)
+    m = bar.quantile(logits, 0.5)
+    assert torch.allclose(sc.quantile(logits, 0.5), m)
+    assert torch.allclose(sc.cdf(logits, sc.quantile(logits, 0.8)), torch.full_like(m, 0.8), atol=2e-3)
+    draws = m + 2.0 * (bar.sample(logits, 200_000, torch.Generator().manual_seed(0)) - m)
+    mc = (draws - y).abs().mean(0) - 0.5 * (draws[: len(draws) // 2] - draws[len(draws) // 2:]).abs().mean(0)
+    assert torch.allclose(sc.crps(logits, y), mc, atol=5e-3)
+    s, scores = fit_scale(bar, logits, y[:, -1].numpy())
+    assert scores.min() == scores[np.argmin(scores)] and 0.5 <= s <= 5.0

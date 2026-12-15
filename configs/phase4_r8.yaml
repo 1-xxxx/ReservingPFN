@@ -1,0 +1,13 @@
+# Rule R8 (docs/preregistration.md), fitted on validation companies only before the test fold was opened.
+rule: R8
+s: 1.43
+objective: mean CRPS of r_total, 135 validation triangles
+grid:
+- 0.5
+- 5.0
+- 0.01
+crps_raw: 0.030564431101083755
+crps_at_s: 0.02993474155664444
+cover95_raw_in_sample: 0.8148148148148148
+cover95_r8_in_sample: 0.9259259259259259
+predictions_sha256: 8d425e038c69259dc0eeefc10b6465c43dfb164e3a61f6f095b7cc0a6fb51494
