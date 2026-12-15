@@ -1,0 +1,7 @@
+{
+  "checkpoint": "runs/phase3_3b_20261215T175720Z/best.pt",
+  "checkpoint_sha256": "b223fa9a1e57437e8b9b192a4b1ae9b90863178b3143cf3c15233c28a8d5d6c0",
+  "predictions_sha256": "3a0225bff438261971964ca423d1b9104e34c7c49671ec48af8463fd58ed15c8",
+  "n": 885,
+  "n_test": 750
+}
