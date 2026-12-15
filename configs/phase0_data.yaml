@@ -1,0 +1,29 @@
+# Phase 0 data contract. Values marked FROZEN must not change after Phase 0 approval
+# (AGENTS.md §1.2 rule 3). Changing them requires a new Phase 0 review.
+phase: 0
+seed: 20261215
+device: auto            # cuda -> mps -> cpu (src/utils/device.py); all tensors float32
+
+data:
+  raw_dir: data/raw
+  processed_dir: data/processed
+  checksum_file: data/raw/SHA256SUMS.txt
+  # cas_1988_1997: classic CAS Loss Reserving Database (Meyers & Shi, 2011), the primary set.
+  # cas_1998_2007: CAS / S&P extension (updated Dec 2025), processed with identical rules;
+  #                its role in evaluation is decided by the project lead at the Phase 0 review.
+  vintages: [cas_1988_1997, cas_1998_2007]
+  primary_vintage: cas_1988_1997
+  lines: [ppauto, comauto, wkcomp, medmal, othliab, prodliab]
+  premium: ep_net                 # FROZEN: net earned premium (losses are net of reinsurance)
+  incurred_definition: case       # FROZEN: case incurred = Part 2 incurred - Part 4 bulk & IBNR
+
+filters:                          # FROZEN, applied in this order, upper triangle + premium only
+  ep_min_exclusive: 0.0           # F1: drop company if any EP_i <= 0 or EP_i missing
+  upper_empty_rate_max: 0.5       # F2: drop company if > 50% of the 55 upper cells are empty
+
+split:                            # FROZEN (project lead decision, 2026-12-15)
+  scheme: company_holdout         # 15% validation companies / 85% zero-shot test companies
+  unit: grcode                    # one assignment per GRCODE across all lines and vintages
+  validation_fraction: 0.15
+  seed: 20261215
+  file: data/splits/company_split.csv
