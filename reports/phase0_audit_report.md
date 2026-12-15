@@ -107,3 +107,10 @@ python -m uv run pytest tests/test_no_leakage.py -v
 - [ ] **确认第 4 节的 4 个决定**：F2 阈值 50%；案件已发生口径；r_total 分母；1998–2007 版的用途。
 
 **放行指令**：审核通过后请回复 `APPROVE PHASE 0 -> START PHASE 1`。如有问题，我会在 Phase 0 内修复并重新提交审核。
+
+## 9. 审核结论（2026-12-15，项目负责人 Jingxi）
+
+- 放行：`APPROVE PHASE 0 -> START PHASE 1`。三项核查（数据泄露、精算口径、过滤透明度）全部通过；负责人用独立脚本重算了 3 家抽查公司和剔除清单，结果一致。
+- 冻结确认：`incurred_definition = case`（IncurLoss − BulkLoss）；F1、F2（50%）规则不变；不插补 1998–2007 版 wkcomp 2001 事故年保费缺陷，并在论文数据章节透明说明。
+- r_total 分母（10 个事故年 EP 之和）：负责人按此口径重算样本并确认一致。
+- 数据集角色：`cas_1988_1997` 为主基准集（对齐 Meyers & Shi、DeepTriangle 等文献）；`cas_1998_2007` 为跨年代时间外推基准集（out-of-time / regime-shift test）。Phase 1 起所有基准在两套数据上分别汇报。
