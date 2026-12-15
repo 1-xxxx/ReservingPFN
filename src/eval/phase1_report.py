@@ -265,6 +265,46 @@ def deep_triangle_table(side: dict, cfg: dict) -> str:
     return _table(["数据集", "训练公司-险种（验证集）", "训练序列数", "各集成成员早停轮数", "训练秒数"], rows)
 
 
+# ------------------------------------------------------------------ literature comparison
+# Kuo (2019), DeepTriangle, arXiv:1804.09253, Table 1: MAPE of the ultimate paid loss at lag 10,
+# 50 companies per line (Meyers 2015 subset), accident years 1988-1997. Models: Mack, bootstrap
+# ODP, Meyers' CIT and LIT, AutoML, DeepTriangle (company embedding, trained on the same
+# companies' upper triangles).
+KUO_2019_MAPE = {
+    "comauto": {"Mack": 0.060, "ODP": 0.217, "CIT": 0.052, "LIT": 0.052, "AutoML": 0.068, "DeepTriangle": 0.043},
+    "othliab": {"Mack": 0.134, "ODP": 0.223, "CIT": 0.165, "LIT": 0.152, "AutoML": 0.142, "DeepTriangle": 0.109},
+    "ppauto": {"Mack": 0.038, "ODP": 0.039, "CIT": 0.038, "LIT": 0.040, "AutoML": 0.036, "DeepTriangle": 0.025},
+    "wkcomp": {"Mack": 0.053, "ODP": 0.105, "CIT": 0.054, "LIT": 0.054, "AutoML": 0.067, "DeepTriangle": 0.046},
+}
+
+
+def literature_table(company: pd.DataFrame, cfg: dict, vintage: str = "cas_1988_1997", split: str = "test") -> str:
+    """MAPE of the ultimate paid loss, Kuo's (2019) definition: mean over companies of
+    |UL_hat - UL| / UL with UL = paid to date + reserve (so |UL_hat - UL| = |R_hat - R|)."""
+    p0 = Phase0Config.from_dict(yaml.safe_load((ROOT / cfg["phase0_config"]).read_text(encoding="utf-8")), ROOT)
+    c = company[(company["vintage"] == vintage) & (company["split"] == split)]
+    rows = []
+    for line in ("comauto", "othliab", "ppauto", "wkcomp"):
+        z = load_observed(p0.processed_dir, vintage, line)
+        latest = np.nansum(np.where(UPPER_MASK & (np.add.outer(np.arange(10), np.arange(10)) == 9),
+                                    z["paid_cum"], 0.0), axis=(1, 2))
+        ep = z["ep_net"].sum(axis=1)
+        info = {int(g): (latest[k], ep[k]) for k, g in enumerate(z["grcode"])}
+        x = c[c["line"] == line]
+        ours = []
+        for m in _methods(x):
+            y = x[x["method"] == m]
+            lat = np.array([info[int(g)][0] for g in y["grcode"]])
+            ept = np.array([info[int(g)][1] for g in y["grcode"]])
+            ul = lat + y["true_reserve"].to_numpy()
+            err = (y["point_lr"].to_numpy() * ept - y["true_reserve"].to_numpy()) / np.where(ul > 0, ul, np.nan)
+            ours.append(f"{METHOD_LABEL[m]} {np.nanmean(np.abs(err)):.3f}")
+        n = int(x["grcode"].nunique())
+        kuo = KUO_2019_MAPE[line]
+        rows.append([LINE_CN[line], str(n), " / ".join(ours), " / ".join(f"{k} {v:.3f}" for k, v in kuo.items())])
+    return _table(["险种", "本研究公司数", "本研究 MAPE（终极赔款口径）", "Kuo (2019) 表 1 MAPE（50 家公司子集）"], rows)
+
+
 # ------------------------------------------------------------------ assembly
 def render_phase1_report(summary: pd.DataFrame, company: pd.DataFrame, side: dict, cfg: dict, meta: dict) -> str:
     run_dir = ROOT / meta.get("run_dir", "")
@@ -333,6 +373,15 @@ def render_phase1_report(summary: pd.DataFrame, company: pd.DataFrame, side: dic
     sec += 1
 
     out += [f"## {sec}. BF 先验与 DeepTriangle 训练信息", "", bf_prior_table(side), "", deep_triangle_table(side, cfg), ""]
+    sec += 1
+    out += [f"## {sec}. 与文献对照（防稻草人检查）", "",
+            "按 Kuo (2019, arXiv:1804.09253, 表 1) 的口径计算：对每家公司，终极赔款 UL = 已付 + 准备金，"
+            "MAPE = 公司平均 |UL̂ − UL| / UL。注意两者样本不同：Kuo 用 Meyers (2015) 挑选的每险种 50 家公司，"
+            "本研究用 Phase 0 过滤后保留的全部测试集公司，因此只能比较量级；另外 Kuo 的 DeepTriangle "
+            "带公司嵌入、在同一批公司的上三角上训练，而本研究的 DeepTriangle 只在验证集公司上训练、"
+            "对测试集公司是零样本预测。Meyers (2015, CAS Monograph 1) 的结论是：在已付数据上 Mack 与 ODP "
+            "Bootstrap 的预测分布偏高，CSR 模型的预测百分位最接近均匀分布。", "",
+            literature_table(company, cfg), ""]
     sec += 1
     out += [f"## {sec}. 运行时间（每个三角形）", "", timing_table(company, side), "",
             f"每公司方法在 {cfg['n_workers']} 个进程上并行运行；表中秒数是单个三角形在其进程内的耗时。", ""]
