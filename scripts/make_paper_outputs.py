@@ -1,0 +1,192 @@
+"""Phase 4 publication outputs: vector figures (reports/paper_figures/*.pdf) and LaTeX tables (reports/paper_tables/*.tex).
+
+Reads only files written by the Phase 4 scripts, so every number traces back to the saved predictions.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from scripts.run_phase4_test import LABEL  # noqa: E402
+
+P4 = ROOT / "reports/phase4"
+FIG = ROOT / "reports/paper_figures"
+TEX = ROOT / "reports/paper_tables"
+MAIN = ["pfn", "pfn_r8", "mack", "odp_bootstrap", "bf", "bayes_csr", "deep_triangle"]
+COLOR = {"pfn": "#1f4e79", "pfn_r8": "#4a90c2", "mack": "#9b9b9b", "odp_bootstrap": "#5f5f5f", "bf": "#c47a2c",
+         "bayes_csr": "#7a9a3a", "bayes_csr_r4": "#a9c46a", "deep_triangle": "#8e4a8e"}
+plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "pdf.fonttype": 42})
+
+
+def latex(df: pd.DataFrame, path: Path, caption: str, label: str, fmt: dict | None = None) -> None:
+    fmt = fmt or {}
+    cols = list(df.columns)
+    lines = [r"\begin{table}[htbp]", r"\centering", r"\small", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
+             r"\begin{tabular}{" + "".join("r" if pd.api.types.is_numeric_dtype(df[c]) else "l" for c in cols) + "}",
+             r"\toprule", " & ".join(c.replace("_", r"\_") for c in cols) + r" \\", r"\midrule"]
+    for _, r in df.iterrows():
+        cells = []
+        for c in cols:
+            v = r[c]
+            if isinstance(v, (float, np.floating)):
+                cells.append("--" if not np.isfinite(v) else fmt.get(c, "{:.4f}").format(v))
+            else:
+                cells.append(str(v).replace("_", r"\_").replace("&", r"\&"))
+        lines.append(" & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def pct(df: pd.DataFrame, cols) -> pd.DataFrame:
+    df = df.copy()
+    for c in cols:
+        df[c] = 100 * df[c]
+    return df
+
+
+def main() -> None:
+    FIG.mkdir(parents=True, exist_ok=True)
+    TEX.mkdir(parents=True, exist_ok=True)
+    m = pd.read_csv(P4 / "company_metrics.csv")
+    test = m[m.split == "test"]
+    cov = ["cover_75", "cover_90", "cover_95", "cover_99_5"]
+    pf = {c: "{:.1f}" for c in cov} | {"n": "{:.0f}", "mdape": "{:.1f}"}
+
+    # ---- tables
+    t = pd.read_csv(P4 / "table_test_all.csv")
+    latex(pct(t, cov), TEX / "table_main_test.tex",
+          "Test companies (N = 750): total reserve as a share of earned premium. Point estimate: predictive median "
+          "(ReservingPFN), method point (baselines). Coverage in per cent.", "tab:main", pf)
+    for k, cap in [("test_vintage", "by data vintage"), ("test_line", "by line of business"), ("test_r3", "by sparsity stratum (rule R3)")]:
+        t = pd.read_csv(P4 / f"table_{k}.csv")
+        latex(pct(t, cov), TEX / f"table_{k}.tex", f"Test companies {cap}.", f"tab:{k}", pf)
+    s = pd.read_csv(P4 / "significance.csv")
+    s = s[s.group == "test_all"][["model", "loss", "baseline", "n", "mean_model", "mean_baseline",
+                                   "share_model_better", "p_wilcoxon", "p_dm", "p_wilcoxon_holm", "p_dm_holm"]].copy()
+    s["model"] = s.model.map(LABEL)
+    s["baseline"] = s.baseline.map(LABEL)
+    latex(s, TEX / "table_significance.tex", "Paired tests on test companies (two-sided). Losses per triangle: CRPS "
+          "and absolute error of the point estimate. Holm adjustment within each model and loss.", "tab:sig",
+          {"n": "{:.0f}", "share_model_better": "{:.3f}", "p_wilcoxon": "{:.2e}", "p_dm": "{:.2e}",
+           "p_wilcoxon_holm": "{:.2e}", "p_dm_holm": "{:.2e}"})
+    for f in sorted(P4.glob("table_boundary_*.csv")):
+        t = pd.read_csv(f)
+        latex(pct(t, [c for c in cov if c in t]), TEX / f"{f.stem}.tex", f"Boundary condition {f.stem[15:]}.",
+              f"tab:{f.stem}", pf)
+    if (P4 / "table_ablations.csv").exists():
+        t = pd.read_csv(P4 / "table_ablations.csv")
+        latex(pct(t, ["cover_90", "cover_95"]), TEX / "table_ablations.tex", "Ablations (raw and own R8 factor).",
+              "tab:ablations", {"n": "{:.0f}", "triangles": "{:,.0f}", "s_own": "{:.2f}", "cover_90": "{:.1f}", "cover_95": "{:.1f}"})
+
+    # ---- PIT histograms
+    fig, axes = plt.subplots(2, 4, figsize=(9, 4), sharey=True)
+    for ax, meth in zip(axes.flat, MAIN + ["bayes_csr_r4"]):
+        p = test[test.method == meth].pit.dropna()
+        ax.hist(p, bins=10, range=(0, 1), color=COLOR[meth], edgecolor="white")
+        ax.axhline(len(p) / 10, color="k", lw=0.8, ls=":")
+        ax.set_title(LABEL[meth], fontsize=8)
+    fig.supxlabel("PIT of the true total reserve (test companies)")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_pit.pdf")
+    plt.close(fig)
+
+    # ---- coverage versus width
+    levels = [(0.75, "75"), (0.90, "90"), (0.95, "95"), (0.995, "99_5")]
+    fig, axes = plt.subplots(1, 4, figsize=(10, 2.8))
+    for ax, (lv, tag) in zip(axes, levels):
+        for meth in MAIN:
+            d = test[test.method == meth]
+            ax.scatter(d[f"width_{tag}"].median(), d[f"cover_{tag}"].mean(), color=COLOR[meth], label=LABEL[meth], s=22)
+        ax.axhline(lv, color="k", lw=0.8, ls=":")
+        ax.set_xscale("log")
+        ax.set_title(f"{lv:.1%} interval".replace(".0%", "%"))
+        ax.set_xlabel("median width (share of EP)")
+    axes[0].set_ylabel("empirical coverage")
+    axes[-1].legend(fontsize=7, frameon=False, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_coverage_width.pdf")
+    plt.close(fig)
+
+    # ---- scaling law and ablations
+    if (P4 / "table_ablations.csv").exists():
+        t = pd.read_csv(P4 / "table_ablations.csv")
+        sc = t[t.model.str.startswith("full_")].sort_values("triangles")
+        fig, ax = plt.subplots(figsize=(4, 3))
+        for (split, var), g in sc.groupby(["split", "variant"]):
+            ax.plot(g.triangles, g.crps_mean, marker="o", ls="-" if split == "test" else "--",
+                    label=f"{split}, {'raw' if var == 'raw' else 'R8 (own s)'}")
+        ax.set_xscale("log")
+        ax.set_xlabel("synthetic training triangles")
+        ax.set_ylabel("mean CRPS of total reserve")
+        ax.legend(fontsize=7, frameon=False)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_scaling.pdf")
+        plt.close(fig)
+        ab = t[(t.split == "test") & (t.variant == "raw") & t.model.isin(["odp_2m", "odp_infl_2m", "full_2m", "paid_only_2m"])]
+        fig, ax = plt.subplots(figsize=(4.5, 3))
+        ax.bar(ab.model, ab.crps_mean, color=["#9b9b9b", "#c47a2c", "#1f4e79", "#8e4a8e"][: len(ab)])
+        ax.set_ylabel("mean CRPS, test companies")
+        ax.tick_params(axis="x", labelrotation=20)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_ablations.pdf")
+        plt.close(fig)
+
+    # ---- boundary conditions
+    parts = []
+    for f, col in [("b2a_trend", "trend_group"), ("b3_long_tail", "line"), ("b4_negative", "neg_inc"), ("b5_size", "size")]:
+        p = P4 / f"table_boundary_{f}.csv"
+        if p.exists():
+            d = pd.read_csv(p)
+            parts.append(d.rename(columns={col: "subset"}))
+    if parts:
+        d = pd.concat(parts)
+        d = d[d.subset != "undefined"]
+        show = [LABEL[k] for k in ("pfn", "pfn_r8", "bf", "deep_triangle", "odp_bootstrap")]
+        subsets = list(dict.fromkeys(d.subset))
+        x = np.arange(len(subsets))
+        fig, ax = plt.subplots(figsize=(9, 3))
+        w = 0.8 / len(show)
+        inv = {v: k for k, v in LABEL.items()}
+        for k, meth in enumerate(show):
+            vals = [d[(d.subset == s_) & (d.method == meth)].crps_mean.mean() for s_ in subsets]
+            ax.bar(x + k * w, vals, w, label=meth, color=COLOR[inv[meth]])
+        ax.set_xticks(x + 0.4 - w / 2)
+        ax.set_xticklabels([s_.replace("_", " ") for s_ in subsets], rotation=20, fontsize=7)
+        ax.set_ylabel("mean CRPS")
+        ax.legend(fontsize=7, frameon=False, ncol=5)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_boundaries.pdf")
+        plt.close(fig)
+
+    # ---- large-claim behaviour (Phase 3, validation companies)
+    sv = ROOT / "reports/phase3b_sanity_claim_type.csv"
+    if sv.exists():
+        d = pd.read_csv(sv)
+        fig, axes = plt.subplots(1, 2, figsize=(7, 2.8), sharey=True)
+        for ax, kind, title in [(axes[0], "A", "settled large claim (paid and incurred)"), (axes[1], "B", "open large claim (incurred only)")]:
+            g = d[d.kind == kind].groupby("f")[["mean_ay", "var95_ay"]].median()
+            ax.plot(g.index, g.mean_ay, marker="o", label="posterior mean")
+            ax.plot(g.index, g.var95_ay, marker="s", label="95% VaR")
+            ax.set_title(title, fontsize=8)
+            ax.set_xlabel("claim added to AY 8 (share of EP)")
+        axes[0].set_ylabel("AY 8 reserve (median of 30 triangles)")
+        axes[0].legend(fontsize=7, frameon=False)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_large_claim.pdf")
+        plt.close(fig)
+    print("figures:", sorted(p.name for p in FIG.glob("*.pdf")))
+    print("tables:", sorted(p.name for p in TEX.glob("*.tex")))
+
+
+if __name__ == "__main__":
+    main()
