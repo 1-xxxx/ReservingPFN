@@ -51,7 +51,7 @@ def same_csv(a: bytes, b: Path) -> bool:
         if pd.api.types.is_numeric_dtype(x[c]) and pd.api.types.is_numeric_dtype(y[c]):
             if not np.allclose(x[c].to_numpy(float), y[c].to_numpy(float), rtol=1e-9, atol=1e-12, equal_nan=True):
                 return False
-        elif not (x[c].astype(str) == y[c].astype(str)).all():
+        elif not (x[c].fillna("").astype(str) == y[c].fillna("").astype(str)).all():
             return False
     return True
 

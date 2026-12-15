@@ -97,7 +97,7 @@ def main() -> None:
         ax.set_title(LABEL[meth], fontsize=8)
     fig.supxlabel("PIT of the true total reserve (test companies)")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_pit.pdf")
+    fig.savefig(FIG / "fig_pit.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
     # ---- coverage versus width
@@ -114,7 +114,7 @@ def main() -> None:
     axes[0].set_ylabel("empirical coverage")
     axes[-1].legend(fontsize=7, frameon=False, loc="lower right")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_coverage_width.pdf")
+    fig.savefig(FIG / "fig_coverage_width.pdf", metadata={"CreationDate": None})
     plt.close(fig)
 
     # ---- scaling law and ablations
@@ -130,7 +130,7 @@ def main() -> None:
         ax.set_ylabel("mean CRPS of total reserve")
         ax.legend(fontsize=7, frameon=False)
         fig.tight_layout()
-        fig.savefig(FIG / "fig_scaling.pdf")
+        fig.savefig(FIG / "fig_scaling.pdf", metadata={"CreationDate": None})
         plt.close(fig)
         ab = t[(t.split == "test") & (t.variant == "raw") & t.model.isin(["odp_2m", "odp_infl_2m", "full_2m", "paid_only_2m"])]
         fig, ax = plt.subplots(figsize=(4.5, 3))
@@ -138,7 +138,7 @@ def main() -> None:
         ax.set_ylabel("mean CRPS, test companies")
         ax.tick_params(axis="x", labelrotation=20)
         fig.tight_layout()
-        fig.savefig(FIG / "fig_ablations.pdf")
+        fig.savefig(FIG / "fig_ablations.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
     # ---- boundary conditions
@@ -165,7 +165,7 @@ def main() -> None:
         ax.set_ylabel("mean CRPS")
         ax.legend(fontsize=7, frameon=False, ncol=5)
         fig.tight_layout()
-        fig.savefig(FIG / "fig_boundaries.pdf")
+        fig.savefig(FIG / "fig_boundaries.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
     # ---- large-claim behaviour (Phase 3, validation companies)
@@ -182,7 +182,7 @@ def main() -> None:
         axes[0].set_ylabel("AY 8 reserve (median of 30 triangles)")
         axes[0].legend(fontsize=7, frameon=False)
         fig.tight_layout()
-        fig.savefig(FIG / "fig_large_claim.pdf")
+        fig.savefig(FIG / "fig_large_claim.pdf", metadata={"CreationDate": None})
         plt.close(fig)
     print("figures:", sorted(p.name for p in FIG.glob("*.pdf")))
     print("tables:", sorted(p.name for p in TEX.glob("*.tex")))
