@@ -282,3 +282,16 @@ def test_r8_scaled_distribution():
     assert torch.allclose(sc.crps(logits, y), mc, atol=5e-3)
     s, scores = fit_scale(bar, logits, y[:, -1].numpy())
     assert scores.min() == scores[np.argmin(scores)] and 0.5 <= s <= 5.0
+
+
+def test_significance_helpers():
+    from src.eval.significance import diebold_mariano, holm, wilcoxon_p
+
+    rng = np.random.default_rng(0)
+    a = rng.normal(1.0, 1.0, 400)
+    b = a - 0.3 + rng.normal(0, 0.1, 400)
+    z, p = diebold_mariano(a, b)
+    assert z > 0 and p < 1e-6 and wilcoxon_p(a, b) < 1e-6
+    z0, p0 = diebold_mariano(a, a + rng.normal(0, 0.1, 400))
+    assert p0 > 0.001
+    assert np.allclose(holm(np.array([0.01, 0.04, 0.03])), [0.03, 0.06, 0.06])
