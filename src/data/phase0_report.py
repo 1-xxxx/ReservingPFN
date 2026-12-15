@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from src.data import schedule_p as sp
 from src.data.pipeline import Phase0Config, Phase0Dataset
 from src.data.schedule_p import (
     FEATURE_NAMES,
@@ -149,6 +150,24 @@ def target_table(ds: Phase0Dataset, cfg: Phase0Config, vintage: str) -> str:
     return _table(["险种", "N", "r_total P10", "r_total 中位数", "r_total P90", "总准备金为负的公司", "含 R_i<0 的公司"], rows)
 
 
+def premium_rule_year_table(ds: Phase0Dataset, cfg: Phase0Config, vintage: str) -> str:
+    """For companies with exactly one accident year failing F1: which year it is.
+
+    A spike on one accident year across many companies points to a defect in the source
+    file rather than to the companies themselves.
+    """
+    first_ay = sp.VINTAGES[vintage]["first_ay"]
+    c = ds.companies[(ds.companies["vintage"] == vintage) & (ds.companies["exclusion_rule"] == RULE_EP)]
+    rows = []
+    for line in cfg.lines:
+        x = c[(c["line"] == line) & (c["n_ay_ep_nonpositive_or_missing"] == 1)]
+        counts = {first_ay + k: 0 for k in range(10)}
+        for ay in x["first_bad_ep_ay"]:
+            counts[int(ay)] += 1
+        rows.append([line, str(len(x))] + [str(v) for v in counts.values()])
+    return _table(["险种", "只有 1 个事故年触发 F1 的公司"] + [str(first_ay + k) for k in range(10)], rows)
+
+
 def split_table_md(ds: Phase0Dataset) -> str:
     vals = pd.Series(ds.split)
     n_val = int((vals == "validation").sum())
@@ -185,27 +204,31 @@ def render_summary(ds: Phase0Dataset, cfg: Phase0Config, run_info: dict, raw_has
              "空格点 = 原始文件缺这一行，或累计已付、Part 2 已发生、bulk & IBNR 三者同时为 0。")
     L.append("- 剔除清单（逐家公司）：`reports/phase0_exclusions.csv`。\n")
 
+    sec = 3
     for vintage in cfg.vintages:
         tag = "主数据集" if vintage == cfg.vintages[0] else "扩展数据集（用途待负责人决定）"
-        L.append(f"## 3. {vintage}（{tag}）\n")
-        L.append("### 3.1 过滤漏斗与公司划分")
+        L.append(f"## {sec}. {vintage}（{tag}）\n")
+        L.append(f"### {sec}.1 过滤漏斗与公司划分")
         L.append(funnel_table(ds, cfg, vintage) + "\n")
-        L.append("### 3.2 F2 阈值敏感性（通过 F1 后，不同阈值下会被剔除的公司数）")
+        L.append(f"### {sec}.2 F2 阈值敏感性（通过 F1 后，不同阈值下会被剔除的公司数）")
         L.append(sensitivity_table(ds, cfg, vintage) + "\n")
-        L.append("### 3.3 保留公司的净已赚保费（10 个事故年合计，千美元）分位数")
+        L.append(f"### {sec}.3 F1 触发年份（只有 1 个事故年保费非正或缺失的公司，按事故年计数）")
+        L.append(premium_rule_year_table(ds, cfg, vintage) + "\n")
+        L.append(f"### {sec}.4 保留公司的净已赚保费（10 个事故年合计，千美元）分位数")
         L.append(premium_table(ds, cfg, vintage) + "\n")
-        L.append("### 3.4 负增量与非单调（保留公司，只看上三角，增量格点为 j ≥ 2 的 45 格）")
+        L.append(f"### {sec}.5 负增量与非单调（保留公司，只看上三角，增量格点为 j ≥ 2 的 45 格）")
         L.append(increment_table(ds, cfg, vintage) + "\n")
-        L.append("### 3.5 上 / 下三角缺失统计（保留公司；下三角只做描述，不参与任何过滤）")
+        L.append(f"### {sec}.6 上 / 下三角缺失统计（保留公司；下三角只做描述，不参与任何过滤）")
         L.append(missing_table(ds, cfg, vintage) + "\n")
-        L.append("### 3.6 目标描述（保留公司，验证折与测试集合并，仅作口径核对）")
+        L.append(f"### {sec}.7 目标描述（保留公司，验证折与测试集合并，仅作口径核对）")
         L.append(target_table(ds, cfg, vintage) + "\n")
+        sec += 1
 
-    L.append("## 4. 公司划分（按 GRCODE 全局划分，跨险种、跨数据集一致）")
+    L.append(f"## {sec}. 公司划分（按 GRCODE 全局划分，跨险种、跨数据集一致）")
     L.append(split_table_md(ds))
     L.append("\n划分文件：`data/splits/company_split.csv`（已冻结，重跑时如不一致会报错）。\n")
 
-    L.append("## 5. 原始文件 SHA-256")
+    L.append(f"## {sec + 1}. 原始文件 SHA-256")
     L.append(_table(["文件", "SHA-256"], [[f"`{k}`", f"`{v}`"] for k, v in sorted(raw_hashes.items())]))
     L.append("\n数据来源：CAS Loss Reserving Data Pulled from NAIC Schedule P "
              "(https://www.casact.org/publications-research/research/research-resources/loss-reserving-data-pulled-naic-schedule-p)，"
@@ -214,7 +237,7 @@ def render_summary(ds: Phase0Dataset, cfg: Phase0Config, run_info: dict, raw_has
 
 
 def exclusion_list(ds: Phase0Dataset) -> pd.DataFrame:
-    cols = ["vintage", "line", "grcode", "grname", "exclusion_rule", "n_ay_ep_nonpositive_or_missing",
+    cols = ["vintage", "line", "grcode", "grname", "exclusion_rule", "n_ay_ep_nonpositive_or_missing", "first_bad_ep_ay",
             "upper_cells_absent", "upper_cells_empty", "upper_empty_rate", "ep_net_total", "single"]
     x = ds.companies[ds.companies["status"] == "excluded"][cols].copy()
     x["upper_empty_rate"] = x["upper_empty_rate"].round(4)

@@ -88,11 +88,14 @@ class Phase0Dataset:
 def _observed_diagnostics(obs: ObservedTriangle) -> dict:
     """Per-company descriptors computed from the observed triangle only."""
     ep = obs.ep_net
+    bad = np.flatnonzero((~np.isfinite(ep)) | (ep <= 0))
+    first_ay = VINTAGES[obs.vintage]["first_ay"]
     absent = np.isnan(obs.paid_cum) & UPPER_MASK
     empty = upper_empty_cells(obs)
     return {
         "ep_net_total": float(np.nansum(ep)),
-        "n_ay_ep_nonpositive_or_missing": int(((~np.isfinite(ep)) | (ep <= 0)).sum()),
+        "n_ay_ep_nonpositive_or_missing": int(len(bad)),
+        "first_bad_ep_ay": int(first_ay + bad[0]) if len(bad) else 0,
         "upper_cells_absent": int(absent.sum()),
         "upper_cells_empty": int(empty.sum()),
         "upper_empty_rate": float(empty.sum()) / N_OBS,
