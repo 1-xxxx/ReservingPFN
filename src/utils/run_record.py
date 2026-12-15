@@ -85,3 +85,39 @@ def write_manifest(run_dir: Path, files: list[Path]) -> None:
     rows = {str(p.relative_to(REPO_ROOT)).replace("\\", "/"): sha256_file(p) for p in sorted(files)}
     with open(run_dir / "outputs_sha256.json", "w", encoding="utf-8") as f:
         json.dump(rows, f, indent=2)
+
+
+def write_progress(run_dir: Path, done: int, total: int, started: float, stage: str = "") -> None:
+    """Write ``run_dir/progress.txt`` (done/total, rate, ETA) and point ``runs/latest`` at the run.
+
+    Long runs call this periodically so progress can be read with one command, e.g.
+    ``ssh macstudio "cat ~/ReservingPFN/runs/latest/progress.txt"``.
+    """
+    import time
+
+    now = time.time()
+    elapsed = max(now - started, 1e-9)
+    rate = done / elapsed
+    eta = (total - done) / rate if rate > 0 else float("nan")
+    finish = _dt.datetime.now() + _dt.timedelta(seconds=eta) if rate > 0 else None
+    lines = [
+        f"run      : {run_dir.name}",
+        f"stage    : {stage}",
+        f"progress : {done}/{total} ({100.0 * done / max(total, 1):.1f}%)",
+        f"elapsed  : {elapsed / 60:.1f} min",
+        f"rate     : {rate:.2f} per second",
+        f"eta      : {'done' if done >= total else (finish.strftime('%Y-%m-%d %H:%M') if finish else 'unknown')} (local time of the machine)",
+        f"updated  : {_dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+    ]
+    tmp = run_dir / "progress.txt.tmp"
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    tmp.replace(run_dir / "progress.txt")
+    latest = run_dir.parent / "latest"
+    try:
+        if latest.is_symlink() or latest.exists():
+            if latest.is_symlink() and latest.resolve() == run_dir.resolve():
+                return
+            latest.unlink()
+        latest.symlink_to(run_dir.name, target_is_directory=True)
+    except OSError:  # e.g. Windows without symlink rights: leave a pointer file instead
+        (run_dir.parent / "LATEST.txt").write_text(run_dir.name + "\n", encoding="utf-8")

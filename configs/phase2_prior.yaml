@@ -1,0 +1,87 @@
+# Phase 2: mixture-of-actuarial-priors generator (docs/phase2_prior_design.md).
+# Ranges were set from actuarial literature and the upper triangles of VALIDATION companies
+# only (design discipline, docs/phase2_prior_design.md §2). Amounts are loss ratios (per EP_i).
+seed: 20261217
+
+prior:
+  # 3.1 size and premium
+  log10_claims_per_ay: [0.3, 4.5]     # expected claim count per AY at AY-1 premium
+  log_ep1_k: [4.6, 11.5]              # log premium of AY 1, USD thousands (100 .. 100,000)
+  ep_drift: [-0.05, 0.12]
+  ep_vol: [0.0, 0.25]
+  ep_jump_prob: 0.10
+  ep_jump_size: 0.5
+
+  # 3.2 expected loss ratio
+  elr_log_mean: -0.60                 # log(0.55)
+  elr_log_sd: 0.50
+  elr_bounds: [0.05, 2.5]
+  elr_ar_rho: [0.0, 0.9]
+  elr_ar_sd: [0.02, 0.20]
+
+  # 3.3 mechanism A: development pattern and variance structure
+  family_probs: [0.3333, 0.3333, 0.3334]     # exponential, Weibull (S-shaped), log-logistic (long tail)
+  p10_tail: [0.0002, 0.25]            # 1 - G(10), log-uniform
+  p1_range: [0.005, 0.70]
+  p1_loguniform_prob: 0.35            # else uniform on [p1_min, min(0.7, p10 - gap)]
+  p1_gap: 0.05                        # p1 <= p10 - gap
+  exp_p1_min: 0.08                    # exponential family: keeps G(10) >= 0.55
+  settlement_change_prob: 0.5
+  settlement_kappa_sd: 0.03
+  noise_probs: [0.3333, 0.3333, 0.3334]      # ODP, compound Poisson-gamma, log-normal
+  cpg_alpha: [0.15, 3.0]
+  ln_sigma0: [0.02, 0.60]
+  ln_eta: [-0.5, 0.5]
+
+  # 3.4 mechanism B: calendar-year inflation and regime switches
+  inflation_prob: 0.7
+  infl_mean: [-0.02, 0.06]
+  infl_ar_rho: [0.0, 0.9]
+  infl_ar_sd: [0.0, 0.03]
+  regime_prob: 0.3
+  regime_enter: [0.0, 0.15]
+  regime_stay: [0.5, 0.9]
+  regime_shock: [0.05, 0.15]
+
+  # 3.5 mechanism C: paid-incurred link and negative increments
+  report_speed: [1.2, 8.0]            # H(t) = G(t * r)
+  case_bias_mean: [-1.0, 0.2]         # case incurred excludes bulk / IBNR: case reserves usually fall short
+  case_ay_rho: [0.0, 0.8]
+  case_ay_sd: [0.0, 0.15]
+  case_cal_rho: [0.3, 0.9]
+  case_cal_sd: [0.0, 0.10]
+  case_lag_drift: [-1.0, 0.3]
+  case_noise_sd: [0.02, 0.30]
+  no_case_prob: 0.05
+  recovery_prob: 0.9
+  recovery_cell_prob: [0.0, 0.30]
+  recovery_max_frac: [0.005, 0.10]
+
+  # 3.6 mechanism D: heavy tails and catastrophe shocks
+  heavy_prob: 0.4
+  large_rate: [0.0, 1.0]              # large losses per AY
+  large_max_per_ay: 3
+  gpd_xi: [0.2, 0.8]
+  gpd_beta: [0.02, 0.30]              # in units of ELR_i
+  large_cap: 50.0                     # severity cap, in units of ELR_i
+  large_report_mean: 0.7              # report lag R = 1 + Poisson
+  large_settle_mean: [0.5, 5.0]       # payment lag L = R + Poisson
+  large_case_sd: 0.3
+  ay_cat_prob: 0.10
+  ay_cat_xi: 0.3
+  ay_cat_beta: 0.5
+  cal_shock_prob: 0.10
+  cal_shock_log: [-0.2, 0.7]
+
+  # 3.7 optional mechanism E: data-quality artefacts (decision 3 in the design document)
+  artefact_prob: 0.03
+  artefact_max_rows: 8
+  artefact_max_lag: 5
+
+ppc:
+  n_synthetic: 10000
+  batch_size: 1000
+
+bench:
+  batch_sizes: [256, 1024]
+  n_batches: 20
