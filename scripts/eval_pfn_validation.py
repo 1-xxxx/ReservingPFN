@@ -309,7 +309,7 @@ def main() -> None:
         f"- 真实验证集三角形：{len(meta)} 个（只读验证集公司；测试集公司未被打开）；目标值与 Phase 1 的 true_reserve_lr 最大差异 {max_dy:.2e}",
         f"- 精算直觉检查（{mvp} 验证集，AY{cfg_all['eval']['sanity_ay']} 最新对角线加大案，保费比例 {cfg_all['eval']['sanity_bump_frac']}）：单调不降的三角形数 "
         + "，".join(f"{k} {v}" for k, v in mono.items()), "",
-        "指标均在 r_total（总准备金 / 10 个事故年保费之和）上计算，与 Phase 1 相同。ReservingPFN 的点估计是预测分布的均值，CRPS、覆盖率和分位数都由分箱分布解析计算。"
+        "指标均在 r_total（总准备金 / 10 个事故年保费之和）上计算，与 Phase 1 相同。ReservingPFN 的点估计见第一行，CRPS、覆盖率和分位数都由分箱分布解析计算。"
         "BF 与 DeepTriangle 在 Phase 1 用验证集公司上三角训练过，在这里对它们有利。", "",
     ]
     for name, t in tabs.items():

@@ -17,6 +17,11 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8"]
+export = [
+    "onnx>=1.23.2",
+    "onnxruntime>=1.32.0",
+    "onnxscript>=0.7.2",
+]
 
 [tool.uv]
 package = false

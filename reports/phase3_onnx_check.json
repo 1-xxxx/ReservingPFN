@@ -1,0 +1,21 @@
+{
+  "max_abs_dev_synthetic_2000": 0.00010347366333007812,
+  "synthetic_dev_probs": 1.7195940017700195e-05,
+  "synthetic_dev_mean": 8.58306884765625e-06,
+  "synthetic_dev_q0.5": 2.86102294921875e-06,
+  "synthetic_dev_q0.95": 3.62396240234375e-05,
+  "synthetic_dev_q0.995": 0.00044083595275878906,
+  "synthetic_share_logits_dev_gt_tol": 2.25e-06,
+  "torch_noise_floor_batch1_vs_batched": 4.76837158203125e-06,
+  "max_abs_dev_validation_135": 6.794929504394531e-05,
+  "torch_cpu_ms_per_triangle_b1": 4.199301659828052,
+  "torch_cpu_ms_per_triangle_b256": 0.6150422851533222,
+  "onnx_cpu_ms_per_triangle_b1": 1.7896541801746935,
+  "onnx_cpu_ms_per_triangle_b256": 0.9278472336063714,
+  "onnx_file_mb": 24.544943809509277,
+  "pass": false,
+  "run": "runs/phase3_3b_20261215T175720Z",
+  "n_params": 6383816,
+  "onnxruntime": "1.32.0",
+  "torch": "2.15.0"
+}
