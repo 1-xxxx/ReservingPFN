@@ -1,0 +1,667 @@
+vintage,line,grcode,grname,exclusion_rule,n_ay_ep_nonpositive_or_missing,first_bad_ep_ay,upper_cells_absent,upper_cells_empty,upper_empty_rate,ep_net_total,single
+cas_1988_1997,comauto,266,Public Underwriters Grp,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,10171.0,0
+cas_1988_1997,comauto,337,California Cas Grp,F1_ep_nonpositive_or_missing,2,1996,0,0,0.0,12935.0,0
+cas_1988_1997,comauto,460,Buckeye Ins Grp,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,19.0,0
+cas_1988_1997,comauto,655,FM Global,F1_ep_nonpositive_or_missing,7,1988,0,54,0.9818,12.0,0
+cas_1988_1997,comauto,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,4,1988,0,40,0.7273,9866.0,0
+cas_1988_1997,comauto,2569,New York Marine & General Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,50,0.9091,35.0,0
+cas_1988_1997,comauto,3131,Aegis Grp,F1_ep_nonpositive_or_missing,6,1988,0,48,0.8727,13.0,0
+cas_1988_1997,comauto,5690,Farmers Mtl Hail Ins Co Of Ia Grp,F1_ep_nonpositive_or_missing,5,1988,0,30,0.5455,104.0,0
+cas_1988_1997,comauto,6807,Amerisafe Grp,F1_ep_nonpositive_or_missing,6,1992,0,22,0.4,362.0,0
+cas_1988_1997,comauto,8281,Amguard Norguard & Eastguard Grp,F1_ep_nonpositive_or_missing,4,1988,0,22,0.4,1255.0,0
+cas_1988_1997,comauto,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,5838.0,1
+cas_1988_1997,comauto,10048,Hyundai Marine & Fire Ins Co Ltd,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,190.0,1
+cas_1988_1997,comauto,10074,Martingale Natl Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,4189.0,1
+cas_1988_1997,comauto,10100,Proformance Ins Co (The),F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,7584.0,1
+cas_1988_1997,comauto,10561,Catholic Relief Ins Co Of Amer,F1_ep_nonpositive_or_missing,7,1988,0,34,0.6182,1895.0,1
+cas_1988_1997,comauto,10790,American Vehicle Ins Co,F1_ep_nonpositive_or_missing,4,1994,0,9,0.1636,4290.0,1
+cas_1988_1997,comauto,10894,United Grp Captive Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,51,0.9273,1136.0,1
+cas_1988_1997,comauto,11150,First Amer Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,43,0.7818,8372.0,1
+cas_1988_1997,comauto,11231,Generali Us Branch,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,15073.0,1
+cas_1988_1997,comauto,14370,Lebanon Mut Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,11,0.2,1576.0,1
+cas_1988_1997,comauto,15407,Wolverine Mut Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,8,0.1455,477.0,1
+cas_1988_1997,comauto,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,4,1990,0,19,0.3455,596.0,1
+cas_1988_1997,comauto,15911,American Mining Ins Co Inc,F1_ep_nonpositive_or_missing,1,1988,0,16,0.2909,3892.0,1
+cas_1988_1997,comauto,15997,Maine Mut Fire Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,53,0.9636,188.0,1
+cas_1988_1997,comauto,16411,Cooperative Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,414.0,1
+cas_1988_1997,comauto,16748,Elevators Mut Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,51,0.9273,101.0,1
+cas_1988_1997,comauto,17299,Mennonite Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,476.0,1
+cas_1988_1997,comauto,18309,Pioneer State Mut Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,55,1.0,5.0,1
+cas_1988_1997,comauto,18380,Pacific Ind Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,35,0.6364,1618.0,1
+cas_1988_1997,comauto,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,2,1992,0,49,0.8909,58.0,1
+cas_1988_1997,comauto,18686,Co-Operative Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,142.0,1
+cas_1988_1997,comauto,20451,Midstates Rein Corp,F1_ep_nonpositive_or_missing,1,1993,0,2,0.0364,3918.0,1
+cas_1988_1997,comauto,20690,New York Municipal Ins Reciprocal,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,8100.0,1
+cas_1988_1997,comauto,22390,Wellington Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,5455.0,1
+cas_1988_1997,comauto,23574,Midwest Family Mut Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,3457.0,1
+cas_1988_1997,comauto,25950,Casco Ind Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,26.0,1
+cas_1988_1997,comauto,26797,Housing Authority Rrg Inc,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,5362.0,1
+cas_1988_1997,comauto,27499,Southwest General Ins Co,F1_ep_nonpositive_or_missing,1,1997,0,1,0.0182,345.0,1
+cas_1988_1997,comauto,27955,Commercial Risk Re-Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,3360.0,1
+cas_1988_1997,comauto,27980,Federated Natl Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,163.0,1
+cas_1988_1997,comauto,28436,Farmers Union Mut Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,4,0.0727,5112.0,1
+cas_1988_1997,comauto,28535,Triangle Ins Co Inc,F1_ep_nonpositive_or_missing,4,1988,0,36,0.6545,269.0,1
+cas_1988_1997,comauto,28550,Housing & Redevelopment Ins Exch,F1_ep_nonpositive_or_missing,9,1988,0,40,0.7273,168.0,1
+cas_1988_1997,comauto,29297,Home State Cnty Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,54,0.9818,1489.0,1
+cas_1988_1997,comauto,31810,Middle States Ins Co Inc,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,3178.0,1
+cas_1988_1997,comauto,32514,Texas Hospital Ins Exch,F1_ep_nonpositive_or_missing,7,1988,0,52,0.9455,198.0,1
+cas_1988_1997,comauto,32670,Farmers Union Mut Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,0,0.0,2569.0,1
+cas_1988_1997,comauto,32930,Capacity Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,593.0,1
+cas_1988_1997,comauto,34525,First American Specilaty Ins Co,F1_ep_nonpositive_or_missing,4,1994,0,10,0.1818,2676.0,1
+cas_1988_1997,comauto,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,3,1995,0,6,0.1091,3806.0,1
+cas_1988_1997,comauto,36560,Service Ins Co,F1_ep_nonpositive_or_missing,6,1992,0,36,0.6545,49.0,1
+cas_1988_1997,comauto,36684,Nonprofits Ins Assn Interins,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,4049.0,1
+cas_1988_1997,comauto,37206,Contractors Bonding & Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,998.0,1
+cas_1988_1997,comauto,37850,Pacific Specialty Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,668.0,1
+cas_1988_1997,comauto,38300,Samsung Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,481.0,1
+cas_1988_1997,comauto,38466,Evergreen USA RRG Inc,F1_ep_nonpositive_or_missing,2,1988,0,25,0.4545,657.0,1
+cas_1988_1997,comauto,38644,Omega Ins Co,F1_ep_nonpositive_or_missing,6,1992,0,24,0.4364,164.0,1
+cas_1988_1997,comauto,40800,American Sterling Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,45,0.8182,213.0,1
+cas_1988_1997,comauto,41700,Southern Group Ind Inc,F1_ep_nonpositive_or_missing,5,1988,0,33,0.6,1555.0,1
+cas_1988_1997,comauto,42552,Nova Cas Co,F1_ep_nonpositive_or_missing,7,1988,0,45,0.8182,287.0,1
+cas_1988_1997,comauto,42846,Atlantic Cas Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,48,0.8727,270.0,1
+cas_1988_1997,comauto,43265,Gramercy Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,104.0,1
+cas_1988_1997,comauto,43354,San Antonio Reins Co,F1_ep_nonpositive_or_missing,2,1996,0,3,0.0545,449.0,1
+cas_1988_1997,comauto,43494,American Hallmark Ins Co Of TX,F1_ep_nonpositive_or_missing,7,1991,0,36,0.6545,33.0,1
+cas_1988_1997,comauto,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,3,1988,0,28,0.5091,101.0,1
+cas_1988_1997,comauto,44415,Yel Co Ins,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,3186.0,1
+cas_1988_1997,medmal,841,Great Amer Grp,F1_ep_nonpositive_or_missing,6,1988,0,46,0.8364,2254.0,0
+cas_1988_1997,medmal,1406,Nationwide Grp,F1_ep_nonpositive_or_missing,9,1988,0,53,0.9636,1613.0,0
+cas_1988_1997,medmal,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,20.0,1
+cas_1988_1997,medmal,10115,Eastern Dentists Ins Co RRG,F1_ep_nonpositive_or_missing,4,1988,0,36,0.6545,1863.0,1
+cas_1988_1997,medmal,10232,American Assoc Of Othodontists RRG,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,1517.0,1
+cas_1988_1997,medmal,10341,Controlled Risk Ins Co Of VT Inc,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,26081.0,1
+cas_1988_1997,medmal,10393,Texas Medical Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,55,1.0,29.0,1
+cas_1988_1997,medmal,10697,MCIC VT Inc RRG,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,18311.0,1
+cas_1988_1997,medmal,10842,Franklin Cas Ins Co RRG,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,355.0,1
+cas_1988_1997,medmal,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,2514.0,1
+cas_1988_1997,medmal,12260,Campmed Cas & Ind Co Inc MD,F1_ep_nonpositive_or_missing,6,1988,0,46,0.8364,900.0,1
+cas_1988_1997,medmal,13893,Community Blood Cntr Exch RRG,F1_ep_nonpositive_or_missing,6,1988,0,40,0.7273,2925.0,1
+cas_1988_1997,medmal,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,5,1991,0,20,0.3636,9208.0,1
+cas_1988_1997,medmal,15865,NCMIC Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,910.0,1
+cas_1988_1997,medmal,23663,National American Ins Co,F1_ep_nonpositive_or_missing,7,1991,0,47,0.8545,77.0,1
+cas_1988_1997,medmal,31429,Michigan Professional Ins Exch,F1_ep_nonpositive_or_missing,4,1988,0,40,0.7273,1968.0,1
+cas_1988_1997,medmal,32301,Nichido Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,856.0,1
+cas_1988_1997,medmal,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,4,1994,0,28,0.5091,9300.0,1
+cas_1988_1997,medmal,36072,National Guardian RRG Inc,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,24371.0,1
+cas_1988_1997,medmal,44504,California Healthcare Ins Co Inc,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,37077.0,1
+cas_1988_1997,othliab,337,California Cas Grp,F1_ep_nonpositive_or_missing,2,1996,0,3,0.0545,3249.0,0
+cas_1988_1997,othliab,1996,Universal Surety Grp,F1_ep_nonpositive_or_missing,8,1990,0,47,0.8545,30.0,0
+cas_1988_1997,othliab,2259,Occidental Fire & Cas Co Grp,F1_ep_nonpositive_or_missing,8,1989,0,45,0.8182,1674.0,0
+cas_1988_1997,othliab,2623,Canal Ins Co Grp,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,2922.0,0
+cas_1988_1997,othliab,3131,Aegis Grp,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,8.0,0
+cas_1988_1997,othliab,5339,South Carolina Farm Bureau Mut,F1_ep_nonpositive_or_missing,3,1994,0,20,0.3636,110.0,0
+cas_1988_1997,othliab,6777,Philadelphia Ind Ins Co & Aff,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,58216.0,0
+cas_1988_1997,othliab,8001,Residence Mut Grp,F1_ep_nonpositive_or_missing,3,1988,0,53,0.9636,50.0,0
+cas_1988_1997,othliab,8281,Amguard Norguard & Eastguard Grp,F1_ep_nonpositive_or_missing,1,1997,0,5,0.0909,376.0,0
+cas_1988_1997,othliab,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,4923.0,1
+cas_1988_1997,othliab,10048,Hyundai Marine & Fire Ins Co Ltd,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,963.0,1
+cas_1988_1997,othliab,10069,Housing Authority Prop Ins Inc,F1_ep_nonpositive_or_missing,7,1991,0,40,0.7273,1148.0,1
+cas_1988_1997,othliab,10100,Proformance Ins Co (The),F1_ep_nonpositive_or_missing,7,1988,0,50,0.9091,130.0,1
+cas_1988_1997,othliab,10115,Eastern Dentists Ins Co RRG,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,417.0,1
+cas_1988_1997,othliab,10163,General Eastern Ski Ins RRG Inc,F1_ep_nonpositive_or_missing,6,1988,0,46,0.8364,1450.0,1
+cas_1988_1997,othliab,10323,Farmers Mut Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,35,0.6364,256.0,1
+cas_1988_1997,othliab,10341,Controlled Risk Ins Co Of VT Inc,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,27.0,1
+cas_1988_1997,othliab,10561,Catholic Relief Ins Co Of Amer,F1_ep_nonpositive_or_missing,6,1991,0,29,0.5273,1003.0,1
+cas_1988_1997,othliab,10720,Carolina Farmers Mut Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,8.0,1
+cas_1988_1997,othliab,11320,Gold Medal Ins Co,F1_ep_nonpositive_or_missing,3,1993,0,33,0.6,1287.0,1
+cas_1988_1997,othliab,12260,Campmed Cas & Ind Co Inc MD,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,40.0,1
+cas_1988_1997,othliab,14362,Kansas Mut Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,21.0,1
+cas_1988_1997,othliab,14427,Louisiana Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,14,0.2545,155.0,1
+cas_1988_1997,othliab,14605,Mississippi Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,4,1994,0,34,0.6182,57.0,1
+cas_1988_1997,othliab,15172,Southern Mut Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,35,0.6364,741.0,1
+cas_1988_1997,othliab,15660,Motor Club Ins Assoc,F1_ep_nonpositive_or_missing,5,1988,0,55,1.0,74.0,1
+cas_1988_1997,othliab,15865,NCMIC Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,55,1.0,33.0,1
+cas_1988_1997,othliab,15911,American Mining Ins Co Inc,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,5710.0,1
+cas_1988_1997,othliab,16748,Elevators Mut Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,51,0.9273,58.0,1
+cas_1988_1997,othliab,16888,Bedford Grange Mut Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,50,0.9091,37.0,1
+cas_1988_1997,othliab,17574,Patrons Mut Fire Assoc Of Nw PA,F1_ep_nonpositive_or_missing,2,1988,0,23,0.4182,33.0,1
+cas_1988_1997,othliab,17701,Pymatuning Mut Fire Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,53,0.9636,11.0,1
+cas_1988_1997,othliab,18228,Farmers Home Mut Fire Ins Co,F1_ep_nonpositive_or_missing,1,1991,0,1,0.0182,333.0,1
+cas_1988_1997,othliab,18380,Pacific Ind Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,40,0.7273,2906.0,1
+cas_1988_1997,othliab,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,2,1988,0,55,1.0,48.0,1
+cas_1988_1997,othliab,20690,New York Municipal Ins Reciprocal,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,12686.0,1
+cas_1988_1997,othliab,22900,Louisiana Pest Control Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,179.0,1
+cas_1988_1997,othliab,23060,Tri-State Consumer Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,50,0.9091,3.0,1
+cas_1988_1997,othliab,23876,Mapfre Reins Corp,F1_ep_nonpositive_or_missing,2,1996,0,5,0.0909,6294.0,1
+cas_1988_1997,othliab,24660,Cumberland Cas & Surety Co,F1_ep_nonpositive_or_missing,4,1988,0,51,0.9273,150.0,1
+cas_1988_1997,othliab,26760,Fulmont Mut Ins Co,F1_ep_nonpositive_or_missing,7,1991,0,30,0.5455,55.0,1
+cas_1988_1997,othliab,27278,Protection Mut Ins Co Of Littlestown,F1_ep_nonpositive_or_missing,4,1988,0,35,0.6364,24.0,1
+cas_1988_1997,othliab,27955,Commercial Risk Re-Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,23157.0,1
+cas_1988_1997,othliab,28134,Lutheran Mut Fire Ins Co,F1_ep_nonpositive_or_missing,7,1991,0,55,1.0,9.0,1
+cas_1988_1997,othliab,28258,Continental Natl Ind Co,F1_ep_nonpositive_or_missing,3,1990,0,19,0.3455,673.0,1
+cas_1988_1997,othliab,28886,Transguard Ins Co Of Amer Inc,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,141.0,1
+cas_1988_1997,othliab,30317,Hanys Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,71.0,1
+cas_1988_1997,othliab,31280,North American Ind Co,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,2081.0,1
+cas_1988_1997,othliab,31780,Maple Valley Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,55,1.0,27.0,1
+cas_1988_1997,othliab,31810,Middle States Ins Co Inc,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,4.0,1
+cas_1988_1997,othliab,32930,Capacity Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,23,0.4182,764.0,1
+cas_1988_1997,othliab,33499,Dorinco Rein Co,F1_ep_nonpositive_or_missing,1,1997,0,0,0.0,248069.0,1
+cas_1988_1997,othliab,34150,Florida Lawyers Mut Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,34,0.6182,404.0,1
+cas_1988_1997,othliab,34525,First American Specilaty Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,559.0,1
+cas_1988_1997,othliab,35360,Gibraltar Natl Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,42,0.7636,666.0,1
+cas_1988_1997,othliab,35483,Daily Underwriters Of Amer,F1_ep_nonpositive_or_missing,9,1988,0,55,1.0,1.0,1
+cas_1988_1997,othliab,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,790.0,1
+cas_1988_1997,othliab,36234,Preferred Professional Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,474.0,1
+cas_1988_1997,othliab,36277,Medical Mut Ins Co Of ME,F1_ep_nonpositive_or_missing,9,1988,0,51,0.9273,116.0,1
+cas_1988_1997,othliab,36285,United Americas Ins Co,F1_ep_nonpositive_or_missing,3,1991,0,33,0.6,568.0,1
+cas_1988_1997,othliab,36684,Nonprofits Ins Assn Interins,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,6557.0,1
+cas_1988_1997,othliab,37206,Contractors Bonding & Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,50,0.9091,20.0,1
+cas_1988_1997,othliab,37800,Lg Ins Co Ltd Us Branch,F1_ep_nonpositive_or_missing,8,1988,0,55,1.0,2.0,1
+cas_1988_1997,othliab,38300,Samsung Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,4,1988,0,27,0.4909,306.0,1
+cas_1988_1997,othliab,38466,Evergreen USA RRG Inc,F1_ep_nonpositive_or_missing,1,1988,0,19,0.3455,3287.0,1
+cas_1988_1997,othliab,38644,Omega Ins Co,F1_ep_nonpositive_or_missing,6,1992,0,22,0.4,126.0,1
+cas_1988_1997,othliab,39381,Adriatic Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,92.0,1
+cas_1988_1997,othliab,40223,Baltica-Skandinavia Rein Co Of Amer,F1_ep_nonpositive_or_missing,7,1990,0,41,0.7455,172.0,1
+cas_1988_1997,othliab,40800,American Sterling Ins Co,F1_ep_nonpositive_or_missing,7,1991,0,52,0.9455,194.0,1
+cas_1988_1997,othliab,41467,Physicians Recip Insurers,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,188.0,1
+cas_1988_1997,othliab,42749,Traders Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,28,0.5091,435.0,1
+cas_1988_1997,othliab,42757,Agri General Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,47,0.8545,93.0,1
+cas_1988_1997,othliab,42846,Atlantic Cas Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,6.0,1
+cas_1988_1997,othliab,42927,IL State Bar Assoc Mut Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,31,0.5636,752.0,1
+cas_1988_1997,othliab,43265,Gramercy Ins Co,F1_ep_nonpositive_or_missing,6,1989,0,49,0.8909,110.0,1
+cas_1988_1997,othliab,43826,Central Co-Operative Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,3,0.0545,1673.0,1
+cas_1988_1997,othliab,43850,Oswego County Mut Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,0,0.0,3342.0,1
+cas_1988_1997,othliab,43915,Rainier Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,6236.0,1
+cas_1988_1997,othliab,44075,States Self-Insurers RRG,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,1025.0,1
+cas_1988_1997,othliab,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,2,1988,0,20,0.3636,137.0,1
+cas_1988_1997,othliab,44105,Ophthalmic Mut Ins Co RRG,F1_ep_nonpositive_or_missing,9,1988,0,53,0.9636,6.0,1
+cas_1988_1997,othliab,44300,Tower Ins Co Of NY,F1_ep_nonpositive_or_missing,3,1988,0,30,0.5455,4555.0,1
+cas_1988_1997,othliab,44377,Halifax Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,37,0.6727,105.0,1
+cas_1988_1997,othliab,14443,Madison Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,42,0.7636,72.0,1
+cas_1988_1997,othliab,22020,Wi Lawyers Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,34,0.6182,628.0,1
+cas_1988_1997,othliab,26468,Southern Mut Church Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,40,0.7273,153.0,1
+cas_1988_1997,othliab,30457,Southern MI Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,29,0.5273,73.0,1
+cas_1988_1997,ppauto,1252,Penn Miller Grp,F1_ep_nonpositive_or_missing,1,1997,0,6,0.1091,2321.0,0
+cas_1988_1997,ppauto,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,6,1988,0,46,0.8364,2537.0,0
+cas_1988_1997,ppauto,2259,Occidental Fire & Cas Co Grp,F1_ep_nonpositive_or_missing,1,1988,0,5,0.0909,52582.0,0
+cas_1988_1997,ppauto,3131,Aegis Grp,F1_ep_nonpositive_or_missing,6,1992,0,20,0.3636,4524.0,0
+cas_1988_1997,ppauto,3492,Florists Mut Ins Grp,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,18.0,0
+cas_1988_1997,ppauto,7480,Star Ins Grp,F1_ep_nonpositive_or_missing,8,1990,0,36,0.6545,1013.0,0
+cas_1988_1997,ppauto,7676,Pennsylvania Mfg Asn Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,54,0.9818,2248.0,0
+cas_1988_1997,ppauto,8672,Protective Ins Grp,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,19161.0,0
+cas_1988_1997,ppauto,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,8,1990,0,36,0.6545,168.0,0
+cas_1988_1997,ppauto,10007,Nevada General Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,30683.0,1
+cas_1988_1997,ppauto,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,6644.0,1
+cas_1988_1997,ppauto,10204,Consumers Ins Usa Inc,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,1877.0,1
+cas_1988_1997,ppauto,10308,Antilles Ins Co,F1_ep_nonpositive_or_missing,1,1990,0,0,0.0,1442.0,1
+cas_1988_1997,ppauto,10336,Usauto Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,1468.0,1
+cas_1988_1997,ppauto,10783,Cornerstone Natl Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,1232.0,1
+cas_1988_1997,ppauto,11150,First Amer Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,7,0.1273,36222.0,1
+cas_1988_1997,ppauto,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,27,0.4909,7273.0,1
+cas_1988_1997,ppauto,11819,Manhattan Re Ins Co,F1_ep_nonpositive_or_missing,2,1996,0,27,0.4909,60.0,1
+cas_1988_1997,ppauto,12360,Ocean Harbor Cas Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,40,0.7273,33114.0,1
+cas_1988_1997,ppauto,13285,Allegheny Cas Co,F1_ep_nonpositive_or_missing,8,1990,0,36,0.6545,16712.0,1
+cas_1988_1997,ppauto,14281,Inland Mut Ins Co,F1_ep_nonpositive_or_missing,4,1994,0,24,0.4364,51.0,1
+cas_1988_1997,ppauto,14550,Wea Prop & Cas Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,4320.0,1
+cas_1988_1997,ppauto,14885,Northwest Gf Mut Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,49,0.8909,7.0,1
+cas_1988_1997,ppauto,15172,Southern Mut Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,401.0,1
+cas_1988_1997,ppauto,15210,Sterling Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,19,0.3455,7945.0,1
+cas_1988_1997,ppauto,17299,Mennonite Mut Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,3169.0,1
+cas_1988_1997,ppauto,18309,Pioneer State Mut Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,4098.0,1
+cas_1988_1997,ppauto,18380,Pacific Ind Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,35,0.6364,6073.0,1
+cas_1988_1997,ppauto,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,9,1988,0,55,1.0,13.0,1
+cas_1988_1997,ppauto,18686,Co-Operative Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,2060.0,1
+cas_1988_1997,ppauto,19020,Bell United Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,3874.0,1
+cas_1988_1997,ppauto,20430,Harbor Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,7983.0,1
+cas_1988_1997,ppauto,20800,Southland Lloyds Ins Co,F1_ep_nonpositive_or_missing,6,1992,0,28,0.5091,178.0,1
+cas_1988_1997,ppauto,21172,Vanliner Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,11039.0,1
+cas_1988_1997,ppauto,22390,Wellington Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,10378.0,1
+cas_1988_1997,ppauto,26077,Lancer Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,5772.0,1
+cas_1988_1997,ppauto,26905,Century-Natl Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,3247.0,1
+cas_1988_1997,ppauto,27980,Federated Natl Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,30958.0,1
+cas_1988_1997,ppauto,29297,Home State Cnty Mut Ins Co,F1_ep_nonpositive_or_missing,2,1990,0,4,0.0727,58485.0,1
+cas_1988_1997,ppauto,31810,Middle States Ins Co Inc,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,15290.0,1
+cas_1988_1997,ppauto,32301,Nichido Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,385.0,1
+cas_1988_1997,ppauto,33545,Seminole Cas Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,33556.0,1
+cas_1988_1997,ppauto,35173,Agency Ins Co Of MD Inc,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,49845.0,1
+cas_1988_1997,ppauto,37028,New Jersey Citizens United Rcp Exch,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,46289.0,1
+cas_1988_1997,ppauto,37850,Pacific Specialty Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,51175.0,1
+cas_1988_1997,ppauto,39381,Adriatic Ins Co,F1_ep_nonpositive_or_missing,8,1990,0,36,0.6545,64.0,1
+cas_1988_1997,ppauto,40223,Baltica-Skandinavia Rein Co Of Amer,F1_ep_nonpositive_or_missing,7,1991,0,46,0.8364,44.0,1
+cas_1988_1997,ppauto,40550,Pacific Pioneer Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,16826.0,1
+cas_1988_1997,ppauto,40720,Interstate Auto Ins Co Inc,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,837.0,1
+cas_1988_1997,ppauto,41041,Auto Club South Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,19,0.3455,29367.0,1
+cas_1988_1997,ppauto,41459,Armed Forces Ins Exchange,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,1309.0,1
+cas_1988_1997,ppauto,41700,Southern Group Ind Inc,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,24072.0,1
+cas_1988_1997,ppauto,42552,Nova Cas Co,F1_ep_nonpositive_or_missing,1,1997,0,0,0.0,12230.0,1
+cas_1988_1997,ppauto,43354,San Antonio Reins Co,F1_ep_nonpositive_or_missing,1,1997,0,2,0.0364,4603.0,1
+cas_1988_1997,prodliab,337,California Cas Grp,F1_ep_nonpositive_or_missing,5,1993,0,7,0.1273,223.0,0
+cas_1988_1997,prodliab,667,Everest Reins Grp,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,862.0,0
+cas_1988_1997,prodliab,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,1,1997,0,55,1.0,308.0,0
+cas_1988_1997,prodliab,2003,United Services Automobile Asn Grp,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,5722.0,0
+cas_1988_1997,prodliab,4790,First Fncl Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,5,0.0909,1847.0,0
+cas_1988_1997,prodliab,4839,FL Farm Bureau Grp,F1_ep_nonpositive_or_missing,3,1988,0,35,0.6364,361.0,0
+cas_1988_1997,prodliab,7080,New Jersey Manufacturers Grp,F1_ep_nonpositive_or_missing,5,1993,0,28,0.5091,522.0,0
+cas_1988_1997,prodliab,7498,Scor Reins Co Grp,F1_ep_nonpositive_or_missing,3,1994,0,55,1.0,1539.0,0
+cas_1988_1997,prodliab,8079,Columbia Ins Grp,F1_ep_nonpositive_or_missing,3,1988,0,31,0.5636,845.0,0
+cas_1988_1997,prodliab,8281,Amguard Norguard & Eastguard Grp,F1_ep_nonpositive_or_missing,3,1995,0,41,0.7455,40.0,0
+cas_1988_1997,prodliab,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,2,1996,0,36,0.6545,192.0,0
+cas_1988_1997,prodliab,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,446.0,1
+cas_1988_1997,prodliab,10048,Hyundai Marine & Fire Ins Co Ltd,F1_ep_nonpositive_or_missing,8,1988,0,48,0.8727,5.0,1
+cas_1988_1997,prodliab,10380,Leatherstocking Coop Ins  Co,F1_ep_nonpositive_or_missing,8,1988,0,55,1.0,2.0,1
+cas_1988_1997,prodliab,11487,Imperial Cas & Ind Co,F1_ep_nonpositive_or_missing,9,1989,0,55,1.0,8.0,1
+cas_1988_1997,prodliab,11568,Constitutional Cas Co,F1_ep_nonpositive_or_missing,4,1988,0,15,0.2727,309.0,1
+cas_1988_1997,prodliab,12260,Campmed Cas & Ind Co Inc MD,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,5566.0,1
+cas_1988_1997,prodliab,13439,Partners Mut Ins Co,F1_ep_nonpositive_or_missing,9,1989,0,55,1.0,3.0,1
+cas_1988_1997,prodliab,13587,Chicago Mut Ins Co,F1_ep_nonpositive_or_missing,3,1995,0,19,0.3455,251.0,1
+cas_1988_1997,prodliab,14370,Lebanon Mut Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,48,0.8727,231.0,1
+cas_1988_1997,prodliab,15571,Illinois Cas Co,F1_ep_nonpositive_or_missing,5,1993,0,55,1.0,93.0,1
+cas_1988_1997,prodliab,16446,Farmers Ins Co of Flemington,F1_ep_nonpositive_or_missing,3,1988,0,23,0.4182,677.0,1
+cas_1988_1997,prodliab,18163,Cooperativa D Seguros Multiples PR,F1_ep_nonpositive_or_missing,4,1988,0,55,1.0,635.0,1
+cas_1988_1997,prodliab,18309,Pioneer State Mut Ins Co,F1_ep_nonpositive_or_missing,1,1996,0,40,0.7273,644.0,1
+cas_1988_1997,prodliab,23663,National American Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,45,0.8182,2630.0,1
+cas_1988_1997,prodliab,26433,Harco Natl Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,55,1.0,94.0,1
+cas_1988_1997,prodliab,26760,Fulmont Mut Ins Co,F1_ep_nonpositive_or_missing,7,1991,0,50,0.9091,24.0,1
+cas_1988_1997,prodliab,32301,Nichido Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,4,1988,0,27,0.4909,1512.0,1
+cas_1988_1997,prodliab,33499,Dorinco Rein Co,F1_ep_nonpositive_or_missing,5,1993,0,15,0.2727,70713.0,1
+cas_1988_1997,prodliab,35408,Sirius Amer Ins Co,F1_ep_nonpositive_or_missing,1,1990,0,1,0.0182,1611.0,1
+cas_1988_1997,prodliab,36684,Nonprofits Ins Assn Interins,F1_ep_nonpositive_or_missing,5,1988,0,36,0.6545,69.0,1
+cas_1988_1997,prodliab,37206,Contractors Bonding & Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,50,0.9091,6.0,1
+cas_1988_1997,prodliab,38237,American Country Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,55,1.0,194.0,1
+cas_1988_1997,prodliab,38300,Samsung Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,7191.0,1
+cas_1988_1997,prodliab,38733,Alaska Nat Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,28,0.5091,1909.0,1
+cas_1988_1997,prodliab,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,6,1988,0,30,0.5455,34.0,1
+cas_1988_1997,prodliab,2348,Vermont Mut Ins Co Grp,F2_upper_empty_rate_above_threshold,0,0,0,54,0.9818,66.0,0
+cas_1988_1997,prodliab,13528,Brotherhood Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,40,0.7273,244.0,1
+cas_1988_1997,prodliab,14044,Goodville Mut Cas Co,F2_upper_empty_rate_above_threshold,0,0,0,42,0.7636,684.0,1
+cas_1988_1997,prodliab,17884,German Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,55,1.0,252.0,1
+cas_1988_1997,wkcomp,460,Buckeye Ins Grp,F1_ep_nonpositive_or_missing,7,1988,0,40,0.7273,13.0,0
+cas_1988_1997,wkcomp,655,FM Global,F1_ep_nonpositive_or_missing,2,1988,0,45,0.8182,762.0,0
+cas_1988_1997,wkcomp,711,Patrons Grp,F1_ep_nonpositive_or_missing,9,1989,0,45,0.8182,95.0,0
+cas_1988_1997,wkcomp,1090,Kentucky Farm Bureau Mut Ins Grp,F1_ep_nonpositive_or_missing,2,1996,0,3,0.0545,13172.0,0
+cas_1988_1997,wkcomp,1236,Shelter Ins Cos Grp,F1_ep_nonpositive_or_missing,7,1991,0,45,0.8182,80.0,0
+cas_1988_1997,wkcomp,2143,Farmers Alliance Mut & Affiliates,F1_ep_nonpositive_or_missing,1,1997,0,1,0.0182,13053.0,0
+cas_1988_1997,wkcomp,2623,Canal Ins Co Grp,F1_ep_nonpositive_or_missing,7,1988,0,54,0.9818,3240.0,0
+cas_1988_1997,wkcomp,4839,FL Farm Bureau Grp,F1_ep_nonpositive_or_missing,5,1991,0,25,0.4545,14483.0,0
+cas_1988_1997,wkcomp,5010,Capitol Transamerican Grp,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,10495.0,0
+cas_1988_1997,wkcomp,5940,American Contractors Ins Grp,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,33774.0,0
+cas_1988_1997,wkcomp,8168,Commerce Grp Inc,F1_ep_nonpositive_or_missing,4,1993,0,10,0.1818,10908.0,0
+cas_1988_1997,wkcomp,8427,Farm Bureau Grp,F1_ep_nonpositive_or_missing,8,1989,0,54,0.9818,483.0,0
+cas_1988_1997,wkcomp,10011,Mada Ins Exchange,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,23406.0,1
+cas_1988_1997,wkcomp,10048,Hyundai Marine & Fire Ins Co Ltd,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,523.0,1
+cas_1988_1997,wkcomp,10074,Martingale Natl Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,45,0.8182,31150.0,1
+cas_1988_1997,wkcomp,10191,MO Employers Mut Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,195324.0,1
+cas_1988_1997,wkcomp,10520,Care West Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,34185.0,1
+cas_1988_1997,wkcomp,10561,Catholic Relief Ins Co Of Amer,F1_ep_nonpositive_or_missing,7,1988,0,34,0.6182,5027.0,1
+cas_1988_1997,wkcomp,10657,First Mercury Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,52.0,1
+cas_1988_1997,wkcomp,10659,Diamond Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,52,0.9455,3256.0,1
+cas_1988_1997,wkcomp,10709,Goldstreet Ins Co,F1_ep_nonpositive_or_missing,9,1989,0,53,0.9636,11.0,1
+cas_1988_1997,wkcomp,10781,Hawaii Employers Mut Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,336.0,1
+cas_1988_1997,wkcomp,10800,NHC Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,4576.0,1
+cas_1988_1997,wkcomp,10859,First Nonprofit Mut Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,11100.0,1
+cas_1988_1997,wkcomp,10874,GA Resaurant Mut Captive Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,50,0.9091,6420.0,1
+cas_1988_1997,wkcomp,11231,Generali Us Branch,F1_ep_nonpositive_or_missing,3,1995,0,10,0.1818,2616.0,1
+cas_1988_1997,wkcomp,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,41,0.7455,2724.0,1
+cas_1988_1997,wkcomp,12297,Petroleum Cas Co,F1_ep_nonpositive_or_missing,2,1993,0,0,0.0,74994.0,1
+cas_1988_1997,wkcomp,13587,Chicago Mut Ins Co,F1_ep_nonpositive_or_missing,2,1996,0,6,0.1091,1704.0,1
+cas_1988_1997,wkcomp,13641,Colorado Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,9,1989,0,44,0.8,262.0,1
+cas_1988_1997,wkcomp,13994,Fremont Mut Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,13.0,1
+cas_1988_1997,wkcomp,14044,Goodville Mut Cas Co,F1_ep_nonpositive_or_missing,5,1993,0,18,0.3273,1583.0,1
+cas_1988_1997,wkcomp,14575,Millers Capital Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,53,0.9636,271.0,1
+cas_1988_1997,wkcomp,15024,Preferred Mut Ins Co,F1_ep_nonpositive_or_missing,5,1993,0,5,0.0909,10786.0,1
+cas_1988_1997,wkcomp,15393,Wisconsin American Mut Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,51,0.9273,326.0,1
+cas_1988_1997,wkcomp,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,1,1997,0,6,0.1091,974.0,1
+cas_1988_1997,wkcomp,15911,American Mining Ins Co Inc,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,77067.0,1
+cas_1988_1997,wkcomp,18380,Pacific Ind Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,35,0.6364,6530.0,1
+cas_1988_1997,wkcomp,20451,Midstates Rein Corp,F1_ep_nonpositive_or_missing,3,1993,0,3,0.0545,11854.0,1
+cas_1988_1997,wkcomp,22635,Discovery Ins Co,F1_ep_nonpositive_or_missing,5,1988,0,40,0.7273,22386.0,1
+cas_1988_1997,wkcomp,22900,Louisiana Pest Control Ins Co,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,3889.0,1
+cas_1988_1997,wkcomp,23574,Midwest Family Mut Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,432.0,1
+cas_1988_1997,wkcomp,23876,Mapfre Reins Corp,F1_ep_nonpositive_or_missing,4,1994,0,23,0.4182,302.0,1
+cas_1988_1997,wkcomp,24017,Beacon Mut Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,418568.0,1
+cas_1988_1997,wkcomp,24619,Transportation Cas Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,15086.0,1
+cas_1988_1997,wkcomp,26956,Wisconsin Cnty Mut Ins Corp,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,63.0,1
+cas_1988_1997,wkcomp,27065,Rockford Mut Ins Co,F1_ep_nonpositive_or_missing,8,1988,0,42,0.7636,29.0,1
+cas_1988_1997,wkcomp,27626,Firstcomp Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,110.0,1
+cas_1988_1997,wkcomp,27905,NLC Mut Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,454.0,1
+cas_1988_1997,wkcomp,27955,Commercial Risk Re-Ins Co,F1_ep_nonpositive_or_missing,9,1988,0,54,0.9818,20190.0,1
+cas_1988_1997,wkcomp,28258,Continental Natl Ind Co,F1_ep_nonpositive_or_missing,3,1988,0,31,0.5636,1203.0,1
+cas_1988_1997,wkcomp,28886,Transguard Ins Co Of Amer Inc,F1_ep_nonpositive_or_missing,7,1988,0,55,1.0,3.0,1
+cas_1988_1997,wkcomp,31658,Zurich Ins (Guam) Inc,F1_ep_nonpositive_or_missing,9,1988,0,55,1.0,55.0,1
+cas_1988_1997,wkcomp,31780,Maple Valley Mut Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,199.0,1
+cas_1988_1997,wkcomp,32005,Employers Security Ins Co,F1_ep_nonpositive_or_missing,4,1988,0,34,0.6182,23047.0,1
+cas_1988_1997,wkcomp,33111,MHA Ins Co,F1_ep_nonpositive_or_missing,6,1988,0,31,0.5636,1660.0,1
+cas_1988_1997,wkcomp,35009,Financial Cas & Surety Inc,F1_ep_nonpositive_or_missing,2,1988,0,25,0.4545,7487.0,1
+cas_1988_1997,wkcomp,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,3,1995,0,6,0.1091,123653.0,1
+cas_1988_1997,wkcomp,36790,Springfield Ins Co Inc,F1_ep_nonpositive_or_missing,1,1988,0,10,0.1818,54800.0,1
+cas_1988_1997,wkcomp,38300,Samsung Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,2908.0,1
+cas_1988_1997,wkcomp,38644,Omega Ins Co,F1_ep_nonpositive_or_missing,6,1992,0,21,0.3818,881.0,1
+cas_1988_1997,wkcomp,40126,Umialik Ins Co,F1_ep_nonpositive_or_missing,2,1988,0,17,0.3091,7174.0,1
+cas_1988_1997,wkcomp,41394,Benchmark Ins Co,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,7301.0,1
+cas_1988_1997,wkcomp,42439,Toa-Re Ins Co Of Amer,F1_ep_nonpositive_or_missing,1,1990,0,3,0.0545,1235.0,1
+cas_1988_1997,wkcomp,43915,Rainier Ins Co,F1_ep_nonpositive_or_missing,3,1988,0,27,0.4909,2502.0,1
+cas_1988_1997,wkcomp,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,2,1988,0,19,0.3455,1634.0,1
+cas_1988_1997,wkcomp,44300,Tower Ins Co Of NY,F1_ep_nonpositive_or_missing,7,1988,0,49,0.8909,2568.0,1
+cas_1988_1997,wkcomp,7714,Keystone Ins Grp,F2_upper_empty_rate_above_threshold,0,0,0,55,1.0,106.0,0
+cas_1998_2007,comauto,337,California Cas Grp,F1_ep_nonpositive_or_missing,1,2007,0,20,0.3636,178.0,0
+cas_1998_2007,comauto,388,Federal Ins Co Grp,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,1851091.0,0
+cas_1998_2007,comauto,460,Buckeye Ins Grp,F1_ep_nonpositive_or_missing,2,2006,0,8,0.1455,572.0,0
+cas_1998_2007,comauto,655,FM Global,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,comauto,715,West Bend Mut Ins Grp,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,77838.0,0
+cas_1998_2007,comauto,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,6309.0,0
+cas_1998_2007,comauto,2569,New York Marine & General Ins Co,F1_ep_nonpositive_or_missing,3,1998,0,32,0.5818,19875.0,0
+cas_1998_2007,comauto,3131,Aegis Grp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,comauto,3492,Florists Mut Ins Grp,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,81004.0,0
+cas_1998_2007,comauto,5690,Farmers Mtl Hail Ins Co Of Ia Grp,F1_ep_nonpositive_or_missing,4,2004,0,22,0.4,67.0,0
+cas_1998_2007,comauto,6807,Amerisafe Grp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,comauto,8281,Amguard Norguard & Eastguard Grp,F1_ep_nonpositive_or_missing,10,1998,15,55,1.0,0.0,0
+cas_1998_2007,comauto,8559,Millers Mut Ins Assoc,F1_ep_nonpositive_or_missing,5,2003,6,15,0.2727,9817.0,0
+cas_1998_2007,comauto,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,8,2000,28,36,0.6545,52147.0,0
+cas_1998_2007,comauto,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,3,2005,0,6,0.1091,6817.0,1
+cas_1998_2007,comauto,10074,Martingale Natl Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,21,0.3818,6680.0,1
+cas_1998_2007,comauto,10561,Catholic Relief Ins Co Of Amer,F1_ep_nonpositive_or_missing,10,1998,36,55,1.0,0.0,1
+cas_1998_2007,comauto,10790,American Vehicle Ins Co,F1_ep_nonpositive_or_missing,8,1998,0,48,0.8727,9.0,1
+cas_1998_2007,comauto,11037,Eveready Ins Co,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,7861.0,1
+cas_1998_2007,comauto,11150,First Amer Ins Co,F1_ep_nonpositive_or_missing,2,1998,0,3,0.0545,121731.0,1
+cas_1998_2007,comauto,11231,Generali Us Branch,F1_ep_nonpositive_or_missing,3,2003,0,21,0.3818,42458.0,1
+cas_1998_2007,comauto,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,9,1999,0,45,0.8182,459.0,1
+cas_1998_2007,comauto,13420,Badger Mut Ins Co,F1_ep_nonpositive_or_missing,4,2004,0,14,0.2545,357.0,1
+cas_1998_2007,comauto,14311,Interboro Mut Ind Ins Co,F1_ep_nonpositive_or_missing,1,2007,0,1,0.0182,4721.0,1
+cas_1998_2007,comauto,14320,Distributors Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,2742.0,1
+cas_1998_2007,comauto,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,9,1998,0,37,0.6727,122.0,1
+cas_1998_2007,comauto,15911,American Mining Ins Co Inc,F1_ep_nonpositive_or_missing,9,1999,0,45,0.8182,741.0,1
+cas_1998_2007,comauto,16411,Cooperative Mut Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,2008.0,1
+cas_1998_2007,comauto,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,3,2005,6,26,0.4727,4342.0,1
+cas_1998_2007,comauto,20451,Midstates Rein Corp,F1_ep_nonpositive_or_missing,8,1998,0,49,0.8909,21.0,1
+cas_1998_2007,comauto,22390,Wellington Ins Co,F1_ep_nonpositive_or_missing,5,2003,0,15,0.2727,6774.0,1
+cas_1998_2007,comauto,27499,Southwest General Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,comauto,27955,Commercial Risk Re-Ins Co,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,9652.0,1
+cas_1998_2007,comauto,27980,Federated Natl Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,695.0,1
+cas_1998_2007,comauto,28258,Continental Natl Ind Co,F1_ep_nonpositive_or_missing,6,2002,0,15,0.2727,13623.0,1
+cas_1998_2007,comauto,29378,Old American Cty Mut Fire Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,18,0.3273,0.0,1
+cas_1998_2007,comauto,31810,Middle States Ins Co Inc,F1_ep_nonpositive_or_missing,3,2001,0,21,0.3818,1179.0,1
+cas_1998_2007,comauto,32743,Alliance Mut Ins Co,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,2294.0,1
+cas_1998_2007,comauto,34525,First American Specilaty Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,comauto,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,comauto,36560,Service Ins Co,F1_ep_nonpositive_or_missing,5,1998,0,36,0.6545,2562.0,1
+cas_1998_2007,comauto,36684,Nonprofits Ins Assn Interins,F1_ep_nonpositive_or_missing,4,2004,0,10,0.1818,7515.0,1
+cas_1998_2007,comauto,37850,Pacific Specialty Ins Co,F1_ep_nonpositive_or_missing,1,2007,0,1,0.0182,1005.0,1
+cas_1998_2007,comauto,38644,Omega Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,comauto,38997,Nissan Fire & Marine Ins Co Us Br,F1_ep_nonpositive_or_missing,4,2004,0,6,0.1091,661.0,1
+cas_1998_2007,comauto,40800,American Sterling Ins Co,F1_ep_nonpositive_or_missing,10,1998,21,55,1.0,0.0,1
+cas_1998_2007,comauto,41700,Southern Group Ind Inc,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,171.0,1
+cas_1998_2007,comauto,42552,Nova Cas Co,F1_ep_nonpositive_or_missing,1,1998,0,1,0.0182,4640.0,1
+cas_1998_2007,comauto,42846,Atlantic Cas Ins Co,F1_ep_nonpositive_or_missing,2,2004,0,0,0.0,7556.0,1
+cas_1998_2007,comauto,43265,Gramercy Ins Co,F1_ep_nonpositive_or_missing,8,2000,15,42,0.7636,175.0,1
+cas_1998_2007,comauto,43354,San Antonio Reins Co,F1_ep_nonpositive_or_missing,10,1998,10,55,1.0,0.0,1
+cas_1998_2007,comauto,43494,American Hallmark Ins Co Of TX,F1_ep_nonpositive_or_missing,5,1998,0,35,0.6364,29498.0,1
+cas_1998_2007,comauto,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,7,2001,28,38,0.6909,230.0,1
+cas_1998_2007,medmal,669,Scpie Indemnity Co,F1_ep_nonpositive_or_missing,9,1999,45,45,0.8182,134291.0,0
+cas_1998_2007,medmal,841,Great Amer Grp,F1_ep_nonpositive_or_missing,10,1998,0,45,0.8182,0.0,0
+cas_1998_2007,medmal,7854,Markel Corp Grp,F1_ep_nonpositive_or_missing,8,2000,0,29,0.5273,65395.0,0
+cas_1998_2007,medmal,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,9,1998,0,47,0.8545,157.0,1
+cas_1998_2007,medmal,10341,Controlled Risk Ins Co Of VT Inc,F1_ep_nonpositive_or_missing,4,2004,0,9,0.1636,12563.0,1
+cas_1998_2007,medmal,10697,MCIC VT Inc RRG,F1_ep_nonpositive_or_missing,8,2000,0,36,0.6545,39013.0,1
+cas_1998_2007,medmal,10842,Franklin Cas Ins Co RRG,F1_ep_nonpositive_or_missing,9,1999,0,45,0.8182,355.0,1
+cas_1998_2007,medmal,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,8,2000,0,45,0.8182,108.0,1
+cas_1998_2007,medmal,13893,Community Blood Cntr Exch RRG,F1_ep_nonpositive_or_missing,8,2000,0,36,0.6545,1661.0,1
+cas_1998_2007,medmal,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,medmal,23663,National American Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,medmal,32301,Nichido Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,6,2000,0,34,0.6182,503.0,1
+cas_1998_2007,medmal,32514,Texas Hospital Ins Exch,F1_ep_nonpositive_or_missing,8,2000,0,36,0.6545,9386.0,1
+cas_1998_2007,medmal,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,2,1998,0,19,0.3455,2180157.0,1
+cas_1998_2007,medmal,36072,National Guardian RRG Inc,F1_ep_nonpositive_or_missing,6,2000,0,33,0.6,8049.0,1
+cas_1998_2007,medmal,36234,Preferred Professional Ins Co,F1_ep_nonpositive_or_missing,1,2006,0,0,0.0,31060.0,1
+cas_1998_2007,medmal,40568,Seguros Triples Inc,F1_ep_nonpositive_or_missing,8,2000,0,36,0.6545,7675.0,1
+cas_1998_2007,medmal,43770,Clinic Mut Ins Co RRG,F1_ep_nonpositive_or_missing,8,2000,3,47,0.8545,564.0,1
+cas_1998_2007,medmal,44504,California Healthcare Ins Co Inc,F1_ep_nonpositive_or_missing,3,2000,0,18,0.3273,12311.0,1
+cas_1998_2007,othliab,337,California Cas Grp,F1_ep_nonpositive_or_missing,8,1998,0,44,0.8,65.0,0
+cas_1998_2007,othliab,669,Scpie Indemnity Co,F1_ep_nonpositive_or_missing,9,1999,45,45,0.8182,677.0,0
+cas_1998_2007,othliab,715,West Bend Mut Ins Grp,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,60024.0,0
+cas_1998_2007,othliab,1252,Penn Miller Grp,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,8963.0,0
+cas_1998_2007,othliab,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,45224.0,0
+cas_1998_2007,othliab,1996,Universal Surety Grp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,othliab,3131,Aegis Grp,F1_ep_nonpositive_or_missing,5,1999,0,39,0.7091,1021.0,0
+cas_1998_2007,othliab,3492,Florists Mut Ins Grp,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,2005.0,0
+cas_1998_2007,othliab,5339,South Carolina Farm Bureau Mut,F1_ep_nonpositive_or_missing,4,1998,0,51,0.9273,30.0,0
+cas_1998_2007,othliab,5940,American Contractors Ins Grp,F1_ep_nonpositive_or_missing,1,2000,0,0,0.0,175019.0,0
+cas_1998_2007,othliab,8001,Residence Mut Grp,F1_ep_nonpositive_or_missing,2,2006,0,55,1.0,82.0,0
+cas_1998_2007,othliab,8281,Amguard Norguard & Eastguard Grp,F1_ep_nonpositive_or_missing,9,1998,15,55,1.0,-30.0,0
+cas_1998_2007,othliab,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,8,2000,28,36,0.6545,1123.0,0
+cas_1998_2007,othliab,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,1,2007,0,7,0.1273,5754.0,1
+cas_1998_2007,othliab,10069,Housing Authority Prop Ins Inc,F1_ep_nonpositive_or_missing,4,1998,0,30,0.5455,1035.0,1
+cas_1998_2007,othliab,10115,Eastern Dentists Ins Co RRG,F1_ep_nonpositive_or_missing,3,2005,0,6,0.1091,1418.0,1
+cas_1998_2007,othliab,10163,General Eastern Ski Ins RRG Inc,F1_ep_nonpositive_or_missing,5,2002,6,17,0.3091,1403.0,1
+cas_1998_2007,othliab,10341,Controlled Risk Ins Co Of VT Inc,F1_ep_nonpositive_or_missing,7,2000,0,29,0.5273,28.0,1
+cas_1998_2007,othliab,10561,Catholic Relief Ins Co Of Amer,F1_ep_nonpositive_or_missing,10,1998,36,55,1.0,0.0,1
+cas_1998_2007,othliab,11150,First Amer Ins Co,F1_ep_nonpositive_or_missing,1,2005,0,0,0.0,107920.0,1
+cas_1998_2007,othliab,11231,Generali Us Branch,F1_ep_nonpositive_or_missing,3,2003,0,16,0.2909,15949.0,1
+cas_1998_2007,othliab,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,8,2000,0,36,0.6545,1877.0,1
+cas_1998_2007,othliab,12260,Campmed Cas & Ind Co Inc MD,F1_ep_nonpositive_or_missing,1,2000,0,34,0.6182,240.0,1
+cas_1998_2007,othliab,13587,Chicago Mut Ins Co,F1_ep_nonpositive_or_missing,1,2005,0,52,0.9455,484.0,1
+cas_1998_2007,othliab,13641,Colorado Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,1,2007,0,1,0.0182,1154.0,1
+cas_1998_2007,othliab,13668,Commercial Mut Ins Co,F1_ep_nonpositive_or_missing,3,1999,0,8,0.1455,433.0,1
+cas_1998_2007,othliab,13943,Fitchburg Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,3203.0,1
+cas_1998_2007,othliab,14320,Distributors Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,4557.0,1
+cas_1998_2007,othliab,14427,Louisiana Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,othliab,14443,Madison Mut Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,51,0.9273,57.0,1
+cas_1998_2007,othliab,14605,Mississippi Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,10,1998,10,55,1.0,0.0,1
+cas_1998_2007,othliab,15393,Wisconsin American Mut Ins Co,F1_ep_nonpositive_or_missing,7,2001,21,28,0.5091,124.0,1
+cas_1998_2007,othliab,15865,NCMIC Ins Co,F1_ep_nonpositive_or_missing,4,1998,0,27,0.4909,924.0,1
+cas_1998_2007,othliab,15911,American Mining Ins Co Inc,F1_ep_nonpositive_or_missing,9,1999,0,45,0.8182,1300.0,1
+cas_1998_2007,othliab,16748,Elevators Mut Ins Co,F1_ep_nonpositive_or_missing,3,2001,0,22,0.4,125.0,1
+cas_1998_2007,othliab,17124,Farmers Mut Ins Co,F1_ep_nonpositive_or_missing,1,2007,1,7,0.1273,447.0,1
+cas_1998_2007,othliab,17256,Hannahstown Mut Ins Co,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,672.0,1
+cas_1998_2007,othliab,17574,Patrons Mut Fire Assoc Of Nw PA,F1_ep_nonpositive_or_missing,8,2000,36,48,0.8727,14.0,1
+cas_1998_2007,othliab,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,3,2005,6,44,0.8,490.0,1
+cas_1998_2007,othliab,19160,Old Lyme Ins Co Of RI Inc,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,1443.0,1
+cas_1998_2007,othliab,23876,Mapfre Reins Corp,F1_ep_nonpositive_or_missing,6,1998,0,39,0.7091,84.0,1
+cas_1998_2007,othliab,24660,Cumberland Cas & Surety Co,F1_ep_nonpositive_or_missing,7,2001,28,33,0.6,1421.0,1
+cas_1998_2007,othliab,26760,Fulmont Mut Ins Co,F1_ep_nonpositive_or_missing,9,1998,0,54,0.9818,36.0,1
+cas_1998_2007,othliab,27955,Commercial Risk Re-Ins Co,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,6984.0,1
+cas_1998_2007,othliab,28134,Lutheran Mut Fire Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,othliab,28258,Continental Natl Ind Co,F1_ep_nonpositive_or_missing,7,2001,0,27,0.4909,93.0,1
+cas_1998_2007,othliab,30139,Mlba Limited Liability Pool,F1_ep_nonpositive_or_missing,4,2004,10,10,0.1818,8480.0,1
+cas_1998_2007,othliab,30317,Hanys Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,19784.0,1
+cas_1998_2007,othliab,30457,Southern MI Mut Ins Co,F1_ep_nonpositive_or_missing,8,1999,0,53,0.9636,2.0,1
+cas_1998_2007,othliab,31280,North American Ind Co,F1_ep_nonpositive_or_missing,6,2002,21,33,0.6,1613.0,1
+cas_1998_2007,othliab,31810,Middle States Ins Co Inc,F1_ep_nonpositive_or_missing,7,2001,0,43,0.7818,19.0,1
+cas_1998_2007,othliab,32743,Alliance Mut Ins Co,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,3957.0,1
+cas_1998_2007,othliab,32930,Capacity Ins Co,F1_ep_nonpositive_or_missing,2,2000,0,26,0.4727,1337.0,1
+cas_1998_2007,othliab,34150,Florida Lawyers Mut Ins Co,F1_ep_nonpositive_or_missing,1,2007,0,2,0.0364,651.0,1
+cas_1998_2007,othliab,35360,Gibraltar Natl Ins Co,F1_ep_nonpositive_or_missing,8,2000,36,50,0.9091,12.0,1
+cas_1998_2007,othliab,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,othliab,36013,Lawyers Mut Liab Ins Co Of NC,F1_ep_nonpositive_or_missing,1,1999,0,0,0.0,3889.0,1
+cas_1998_2007,othliab,36285,United Americas Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,othliab,36340,Camico Mut Ins Co,F1_ep_nonpositive_or_missing,1,1998,0,0,0.0,5551.0,1
+cas_1998_2007,othliab,36684,Nonprofits Ins Assn Interins,F1_ep_nonpositive_or_missing,4,2004,0,10,0.1818,12509.0,1
+cas_1998_2007,othliab,37052,Regis Ins Co,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,4274.0,1
+cas_1998_2007,othliab,37800,Lg Ins Co Ltd Us Branch,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,othliab,38300,Samsung Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,6,2000,0,26,0.4727,258.0,1
+cas_1998_2007,othliab,38644,Omega Ins Co,F1_ep_nonpositive_or_missing,7,1998,0,55,1.0,13.0,1
+cas_1998_2007,othliab,38997,Nissan Fire & Marine Ins Co Us Br,F1_ep_nonpositive_or_missing,4,2004,0,6,0.1091,1304.0,1
+cas_1998_2007,othliab,39381,Adriatic Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,23,0.4182,86.0,1
+cas_1998_2007,othliab,40223,Baltica-Skandinavia Rein Co Of Amer,F1_ep_nonpositive_or_missing,10,1998,10,55,1.0,0.0,1
+cas_1998_2007,othliab,40800,American Sterling Ins Co,F1_ep_nonpositive_or_missing,10,1998,21,55,1.0,0.0,1
+cas_1998_2007,othliab,42749,Traders Ins Co,F1_ep_nonpositive_or_missing,7,2001,0,49,0.8909,7.0,1
+cas_1998_2007,othliab,42757,Agri General Ins Co,F1_ep_nonpositive_or_missing,7,2001,0,28,0.5091,133.0,1
+cas_1998_2007,othliab,43265,Gramercy Ins Co,F1_ep_nonpositive_or_missing,6,1999,15,24,0.4364,26666.0,1
+cas_1998_2007,othliab,43354,San Antonio Reins Co,F1_ep_nonpositive_or_missing,4,2004,10,10,0.1818,389.0,1
+cas_1998_2007,othliab,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,7,2001,28,36,0.6545,13.0,1
+cas_1998_2007,othliab,44105,Ophthalmic Mut Ins Co RRG,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,othliab,44300,Tower Ins Co Of NY,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,42097.0,1
+cas_1998_2007,othliab,44377,Halifax Mut Ins Co,F1_ep_nonpositive_or_missing,3,1998,0,30,0.5455,164.0,1
+cas_1998_2007,othliab,10720,Carolina Farmers Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,40,0.7273,195.0,1
+cas_1998_2007,othliab,14362,Kansas Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,50,0.9091,445.0,1
+cas_1998_2007,othliab,14915,Otsego Mut Fire Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,46,0.8364,1297.0,1
+cas_1998_2007,othliab,17701,Pymatuning Mut Fire Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,28,0.5091,24.0,1
+cas_1998_2007,othliab,23060,Tri-State Consumer Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,34,0.6182,23.0,1
+cas_1998_2007,othliab,26468,Southern Mut Church Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,39,0.7091,84.0,1
+cas_1998_2007,othliab,27766,Missouri Valley Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,33,0.6,169.0,1
+cas_1998_2007,othliab,31780,Maple Valley Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,55,1.0,351.0,1
+cas_1998_2007,othliab,35483,Daily Underwriters Of Amer,F2_upper_empty_rate_above_threshold,0,0,0,55,1.0,563.0,1
+cas_1998_2007,ppauto,388,Federal Ins Co Grp,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,2071430.0,0
+cas_1998_2007,ppauto,692,Wawanesa Ins Grp,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,278683.0,0
+cas_1998_2007,ppauto,715,West Bend Mut Ins Grp,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,113846.0,0
+cas_1998_2007,ppauto,1252,Penn Miller Grp,F1_ep_nonpositive_or_missing,7,1998,21,31,0.5636,582.0,0
+cas_1998_2007,ppauto,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,4204.0,0
+cas_1998_2007,ppauto,3131,Aegis Grp,F1_ep_nonpositive_or_missing,1,1998,0,10,0.1818,56049.0,0
+cas_1998_2007,ppauto,3492,Florists Mut Ins Grp,F1_ep_nonpositive_or_missing,4,2004,3,36,0.6545,47.0,0
+cas_1998_2007,ppauto,6807,Amerisafe Grp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,ppauto,7480,Star Ins Grp,F1_ep_nonpositive_or_missing,6,1998,0,25,0.4545,36460.0,0
+cas_1998_2007,ppauto,7676,Pennsylvania Mfg Asn Ins Co,F1_ep_nonpositive_or_missing,8,2000,28,36,0.6545,5497.0,0
+cas_1998_2007,ppauto,8559,Millers Mut Ins Assoc,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,67868.0,0
+cas_1998_2007,ppauto,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,10,1998,28,55,1.0,0.0,0
+cas_1998_2007,ppauto,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,3,2005,0,6,0.1091,71819.0,1
+cas_1998_2007,ppauto,10049,All Nation Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,487.0,1
+cas_1998_2007,ppauto,10790,American Vehicle Ins Co,F1_ep_nonpositive_or_missing,2,1999,0,17,0.3091,98157.0,1
+cas_1998_2007,ppauto,11037,Eveready Ins Co,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,48875.0,1
+cas_1998_2007,ppauto,11150,First Amer Ins Co,F1_ep_nonpositive_or_missing,4,2003,0,7,0.1273,6990.0,1
+cas_1998_2007,ppauto,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,54,0.9818,0.0,1
+cas_1998_2007,ppauto,13285,Allegheny Cas Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,ppauto,14281,Inland Mut Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,ppauto,14885,Northwest Gf Mut Ins Co,F1_ep_nonpositive_or_missing,6,1998,0,39,0.7091,711.0,1
+cas_1998_2007,ppauto,15393,Wisconsin American Mut Ins Co,F1_ep_nonpositive_or_missing,7,2001,21,28,0.5091,13798.0,1
+cas_1998_2007,ppauto,17299,Mennonite Mut Ins Co,F1_ep_nonpositive_or_missing,7,2001,0,21,0.3818,1690.0,1
+cas_1998_2007,ppauto,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,7,2001,6,37,0.6727,63.0,1
+cas_1998_2007,ppauto,19020,Bell United Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,21,0.3818,8248.0,1
+cas_1998_2007,ppauto,20800,Southland Lloyds Ins Co,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,376.0,1
+cas_1998_2007,ppauto,21172,Vanliner Ins Co,F1_ep_nonpositive_or_missing,4,1998,0,34,0.6182,8051.0,1
+cas_1998_2007,ppauto,22390,Wellington Ins Co,F1_ep_nonpositive_or_missing,3,2003,0,12,0.2182,2358.0,1
+cas_1998_2007,ppauto,23663,National American Ins Co,F1_ep_nonpositive_or_missing,4,2001,0,41,0.7455,98.0,1
+cas_1998_2007,ppauto,27980,Federated Natl Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,37257.0,1
+cas_1998_2007,ppauto,29378,Old American Cty Mut Fire Ins Co,F1_ep_nonpositive_or_missing,3,2005,0,5,0.0909,8670.0,1
+cas_1998_2007,ppauto,32301,Nichido Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,1,2007,0,1,0.0182,9799.0,1
+cas_1998_2007,ppauto,32743,Alliance Mut Ins Co,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,3852.0,1
+cas_1998_2007,ppauto,33545,Seminole Cas Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,21626.0,1
+cas_1998_2007,ppauto,34525,First American Specilaty Ins Co,F1_ep_nonpositive_or_missing,3,2004,0,1,0.0182,7499.0,1
+cas_1998_2007,ppauto,37486,National Automotive Ins,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,65047.0,1
+cas_1998_2007,ppauto,38997,Nissan Fire & Marine Ins Co Us Br,F1_ep_nonpositive_or_missing,3,2005,0,6,0.1091,2163.0,1
+cas_1998_2007,ppauto,39381,Adriatic Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,ppauto,40223,Baltica-Skandinavia Rein Co Of Amer,F1_ep_nonpositive_or_missing,10,1998,10,55,1.0,0.0,1
+cas_1998_2007,ppauto,40720,Interstate Auto Ins Co Inc,F1_ep_nonpositive_or_missing,5,2003,15,15,0.2727,8352.0,1
+cas_1998_2007,ppauto,41700,Southern Group Ind Inc,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,7942.0,1
+cas_1998_2007,ppauto,42552,Nova Cas Co,F1_ep_nonpositive_or_missing,3,1998,0,3,0.0545,10027.0,1
+cas_1998_2007,ppauto,42846,Atlantic Cas Ins Co,F1_ep_nonpositive_or_missing,3,2001,0,35,0.6364,3681.0,1
+cas_1998_2007,ppauto,43354,San Antonio Reins Co,F1_ep_nonpositive_or_missing,10,1998,10,55,1.0,0.0,1
+cas_1998_2007,prodliab,248,Atlantic Mut Grp,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,2048.0,0
+cas_1998_2007,prodliab,337,California Cas Grp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,prodliab,388,Federal Ins Co Grp,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,1590272.0,0
+cas_1998_2007,prodliab,667,Everest Reins Grp,F1_ep_nonpositive_or_missing,1,2003,0,0,0.0,19827.0,0
+cas_1998_2007,prodliab,715,West Bend Mut Ins Grp,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,10133.0,0
+cas_1998_2007,prodliab,1252,Penn Miller Grp,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,3951.0,0
+cas_1998_2007,prodliab,1279,American Modern Ins Grp Inc,F1_ep_nonpositive_or_missing,10,1998,36,55,1.0,0.0,0
+cas_1998_2007,prodliab,1767,State Farm Mut Grp,F1_ep_nonpositive_or_missing,5,2003,0,0,0.0,2516.0,0
+cas_1998_2007,prodliab,2003,United Services Automobile Asn Grp,F1_ep_nonpositive_or_missing,4,2004,0,15,0.2727,5946.0,0
+cas_1998_2007,prodliab,2143,Farmers Alliance Mut & Affiliates,F1_ep_nonpositive_or_missing,1,2005,0,0,0.0,2087.0,0
+cas_1998_2007,prodliab,2348,Vermont Mut Ins Co Grp,F1_ep_nonpositive_or_missing,2,2006,0,55,1.0,82.0,0
+cas_1998_2007,prodliab,7080,New Jersey Manufacturers Grp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,0
+cas_1998_2007,prodliab,7498,Scor Reins Co Grp,F1_ep_nonpositive_or_missing,3,2005,0,5,0.0909,13272.0,0
+cas_1998_2007,prodliab,8281,Amguard Norguard & Eastguard Grp,F1_ep_nonpositive_or_missing,10,1998,15,55,1.0,0.0,0
+cas_1998_2007,prodliab,8559,Millers Mut Ins Assoc,F1_ep_nonpositive_or_missing,5,2003,6,21,0.3818,2618.0,0
+cas_1998_2007,prodliab,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,9,1998,28,55,1.0,5.0,0
+cas_1998_2007,prodliab,10019,Overseas Partners Us Reins Co,F1_ep_nonpositive_or_missing,7,2001,0,44,0.8,367.0,1
+cas_1998_2007,prodliab,10048,Hyundai Marine & Fire Ins Co Ltd,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,prodliab,10380,Leatherstocking Coop Ins  Co,F1_ep_nonpositive_or_missing,2,1999,0,55,1.0,36.0,1
+cas_1998_2007,prodliab,11487,Imperial Cas & Ind Co,F1_ep_nonpositive_or_missing,10,1998,28,55,1.0,0.0,1
+cas_1998_2007,prodliab,11568,Constitutional Cas Co,F1_ep_nonpositive_or_missing,7,2001,28,35,0.6364,168.0,1
+cas_1998_2007,prodliab,13439,Partners Mut Ins Co,F1_ep_nonpositive_or_missing,5,1998,0,40,0.7273,1855.0,1
+cas_1998_2007,prodliab,13587,Chicago Mut Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,prodliab,14370,Lebanon Mut Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,55,1.0,34.0,1
+cas_1998_2007,prodliab,15571,Illinois Cas Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,prodliab,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,1,2004,0,24,0.4364,1546.0,1
+cas_1998_2007,prodliab,16446,Farmers Ins Co of Flemington,F1_ep_nonpositive_or_missing,2,2005,0,55,1.0,672.0,1
+cas_1998_2007,prodliab,18309,Pioneer State Mut Ins Co,F1_ep_nonpositive_or_missing,9,1999,0,54,0.9818,3.0,1
+cas_1998_2007,prodliab,26433,Harco Natl Ins Co,F1_ep_nonpositive_or_missing,3,1998,0,55,1.0,24.0,1
+cas_1998_2007,prodliab,26760,Fulmont Mut Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,prodliab,28258,Continental Natl Ind Co,F1_ep_nonpositive_or_missing,7,2001,0,52,0.9455,346.0,1
+cas_1998_2007,prodliab,32301,Nichido Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,1,2005,0,0,0.0,866.0,1
+cas_1998_2007,prodliab,33499,Dorinco Rein Co,F1_ep_nonpositive_or_missing,1,2007,0,0,0.0,338677.0,1
+cas_1998_2007,prodliab,35408,Sirius Amer Ins Co,F1_ep_nonpositive_or_missing,2,2000,0,10,0.1818,1174.0,1
+cas_1998_2007,prodliab,36684,Nonprofits Ins Assn Interins,F1_ep_nonpositive_or_missing,4,2004,0,10,0.1818,194.0,1
+cas_1998_2007,prodliab,38237,American Country Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,37,0.6727,141.0,1
+cas_1998_2007,prodliab,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,8,1998,28,38,0.6909,31.0,1
+cas_1998_2007,prodliab,4790,First Fncl Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,49,0.8909,2730.0,0
+cas_1998_2007,prodliab,4839,FL Farm Bureau Grp,F2_upper_empty_rate_above_threshold,0,0,0,45,0.8182,1090.0,0
+cas_1998_2007,prodliab,7625,Franklin Mut Ins Grp,F2_upper_empty_rate_above_threshold,0,0,0,38,0.6909,608.0,0
+cas_1998_2007,prodliab,13528,Brotherhood Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,55,1.0,65.0,1
+cas_1998_2007,prodliab,14044,Goodville Mut Cas Co,F2_upper_empty_rate_above_threshold,0,0,0,28,0.5091,1060.0,1
+cas_1998_2007,prodliab,14508,Michigan Millers Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,32,0.5818,423.0,1
+cas_1998_2007,prodliab,15024,Preferred Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,52,0.9455,1900.0,1
+cas_1998_2007,prodliab,17884,German Mut Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,48,0.8727,275.0,1
+cas_1998_2007,prodliab,18163,Cooperativa D Seguros Multiples PR,F2_upper_empty_rate_above_threshold,0,0,0,53,0.9636,1948.0,1
+cas_1998_2007,wkcomp,86,Allstate Ins Co Grp,F1_ep_nonpositive_or_missing,3,2002,0,11,0.2,131299.0,0
+cas_1998_2007,wkcomp,337,California Cas Grp,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,12156.0,0
+cas_1998_2007,wkcomp,388,Federal Ins Co Grp,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,5458954.0,0
+cas_1998_2007,wkcomp,460,Buckeye Ins Grp,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,278.0,0
+cas_1998_2007,wkcomp,655,FM Global,F1_ep_nonpositive_or_missing,7,2000,0,55,1.0,6.0,0
+cas_1998_2007,wkcomp,711,Patrons Grp,F1_ep_nonpositive_or_missing,10,1998,45,55,1.0,0.0,0
+cas_1998_2007,wkcomp,715,West Bend Mut Ins Grp,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,203760.0,0
+cas_1998_2007,wkcomp,1090,Kentucky Farm Bureau Mut Ins Grp,F1_ep_nonpositive_or_missing,9,1998,0,47,0.8545,3501.0,0
+cas_1998_2007,wkcomp,1236,Shelter Ins Cos Grp,F1_ep_nonpositive_or_missing,8,1998,0,54,0.9818,8264.0,0
+cas_1998_2007,wkcomp,1252,Penn Miller Grp,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,13677.0,0
+cas_1998_2007,wkcomp,2143,Farmers Alliance Mut & Affiliates,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,2311.0,0
+cas_1998_2007,wkcomp,3034,Preferred Risk Mut Grp,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,378413.0,0
+cas_1998_2007,wkcomp,4839,FL Farm Bureau Grp,F1_ep_nonpositive_or_missing,5,2003,0,55,1.0,20356.0,0
+cas_1998_2007,wkcomp,7714,Keystone Ins Grp,F1_ep_nonpositive_or_missing,7,2001,21,55,1.0,52.0,0
+cas_1998_2007,wkcomp,8168,Commerce Grp Inc,F1_ep_nonpositive_or_missing,7,1999,0,55,1.0,312.0,0
+cas_1998_2007,wkcomp,8427,Farm Bureau Grp,F1_ep_nonpositive_or_missing,2,2006,0,6,0.1091,9688.0,0
+cas_1998_2007,wkcomp,8559,Millers Mut Ins Assoc,F1_ep_nonpositive_or_missing,4,2003,6,14,0.2545,12415.0,0
+cas_1998_2007,wkcomp,9466,Lumber Ins Cos,F1_ep_nonpositive_or_missing,8,2000,28,36,0.6545,72630.0,0
+cas_1998_2007,wkcomp,10011,Mada Ins Exchange,F1_ep_nonpositive_or_missing,7,2001,0,21,0.3818,11032.0,1
+cas_1998_2007,wkcomp,10074,Martingale Natl Ins Co,F1_ep_nonpositive_or_missing,6,2002,0,21,0.3818,29678.0,1
+cas_1998_2007,wkcomp,10191,MO Employers Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,1010562.0,1
+cas_1998_2007,wkcomp,10385,FFVA Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,600848.0,1
+cas_1998_2007,wkcomp,10520,Care West Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,118677.0,1
+cas_1998_2007,wkcomp,10561,Catholic Relief Ins Co Of Amer,F1_ep_nonpositive_or_missing,10,1998,36,55,1.0,0.0,1
+cas_1998_2007,wkcomp,10657,First Mercury Ins Co,F1_ep_nonpositive_or_missing,9,1998,0,54,0.9818,28803.0,1
+cas_1998_2007,wkcomp,10659,Diamond Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,228257.0,1
+cas_1998_2007,wkcomp,10699,Florida Hospitality Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,374741.0,1
+cas_1998_2007,wkcomp,10709,Goldstreet Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,wkcomp,10781,Hawaii Employers Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,406120.0,1
+cas_1998_2007,wkcomp,10800,NHC Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,124115.0,1
+cas_1998_2007,wkcomp,10859,First Nonprofit Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,26844.0,1
+cas_1998_2007,wkcomp,10874,GA Resaurant Mut Captive Ins Co,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,4022.0,1
+cas_1998_2007,wkcomp,11231,Generali Us Branch,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,2055.0,1
+cas_1998_2007,wkcomp,11347,State Fund Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,701415.0,1
+cas_1998_2007,wkcomp,11460,Homestead Ins Co,F1_ep_nonpositive_or_missing,9,1999,0,41,0.7455,736.0,1
+cas_1998_2007,wkcomp,11703,Lackawanna Cas Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,230368.0,1
+cas_1998_2007,wkcomp,12297,Petroleum Cas Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,41257.0,1
+cas_1998_2007,wkcomp,13587,Chicago Mut Ins Co,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,3.0,1
+cas_1998_2007,wkcomp,13641,Colorado Farm Bureau Mut Ins Co,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,68.0,1
+cas_1998_2007,wkcomp,13943,Fitchburg Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,40,0.7273,4872.0,1
+cas_1998_2007,wkcomp,14044,Goodville Mut Cas Co,F1_ep_nonpositive_or_missing,8,1999,0,55,1.0,1477.0,1
+cas_1998_2007,wkcomp,14320,Distributors Ins Co,F1_ep_nonpositive_or_missing,6,2002,21,21,0.3818,2498.0,1
+cas_1998_2007,wkcomp,15024,Preferred Mut Ins Co,F1_ep_nonpositive_or_missing,1,2003,0,49,0.8909,5817.0,1
+cas_1998_2007,wkcomp,15334,Utilities Mut Ins Co,F1_ep_nonpositive_or_missing,6,2000,0,31,0.5636,14834.0,1
+cas_1998_2007,wkcomp,15393,Wisconsin American Mut Ins Co,F1_ep_nonpositive_or_missing,7,2001,21,28,0.5091,1636.0,1
+cas_1998_2007,wkcomp,15792,Underwriters At Lloyds London,F1_ep_nonpositive_or_missing,7,1998,0,50,0.9091,13475.0,1
+cas_1998_2007,wkcomp,15911,American Mining Ins Co Inc,F1_ep_nonpositive_or_missing,9,1999,0,45,0.8182,13616.0,1
+cas_1998_2007,wkcomp,18538,Bancinsure Inc,F1_ep_nonpositive_or_missing,3,2005,6,6,0.1091,28071.0,1
+cas_1998_2007,wkcomp,18791,Virginia Mut Ins Co,F1_ep_nonpositive_or_missing,4,2003,0,12,0.2182,1268.0,1
+cas_1998_2007,wkcomp,20451,Midstates Rein Corp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,-1.0,1
+cas_1998_2007,wkcomp,22635,Discovery Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,45962.0,1
+cas_1998_2007,wkcomp,22900,Louisiana Pest Control Ins Co,F1_ep_nonpositive_or_missing,3,2005,0,10,0.1818,3703.0,1
+cas_1998_2007,wkcomp,23108,Lumbermens Underwriting Alliance,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,244921.0,1
+cas_1998_2007,wkcomp,23140,Associated Industries Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,515460.0,1
+cas_1998_2007,wkcomp,23876,Mapfre Reins Corp,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,wkcomp,24017,Beacon Mut Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,1061302.0,1
+cas_1998_2007,wkcomp,24619,Transportation Cas Ins Co,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,7776.0,1
+cas_1998_2007,wkcomp,27065,Rockford Mut Ins Co,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,2840.0,1
+cas_1998_2007,wkcomp,27529,Laundry Owners Mut Liab Ins Asn,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,24620.0,1
+cas_1998_2007,wkcomp,27626,Firstcomp Ins Co,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,462706.0,1
+cas_1998_2007,wkcomp,27905,NLC Mut Ins Co,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,3896.0,1
+cas_1998_2007,wkcomp,27955,Commercial Risk Re-Ins Co,F1_ep_nonpositive_or_missing,8,2000,36,36,0.6545,76409.0,1
+cas_1998_2007,wkcomp,28258,Continental Natl Ind Co,F1_ep_nonpositive_or_missing,6,1999,0,30,0.5455,32380.0,1
+cas_1998_2007,wkcomp,30589,Capital City Ins Co Inc,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,27986.0,1
+cas_1998_2007,wkcomp,31658,Zurich Ins (Guam) Inc,F1_ep_nonpositive_or_missing,10,1998,9,55,1.0,0.0,1
+cas_1998_2007,wkcomp,32005,Employers Security Ins Co,F1_ep_nonpositive_or_missing,5,2001,10,10,0.1818,41392.0,1
+cas_1998_2007,wkcomp,32875,British Amer Ins Co,F1_ep_nonpositive_or_missing,2,2006,0,6,0.1091,12471.0,1
+cas_1998_2007,wkcomp,33111,MHA Ins Co,F1_ep_nonpositive_or_missing,9,1998,0,55,1.0,-1645.0,1
+cas_1998_2007,wkcomp,34576,Workers Comp Exch,F1_ep_nonpositive_or_missing,2,1998,0,0,0.0,34485.0,1
+cas_1998_2007,wkcomp,35009,Financial Cas & Surety Inc,F1_ep_nonpositive_or_missing,8,1999,0,48,0.8727,56.0,1
+cas_1998_2007,wkcomp,35408,Sirius Amer Ins Co,F1_ep_nonpositive_or_missing,2,2000,0,21,0.3818,68096.0,1
+cas_1998_2007,wkcomp,35904,Health Care Ind Inc,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,wkcomp,36790,Springfield Ins Co Inc,F1_ep_nonpositive_or_missing,1,2007,1,1,0.0182,133391.0,1
+cas_1998_2007,wkcomp,37370,Associated Loggers Exch,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,49961.0,1
+cas_1998_2007,wkcomp,38300,Samsung Fire & Marine Ins Co Ltd,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,10115.0,1
+cas_1998_2007,wkcomp,38644,Omega Ins Co,F1_ep_nonpositive_or_missing,10,1998,0,55,1.0,0.0,1
+cas_1998_2007,wkcomp,38687,Alaska Timber Ins Exchange,F1_ep_nonpositive_or_missing,1,2001,0,0,0.0,50155.0,1
+cas_1998_2007,wkcomp,38997,Nissan Fire & Marine Ins Co Us Br,F1_ep_nonpositive_or_missing,3,2004,0,5,0.0909,2773.0,1
+cas_1998_2007,wkcomp,42439,Toa-Re Ins Co Of Amer,F1_ep_nonpositive_or_missing,4,1998,0,33,0.6,29470.0,1
+cas_1998_2007,wkcomp,44091,Dowa Fire & Marine Ins Co Ltd Us Br,F1_ep_nonpositive_or_missing,7,2001,28,28,0.5091,301.0,1
+cas_1998_2007,wkcomp,44300,Tower Ins Co Of NY,F1_ep_nonpositive_or_missing,2,2006,3,3,0.0545,23233.0,1
+cas_1998_2007,wkcomp,3000,Horace Mann Grp,F2_upper_empty_rate_above_threshold,0,0,0,46,0.8364,6966.0,0
+cas_1998_2007,wkcomp,10022,Agway Ins Co,F2_upper_empty_rate_above_threshold,0,0,0,37,0.6727,88.0,1
+cas_1998_2007,wkcomp,28886,Transguard Ins Co Of Amer Inc,F2_upper_empty_rate_above_threshold,0,0,0,34,0.6182,46379.0,1
