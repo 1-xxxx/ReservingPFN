@@ -1,4 +1,4 @@
-"""Step 3A checks of a trained ReservingPFN (docs/phase3_model_design.md section 6).
+"""Step 3A / 3B checks of a trained ReservingPFN (docs/phase3_model_design.md section 6).
 
     uv run python scripts/eval_pfn_validation.py --run runs/phase3_3a_<stamp>
 
@@ -8,7 +8,8 @@
    beside the Phase 1 baselines for the same companies (reports/phase1_company_metrics.csv).
 3. Actuarial sanity check: a large claim added on the latest diagonal of one accident year.
 
-Outputs go to the run directory and, with --report, to reports/phase3a_*.
+Outputs go to the run directory and, with --report, to reports/phase3<stage>_*.
+Point estimate (rule R7, after 3A): predictive median for 3B; 3A keeps the mean it was reported with.
 """
 
 from __future__ import annotations
@@ -42,7 +43,7 @@ from src.utils.device import select_device  # noqa: E402
 from src.utils.run_record import start_run, write_manifest  # noqa: E402
 
 SPARSE_MAX_POSITIVE_CELLS = 27  # docs/preregistration.md R3
-METHOD_LABEL = {"reserving_pfn_3a": "ReservingPFN 3A", "mack": "Mack", "odp_bootstrap": "ODP Bootstrap", "bf": "BF",
+METHOD_LABEL = {"reserving_pfn_3a": "ReservingPFN 3A", "reserving_pfn_3b": "ReservingPFN 3B", "mack": "Mack", "odp_bootstrap": "ODP Bootstrap", "bf": "BF",
                 "bayes_csr": "Bayes CSR", "deep_triangle": "DeepTriangle"}
 
 
@@ -83,17 +84,20 @@ def predict(model, bar, tok, rel, device, batch=512) -> torch.Tensor:
     return torch.cat(out)
 
 
-def metrics_rows(bar_cpu, logits: torch.Tensor, y: np.ndarray) -> list[dict]:
+def metrics_rows(bar_cpu, logits: torch.Tensor, y: np.ndarray, point: str = "mean") -> list[dict]:
     """Phase 1 metric columns on r_total, from the exact predictive distribution."""
     q = -1
     yt = torch.as_tensor(y, dtype=torch.float32).view(-1, 1).expand(-1, len(QUERY_NAMES)).contiguous()
     mean = bar_cpu.mean(logits)[:, q].numpy()
+    med = bar_cpu.quantile(logits, 0.5)[:, q].numpy()
+    pt = med if point == "median" else mean
     crps = bar_cpu.crps(logits, yt)[:, q].numpy()
     pit = bar_cpu.cdf(logits, yt)[:, q].numpy()
     rows = []
     for k in range(len(y)):
-        r = {"true_reserve_lr": float(y[k]), "point_lr": float(mean[k]), "error": float(mean[k] - y[k]),
-             "rre": float(abs(mean[k] - y[k])), "ape": float(abs(mean[k] - y[k]) / abs(y[k])) if y[k] != 0 else np.nan,
+        r = {"true_reserve_lr": float(y[k]), "point_lr": float(pt[k]), "error": float(pt[k] - y[k]),
+             "rre": float(abs(pt[k] - y[k])), "ape": float(abs(pt[k] - y[k]) / abs(y[k])) if y[k] != 0 else np.nan,
+             "mean_lr": float(mean[k]), "median_lr": float(med[k]), "rre_mean_point": float(abs(mean[k] - y[k])),
              "crps": float(crps[k]), "pit": float(pit[k])}
         rows.append(r)
     for lv in LEVELS:
@@ -213,13 +217,16 @@ def main() -> None:
     ap.add_argument("--run", required=True, help="training run directory")
     ap.add_argument("--config", default="configs/phase3_pfn.yaml")
     ap.add_argument("--device", default="auto")
-    ap.add_argument("--report", action="store_true", help="also write reports/phase3a_*")
+    ap.add_argument("--report", action="store_true", help="also write reports/phase3<stage>_*")
+    ap.add_argument("--stage", choices=["3a", "3b"], default="3a")
     args = ap.parse_args()
 
     run = (ROOT / args.run).resolve() if not Path(args.run).is_absolute() else Path(args.run)
     cfg_all = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
     prior = PriorConfig.from_dict(yaml.safe_load((ROOT / cfg_all["prior_config"]).read_text(encoding="utf-8"))["prior"])
-    out_run, log = start_run("phase3a_eval", {**cfg_all, "train_run": str(run)})
+    tag = f"phase{args.stage}"
+    point = "median" if args.stage == "3b" else "mean"
+    out_run, log = start_run(f"{tag}_eval", {**cfg_all, "train_run": str(run), "point": point})
     device = select_device(args.device)
     ck = torch.load(run / "best.pt", map_location="cpu", weights_only=False)
     model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
@@ -227,7 +234,7 @@ def main() -> None:
     model.to(device).eval()
     bar = load_bar(cfg_all).to(device)
     log.info("checkpoint step %d (%d triangles), synthetic val %s", ck["step"], ck["triangles"], ck["val"])
-    plot_dir = ROOT / "reports" / "phase3a_plots" if args.report else out_run / "plots"
+    plot_dir = ROOT / "reports" / f"{tag}_plots" if args.report else out_run / "plots"
     plot_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. synthetic validation
@@ -254,8 +261,8 @@ def main() -> None:
         for k in grp.index:
             n = pos[int(meta.loc[k, "grcode"])]
             y[k] = float(t["reserve_total_lr"][n])  # Phase 0: sum_i R_i / sum of EP over all 10 AYs
-    rows = metrics_rows(bar.to("cpu"), logits, y)
-    pfn = pd.concat([meta.reset_index(drop=True), pd.DataFrame(rows)], axis=1).assign(method="reserving_pfn_3a")
+    rows = metrics_rows(bar.to("cpu"), logits, y, point)
+    pfn = pd.concat([meta.reset_index(drop=True), pd.DataFrame(rows)], axis=1).assign(method=f"reserving_pfn_{args.stage}")
 
     p1 = pd.read_csv(ROOT / "reports/phase1_company_metrics.csv")
     p1 = p1[p1["split"] == "validation"].merge(meta[["vintage", "line", "grcode", "stratum", "n_pos_paid"]],
@@ -284,11 +291,18 @@ def main() -> None:
     for col in ["mean_ay", "var95_ay", "mean_total", "var95_total"]:
         d = san.sort_values("bump_frac").groupby(["vintage", "grcode"])[col].apply(lambda s: bool(np.all(np.diff(s.to_numpy()) >= -1e-6)))
         mono[col] = f"{int(d.sum())}/{len(d)}"
+    def r7_ok(v):
+        v = v.to_numpy()
+        return bool(v[-1] > v[0] and np.all(np.diff(v) >= -0.01))
+    r7 = {c: san.sort_values("bump_frac").groupby(["vintage", "grcode"])[c].apply(r7_ok) for c in ["mean_ay", "var95_ay"]}
+    r7_pass = all(int(v.sum()) >= 27 for v in r7.values())
+    mono["R7"] = f"均值 {int(r7['mean_ay'].sum())}/{len(r7['mean_ay'])}，95% VaR {int(r7['var95_ay'].sum())}/{len(r7['var95_ay'])}，{'达标' if r7_pass else '未达标'}（标准：至少 27 家整体上升且单步回落不超过 0.01）"
 
     m = pd.read_csv(run / "train_metrics.csv").dropna(subset=["val_loss"])
     tail = m.tail(4)
     lines = [
-        "# Step 3A 自动结果（ReservingPFN MVP）", "",
+        f"# Step {args.stage.upper()} 自动结果（ReservingPFN）", "",
+        f"- 点估计：{'预测中位数（规则 R7）' if point == 'median' else '预测均值'}；另一种点估计的 RRE 见 company_metrics.csv 的 mean_lr / median_lr 列",
         f"- 训练运行：`{run.relative_to(ROOT).as_posix()}`；所用 checkpoint：第 {ck['step']} 步（{ck['triangles']:,} 个合成三角形），按合成验证集损失选出",
         f"- 合成验证集（{int(sv['n']):,} 个，固定种子）：最后 4 次评估的损失 " + "，".join(f"{v:.4f}" for v in tail["val_loss"]),
         "- 合成验证集区间覆盖率（r_total / 事故年平均）：" + "；".join(f"{k}: {v['r_total']:.3f} / {v['ay_mean']:.3f}" for k, v in cover.items()),
@@ -301,18 +315,18 @@ def main() -> None:
     for name, t in tabs.items():
         lines += [f"## {name}", "", md_table(t), ""]
     md = "\n".join(lines)
-    (out_run / "phase3a_summary.md").write_text(md, encoding="utf-8")
-    files = [out_run / "phase3a_summary.md", out_run / "company_metrics.csv", out_run / "predictions.npz",
+    (out_run / f"{tag}_summary.md").write_text(md, encoding="utf-8")
+    files = [out_run / f"{tag}_summary.md", out_run / "company_metrics.csv", out_run / "predictions.npz",
              out_run / "sanity_large_claim.csv"] + sorted(plot_dir.glob("*.png"))
     if args.report:
-        (ROOT / "reports/phase3a_summary.md").write_text(md, encoding="utf-8")
-        allm.to_csv(ROOT / "reports/phase3a_company_metrics.csv", index=False)
-        san.to_csv(ROOT / "reports/phase3a_sanity_large_claim.csv", index=False)
-        files += [ROOT / "reports/phase3a_summary.md", ROOT / "reports/phase3a_company_metrics.csv",
-                  ROOT / "reports/phase3a_sanity_large_claim.csv"]
+        (ROOT / f"reports/{tag}_summary.md").write_text(md, encoding="utf-8")
+        allm.to_csv(ROOT / f"reports/{tag}_company_metrics.csv", index=False)
+        san.to_csv(ROOT / f"reports/{tag}_sanity_large_claim.csv", index=False)
+        files += [ROOT / f"reports/{tag}_summary.md", ROOT / f"reports/{tag}_company_metrics.csv",
+                  ROOT / f"reports/{tag}_sanity_large_claim.csv"]
     (out_run / "synthetic_coverage.json").write_text(json.dumps(cover, indent=2), encoding="utf-8")
     write_manifest(out_run, files + [out_run / "synthetic_coverage.json"])
-    print(f"summary: {out_run / 'phase3a_summary.md'}")
+    print(f"summary: {out_run / f'{tag}_summary.md'}")
 
 
 if __name__ == "__main__":
