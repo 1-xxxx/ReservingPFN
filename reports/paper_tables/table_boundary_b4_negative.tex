@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Boundary condition b4_negative.}
+\label{tab:table_boundary_b4_negative}
+\begin{tabular}{llrrrrrrrrrrrrr}
+\toprule
+neg\_inc & method & n & rre\_mean & rre\_median & bias & mdape & crps\_mean & crps\_median & pinball & cover\_75 & cover\_90 & cover\_95 & cover\_99\_5 & width\_95 \\
+\midrule
+negative\_increments & ReservingPFN & 454 & 0.0536 & 0.0238 & 0.0041 & 23.3 & 0.0405 & 0.0166 & 0.0088 & 56.2 & 74.9 & 84.6 & 96.7 & 0.2087 \\
+negative\_increments & ReservingPFN + R8 & 454 & 0.0536 & 0.0238 & 0.0041 & 23.3 & 0.0392 & 0.0173 & 0.0079 & 72.5 & 90.1 & 94.9 & 99.3 & 0.2985 \\
+negative\_increments & Mack & 454 & 0.1771 & 0.0339 & 0.0187 & 35.5 & 0.1278 & 0.0235 & 0.0441 & 48.7 & 65.9 & 72.2 & 85.5 & 0.4877 \\
+negative\_increments & ODP Bootstrap & 454 & 0.1771 & 0.0339 & 0.0187 & 35.5 & 0.1230 & 0.0249 & 0.0531 & 58.8 & 75.8 & 82.8 & 91.2 & 1.7032 \\
+negative\_increments & BF & 454 & 0.0634 & 0.0299 & -0.0067 & 30.7 & 0.0507 & 0.0266 & 0.0127 & 72.7 & 86.1 & 90.5 & 94.9 & 0.4674 \\
+negative\_increments & Bayes CSR & 454 & 0.2558 & 0.0389 & 0.1898 & 37.7 & 0.1140 & 0.0257 & 0.0277 & 64.1 & 81.7 & 88.8 & 95.6 & 1.3112 \\
+negative\_increments & Bayes CSR (R4) & 454 & 0.2558 & 0.0389 & 0.1898 & 37.7 & 0.1140 & 0.0257 & 0.0277 & 64.1 & 81.7 & 88.8 & 95.6 & 1.3112 \\
+negative\_increments & DeepTriangle & 454 & 0.0695 & 0.0458 & 0.0001 & 40.0 & 0.0518 & 0.0324 & 0.0109 & 81.1 & 91.2 & 94.7 & 97.1 & 0.3431 \\
+no\_negative\_increments & ReservingPFN & 296 & 0.0351 & 0.0214 & 0.0087 & 19.6 & 0.0262 & 0.0147 & 0.0053 & 53.0 & 72.3 & 80.7 & 95.9 & 0.1314 \\
+no\_negative\_increments & ReservingPFN + R8 & 296 & 0.0351 & 0.0214 & 0.0087 & 19.6 & 0.0253 & 0.0154 & 0.0046 & 71.6 & 85.8 & 92.6 & 99.3 & 0.1879 \\
+no\_negative\_increments & Mack & 296 & 0.1049 & 0.0271 & 0.0687 & 27.9 & 0.0497 & 0.0193 & 0.0135 & 45.3 & 59.5 & 67.2 & 80.4 & 0.4769 \\
+no\_negative\_increments & ODP Bootstrap & 296 & 0.1049 & 0.0271 & 0.0687 & 27.9 & 0.0536 & 0.0202 & 0.0169 & 50.3 & 66.9 & 73.0 & 84.1 & 0.7440 \\
+no\_negative\_increments & BF & 296 & 0.0454 & 0.0278 & 0.0046 & 26.3 & 0.0356 & 0.0279 & 0.0083 & 74.3 & 84.8 & 87.5 & 93.6 & 0.4173 \\
+no\_negative\_increments & Bayes CSR & 296 & 0.5243 & 0.0315 & 0.4853 & 29.0 & 0.0666 & 0.0213 & 0.0373 & 58.4 & 77.4 & 83.8 & 95.6 & 3.1678 \\
+no\_negative\_increments & Bayes CSR (R4) & 296 & 0.1392 & 0.0311 & 0.1001 & 29.0 & 0.0498 & 0.0212 & 0.0131 & 58.8 & 77.7 & 84.1 & 95.9 & 0.6670 \\
+no\_negative\_increments & DeepTriangle & 296 & 0.0561 & 0.0441 & 0.0013 & 35.1 & 0.0409 & 0.0305 & 0.0077 & 83.4 & 93.9 & 95.9 & 98.0 & 0.3218 \\
+\bottomrule
+\end{tabular}
+\end{table}

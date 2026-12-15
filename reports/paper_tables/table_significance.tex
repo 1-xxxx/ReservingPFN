@@ -1,0 +1,36 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired tests on test companies (two-sided). Losses per triangle: CRPS and absolute error of the point estimate. Holm adjustment within each model and loss.}
+\label{tab:sig}
+\begin{tabular}{lllrrrrrrrr}
+\toprule
+model & loss & baseline & n & mean\_model & mean\_baseline & share\_model\_better & p\_wilcoxon & p\_dm & p\_wilcoxon\_holm & p\_dm\_holm \\
+\midrule
+ReservingPFN & crps & Mack & 750 & 0.0348 & 0.0970 & 0.624 & 2.69e-17 & 1.51e-02 & 2.69e-17 & 3.02e-02 \\
+ReservingPFN & crps & ODP Bootstrap & 750 & 0.0348 & 0.0956 & 0.651 & 2.49e-21 & 1.61e-02 & 4.97e-21 & 3.02e-02 \\
+ReservingPFN & crps & BF & 750 & 0.0348 & 0.0448 & 0.695 & 3.19e-24 & 3.38e-05 & 9.58e-24 & 1.69e-04 \\
+ReservingPFN & crps & Bayes CSR & 750 & 0.0348 & 0.0953 & 0.704 & 3.90e-32 & 7.55e-05 & 1.95e-31 & 3.02e-04 \\
+ReservingPFN & crps & DeepTriangle & 750 & 0.0348 & 0.0475 & 0.760 & 2.03e-36 & 2.58e-06 & 1.22e-35 & 1.55e-05 \\
+ReservingPFN & crps & Bayes CSR (R4) & 750 & 0.0348 & 0.0886 & 0.703 & 7.42e-32 & 9.54e-05 & 2.97e-31 & 3.02e-04 \\
+ReservingPFN & rre & Mack & 750 & 0.0463 & 0.1486 & 0.620 & 1.68e-16 & 2.17e-03 & 5.04e-16 & 6.52e-03 \\
+ReservingPFN & rre & ODP Bootstrap & 750 & 0.0463 & 0.1486 & 0.620 & 1.68e-16 & 2.17e-03 & 5.04e-16 & 6.52e-03 \\
+ReservingPFN & rre & BF & 750 & 0.0463 & 0.0563 & 0.621 & 4.83e-12 & 8.69e-04 & 4.83e-12 & 3.47e-03 \\
+ReservingPFN & rre & Bayes CSR & 750 & 0.0463 & 0.3618 & 0.677 & 4.38e-33 & 4.52e-02 & 2.63e-32 & 4.52e-02 \\
+ReservingPFN & rre & DeepTriangle & 750 & 0.0463 & 0.0642 & 0.684 & 1.76e-28 & 8.62e-08 & 7.04e-28 & 5.17e-07 \\
+ReservingPFN & rre & Bayes CSR (R4) & 750 & 0.0463 & 0.2098 & 0.676 & 8.20e-33 & 1.05e-04 & 4.10e-32 & 5.23e-04 \\
+ReservingPFN + R8 & crps & Mack & 750 & 0.0337 & 0.0970 & 0.615 & 6.67e-18 & 1.34e-02 & 6.67e-18 & 2.68e-02 \\
+ReservingPFN + R8 & crps & ODP Bootstrap & 750 & 0.0337 & 0.0956 & 0.637 & 4.52e-23 & 1.43e-02 & 9.04e-23 & 2.68e-02 \\
+ReservingPFN + R8 & crps & BF & 750 & 0.0337 & 0.0448 & 0.700 & 1.05e-27 & 1.47e-06 & 3.14e-27 & 7.36e-06 \\
+ReservingPFN + R8 & crps & Bayes CSR & 750 & 0.0337 & 0.0953 & 0.693 & 2.98e-33 & 5.95e-05 & 1.49e-32 & 2.38e-04 \\
+ReservingPFN + R8 & crps & DeepTriangle & 750 & 0.0337 & 0.0475 & 0.773 & 4.24e-41 & 1.22e-07 & 2.55e-40 & 7.31e-07 \\
+ReservingPFN + R8 & crps & Bayes CSR (R4) & 750 & 0.0337 & 0.0886 & 0.692 & 5.95e-33 & 7.40e-05 & 2.38e-32 & 2.38e-04 \\
+ReservingPFN + R8 & rre & Mack & 750 & 0.0463 & 0.1486 & 0.620 & 1.68e-16 & 2.17e-03 & 5.04e-16 & 6.52e-03 \\
+ReservingPFN + R8 & rre & ODP Bootstrap & 750 & 0.0463 & 0.1486 & 0.620 & 1.68e-16 & 2.17e-03 & 5.04e-16 & 6.52e-03 \\
+ReservingPFN + R8 & rre & BF & 750 & 0.0463 & 0.0563 & 0.621 & 4.83e-12 & 8.69e-04 & 4.83e-12 & 3.47e-03 \\
+ReservingPFN + R8 & rre & Bayes CSR & 750 & 0.0463 & 0.3618 & 0.677 & 4.38e-33 & 4.52e-02 & 2.63e-32 & 4.52e-02 \\
+ReservingPFN + R8 & rre & DeepTriangle & 750 & 0.0463 & 0.0642 & 0.684 & 1.76e-28 & 8.62e-08 & 7.04e-28 & 5.17e-07 \\
+ReservingPFN + R8 & rre & Bayes CSR (R4) & 750 & 0.0463 & 0.2098 & 0.676 & 8.20e-33 & 1.05e-04 & 4.10e-32 & 5.23e-04 \\
+\bottomrule
+\end{tabular}
+\end{table}

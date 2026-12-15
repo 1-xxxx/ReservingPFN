@@ -35,7 +35,7 @@ from scripts.eval_pfn_validation import SPARSE_MAX_POSITIVE_CELLS  # noqa: E402
 
 OUT = ROOT / "reports/phase4"
 PRED = OUT / "pfn_predictions.npz"
-CKPT = ROOT / "runs/phase3_3b_20261215T175720Z/best.pt"
+CKPT = ROOT / "models/reservingpfn_3b.pt"  # copy of runs/phase3_3b_20261215T175720Z/best.pt (same SHA-256)
 P1_RUN = ROOT / "runs/phase1_20261215T031556Z"
 TAUS = (0.0025, 0.025, 0.05, 0.125, 0.875, 0.95, 0.975, 0.9975)
 BASELINES = ("mack", "odp_bootstrap", "bf", "bayes_csr", "deep_triangle")
@@ -111,20 +111,30 @@ def baseline_rows(meta: pd.DataFrame) -> pd.DataFrame:
     p1 = pd.read_csv(ROOT / "reports/phase1_company_metrics.csv")
     p1["grcode"] = p1["grcode"].astype(int)
     p1 = p1.drop(columns=["split"]).merge(meta, on=["vintage", "line", "grcode"], how="inner")
-    pin = []
-    for v in VINTAGES:
-        for ln in LINES:
-            for m in BASELINES:
-                z = np.load(P1_RUN / "predictions" / v / ln / f"{m}.npz", allow_pickle=True)
-                for g, smp in zip(z["grcode"], z["total_samples"]):
-                    pin.append({"vintage": v, "line": ln, "grcode": int(g), "method": m, "_smp": smp})
-    pin = pd.DataFrame(pin).merge(p1[["vintage", "line", "grcode", "method", "true_reserve_lr", "ep_total"]],
-                                  on=["vintage", "line", "grcode", "method"], how="inner")
-    for tau in TAUS:
-        q = np.array([np.nanquantile(s, tau) if np.isfinite(s).any() else np.nan for s in pin["_smp"]]) / pin.ep_total
-        d = pin.true_reserve_lr - q
+    qfile = OUT / "baseline_quantiles.csv"  # compact copy of what the pinball loss needs from Phase 1 samples
+    qcols = [f"q_{t:g}" for t in TAUS]
+    if (P1_RUN / "predictions").exists():
+        pin = []
+        for v in VINTAGES:
+            for ln in LINES:
+                for m in BASELINES:
+                    z = np.load(P1_RUN / "predictions" / v / ln / f"{m}.npz", allow_pickle=True)
+                    for g, smp in zip(z["grcode"], z["total_samples"]):
+                        ok = np.isfinite(smp)
+                        q = np.quantile(smp[ok], TAUS) if ok.any() else np.full(len(TAUS), np.nan)
+                        pin.append({"vintage": v, "line": ln, "grcode": int(g), "method": m, **dict(zip(qcols, q))})
+        pin = pd.DataFrame(pin)
+        if OUT == ROOT / "reports/phase4":
+            pin.to_csv(qfile, index=False, float_format="%.17g")
+    else:
+        pin = pd.read_csv(qfile)
+    pin = pin.merge(p1[["vintage", "line", "grcode", "method", "true_reserve_lr", "ep_total"]],
+                    on=["vintage", "line", "grcode", "method"], how="inner")
+    for tau, qc in zip(TAUS, qcols):
+        d = pin.true_reserve_lr - pin[qc] / pin.ep_total
         pin[f"pinball_{tau:g}"] = np.maximum(tau * d, (tau - 1) * d)
-    p1 = p1.merge(pin.drop(columns=["_smp", "true_reserve_lr", "ep_total"]), on=["vintage", "line", "grcode", "method"])
+    pin = pin.drop(columns=qcols)
+    p1 = p1.merge(pin.drop(columns=["true_reserve_lr", "ep_total"]), on=["vintage", "line", "grcode", "method"])
     # R4: Bayes CSR with fewer than 5 positive likelihood cells -> failed, point mass at the chain-ladder reserve
     csr = p1[p1.method == "bayes_csr"].copy()
     cl = p1[p1.method == "mack"].set_index(["vintage", "line", "grcode"])["point_lr"]
