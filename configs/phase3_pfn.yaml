@@ -1,0 +1,50 @@
+# Phase 3: ReservingPFN (docs/phase3_model_design.md, approved by Jingxi 2026-12-15)
+prior_config: configs/phase2_prior.yaml      # frozen Phase 2 prior (commits 43feefd / 0dae8ba)
+
+borders:                                     # per-query bucket edges, synthetic prior only
+  seed: 20261218
+  n_samples: 2000000
+  batch_size: 10000
+  n_buckets: 200                             # incl. the two half-normal tail buckets
+  zero_halfwidth: 0.0005                     # fixed bucket [-0.0005, 0.0005] for exact zeros
+  min_neg_buckets: 5                         # finite buckets below zero (rule R6)
+  n_tail: 10                                 # log-spaced quantile levels per side
+  tail_min: 0.0001                           # outermost levels 0.01% / 99.99%
+  out: configs/phase3_borders.npz
+
+synthetic_val:                               # fixed held-out synthetic set; checkpoint selection only
+  seed: 20261220
+  n: 20000
+
+loss:
+  total_weight: 0.5                          # NLL(r_total) * 0.5 + mean_i NLL(r_i) * 0.5
+
+step3a:
+  model: {n_layers: 4, d_model: 256, n_heads: 8, d_ff: 1024, n_buckets: 200}
+  init_seed: 20261221
+  data_seed: 20261219
+  n_triangles: 200000
+  batch_size: 256
+  lr: 0.0003
+  weight_decay: 0.01
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  eval_every: 100                            # steps; synthetic validation NLL + checkpoint
+
+step3b:                                      # not run until APPROVE PHASE 3A -> RUN FULL PRETRAINING
+  model: {n_layers: 8, d_model: 256, n_heads: 8, d_ff: 1024, n_buckets: 200}
+  init_seed: 20261222
+  data_seed: 20261223
+  n_triangles: 5000000
+  batch_size: 512
+  lr: 0.0003
+  weight_decay: 0.01
+  warmup_frac: 0.05
+  grad_clip: 1.0
+  eval_every: 250
+
+eval:
+  levels: [0.75, 0.90, 0.95, 0.995]
+  mvp_line: comauto                          # primary 3A check (spec); all validation lines as secondary
+  sanity_bump_frac: [0.0, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50]   # large claim on the latest diagonal, share of EP_i
+  sanity_ay: 8                               # 1-based AY whose latest-diagonal cell gets the claim
