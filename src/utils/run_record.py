@@ -26,7 +26,9 @@ def git_state(repo: Path = REPO_ROOT) -> dict:
         return out.stdout.strip() if out.returncode == 0 else ""
 
     commit = _git("rev-parse", "HEAD") or "NO_COMMIT"
-    dirty = bool(_git("status", "--porcelain"))
+    # dirty = uncommitted changes to tracked code or configs; generated outputs are excluded
+    dirty = bool(_git("status", "--porcelain", "--untracked-files=no", "--", ".",
+                      ":(exclude)reports", ":(exclude)data/splits"))
     return {"commit": commit, "dirty": dirty}
 
 
