@@ -49,3 +49,14 @@ eval:
   mvp_line: comauto                          # primary 3A check (spec); all validation lines as secondary
   sanity_bump_frac: [0.0, 0.05, 0.10, 0.20, 0.30, 0.40, 0.50]   # large claim on the latest diagonal, share of EP_i
   sanity_ay: 8                               # 1-based AY whose latest-diagonal cell gets the claim
+
+# Phase 4 ablations (docs/phase4_plan.md). Each entry copies step3b and changes only what is listed.
+ablations:
+  full_100k:     {n_triangles: 100000,  init_seed: 20261231, data_seed: 20261241}
+  full_500k:     {n_triangles: 500000,  init_seed: 20261232, data_seed: 20261242}
+  full_2m:       {n_triangles: 2000000, init_seed: 20261233, data_seed: 20261243}
+  odp_2m:        {n_triangles: 2000000, init_seed: 20261234, data_seed: 20261244,
+                  prior_off: [settlement_change, inflation, regime, recovery, heavy, artefact], noise_probs: [1.0, 0.0, 0.0]}
+  odp_infl_2m:   {n_triangles: 2000000, init_seed: 20261235, data_seed: 20261245,
+                  prior_off: [settlement_change, recovery, heavy, artefact], noise_probs: [1.0, 0.0, 0.0]}
+  paid_only_2m:  {n_triangles: 2000000, init_seed: 20261236, data_seed: 20261246, paid_only: true}

@@ -12,6 +12,7 @@ generated and never reused. Checkpoints are selected on a fixed synthetic valida
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import csv
 import hashlib
 import json
@@ -44,11 +45,21 @@ def load_bar(cfg_all: dict) -> BarDistribution:
     return BarDistribution(torch.as_tensor(z["edges"]), torch.as_tensor(z["tail_scale"]))
 
 
-def synthetic_set(prior: PriorConfig, n: int, seed: int, batch: int = 5000) -> dict[str, torch.Tensor]:
+INCURRED_COLS = (5, 6, 7)  # inc_inc_lr, inc_cum_lr, case_lr: zeroed for the paid-only ablation
+
+
+def paid_only_tokens(tok: torch.Tensor) -> torch.Tensor:
+    tok = tok.clone()
+    tok[..., list(INCURRED_COLS)] = 0.0
+    return tok
+
+
+def synthetic_set(prior: PriorConfig, n: int, seed: int, batch: int = 5000, paid_only: bool = False) -> dict[str, torch.Tensor]:
     gen = torch.Generator().manual_seed(seed)
     parts = [generate(prior, min(batch, n - k), gen) for k in range(0, n, batch)]
+    tok = torch.cat([p.tokens for p in parts])
     return {
-        "tokens": torch.cat([p.tokens for p in parts]),
+        "tokens": paid_only_tokens(tok) if paid_only else tok,
         "rel_ep": torch.cat([relative_log_ep(p.ep) for p in parts]),
         "y": torch.cat([targets(p.target_r, p.target_r_total) for p in parts]),
     }
@@ -87,19 +98,36 @@ def lr_at(step: int, n_steps: int, base: float, warmup_frac: float) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["3a", "3b"], required=True)
+    ap.add_argument("--stage", choices=["3a", "3b"], default=None)
+    ap.add_argument("--ablation", default=None, help="Phase 4 ablation name from the config (copies step3b)")
     ap.add_argument("--config", default="configs/phase3_pfn.yaml")
     ap.add_argument("--device", default="auto")
     ap.add_argument("--max-steps", type=int, default=None, help="cap the number of steps (smoke tests)")
     args = ap.parse_args()
 
     cfg_all = yaml.safe_load((ROOT / args.config).read_text(encoding="utf-8"))
-    st = cfg_all[f"step{args.stage}"]
-    if args.stage == "3b" and not st.get("enabled", False):
-        raise SystemExit("Step 3B is locked until Jingxi replies APPROVE PHASE 3A -> RUN FULL PRETRAINING")
+    if (args.stage is None) == (args.ablation is None):
+        raise SystemExit("give exactly one of --stage and --ablation")
     prior = PriorConfig.from_dict(yaml.safe_load((ROOT / cfg_all["prior_config"]).read_text(encoding="utf-8"))["prior"])
+    paid_only = False
+    if args.ablation:
+        ab = dict(cfg_all["ablations"][args.ablation])
+        if ab.get("prior_off"):
+            prior = prior.mechanism_off(*ab.pop("prior_off"))
+        if "noise_probs" in ab:
+            prior = dataclasses.replace(prior, noise_probs=tuple(ab.pop("noise_probs")))
+        paid_only = bool(ab.pop("paid_only", False))
+        st = {**cfg_all["step3b"], **ab}
+        tag = f"phase4_ablation_{args.ablation}"
+    else:
+        st = cfg_all[f"step{args.stage}"]
+        if args.stage == "3b" and not st.get("enabled", False):
+            raise SystemExit("Step 3B is locked until Jingxi replies APPROVE PHASE 3A -> RUN FULL PRETRAINING")
+        tag = f"phase3_{args.stage}"
     smoke = args.max_steps is not None
-    run_dir, log = start_run(f"phase3_{args.stage}{'_smoke' if smoke else ''}", {**cfg_all, "stage": args.stage, "max_steps": args.max_steps})
+    run_dir, log = start_run(f"{tag}{'_smoke' if smoke else ''}", {**cfg_all, "stage": args.stage, "ablation": args.ablation,
+                                                               "prior_used": dataclasses.asdict(prior), "paid_only": paid_only,
+                                                               "max_steps": args.max_steps})
     device = select_device(args.device)
     log.info("device %s; git %s", device, git_state())
 
@@ -111,7 +139,7 @@ def main() -> None:
     opt = torch.optim.AdamW(model.parameters(), lr=st["lr"], weight_decay=st["weight_decay"])
 
     sv = cfg_all["synthetic_val"]
-    val = synthetic_set(prior, 2000 if smoke else int(sv["n"]), int(sv["seed"]))
+    val = synthetic_set(prior, 2000 if smoke else int(sv["n"]), int(sv["seed"]), paid_only=paid_only)
     b = int(st["batch_size"])
     n_steps = int(math.ceil(int(st["n_triangles"]) / b))
     if smoke:
@@ -133,7 +161,8 @@ def main() -> None:
     model.train()
     for step in range(n_steps):
         batch = generate(prior, b, gen)
-        tok, rel = batch.tokens.to(device), relative_log_ep(batch.ep).to(device)
+        tok = paid_only_tokens(batch.tokens) if paid_only else batch.tokens
+        tok, rel = tok.to(device), relative_log_ep(batch.ep).to(device)
         y = targets(batch.target_r, batch.target_r_total).to(device)
         for g in opt.param_groups:
             g["lr"] = lr_at(step, n_steps, st["lr"], st["warmup_frac"])
@@ -158,7 +187,8 @@ def main() -> None:
                 ev = evaluate(model, bar, val, device)
                 row.update(ev)
                 ckpt = {"model": model.state_dict(), "model_cfg": model_cfg.to_dict(), "step": step + 1,
-                        "triangles": (step + 1) * b, "val": ev, "stage": args.stage}
+                        "triangles": (step + 1) * b, "val": ev, "stage": args.stage, "ablation": args.ablation,
+                        "paid_only": paid_only}
                 torch.save(ckpt, run_dir / "last.pt")
                 if ev["val_loss"] < best[0]:
                     best = (ev["val_loss"], step + 1)
@@ -170,7 +200,7 @@ def main() -> None:
             f.flush()
             write_progress(run_dir, step + 1, n_steps, t0, f"training step {args.stage} (best val step {best[1]})")
     f.close()
-    summary = {"stage": args.stage, "steps": n_steps, "triangles": n_steps * b, "best_val_loss": best[0],
+    summary = {"stage": args.stage, "ablation": args.ablation, "paid_only": paid_only, "steps": n_steps, "triangles": n_steps * b, "best_val_loss": best[0],
                "best_step": best[1], "seconds": time.time() - t0, "device": str(device), "n_params": model.n_params()}
     (run_dir / "train_summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     write_manifest(run_dir, [metrics_path, run_dir / "train_summary.json", run_dir / "best.pt", run_dir / "last.pt"])
