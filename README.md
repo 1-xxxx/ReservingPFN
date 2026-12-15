@@ -4,7 +4,7 @@ Prior-Data Fitted Network for non-life loss reserving: amortised Bayesian pre-tr
 synthetic actuarial triangles, zero-shot posterior reserve distributions on the CAS / NAIC
 Schedule P data. The project rules and phase gates are in `reservingpfn_agents.md`.
 
-Current stage: **Phase 2** (synthetic prior). Phases 0 and 1 are approved; pre-registered evaluation rules are in `docs/preregistration.md`, Mac Studio setup in `docs/mac_studio_setup.md`.
+Current stage: **Phase 2 HARD STOP** (synthetic prior built and frozen; audit in `reports/phase2_audit_report.md`). Phases 0 and 1 are approved; pre-registered evaluation rules are in `docs/preregistration.md`, Mac Studio setup in `docs/mac_studio_setup.md`.
 
 ## Setup (Windows, macOS or Linux)
 
