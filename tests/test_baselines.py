@@ -278,3 +278,14 @@ def test_company_metrics_normalisation_and_coverage():
     assert m["width_95"] == pytest.approx(0.19, rel=1e-3)
     far = company_metrics(point=120.0, samples=samples, y=500.0, ep_total=1000.0)
     assert far["cover_99_5"] == 0.0 and far["pit"] == 1.0
+
+
+def test_deep_triangle_ignores_lower_triangles_of_peers_and_target():
+    recs = [random_record(np.random.default_rng(400 + s), grcode=400 + s) for s in range(4)]
+    target = random_record(np.random.default_rng(499), grcode=499)
+    cfg = DeepTriangleConfig(hidden=8, embed=2, max_epochs=3, patience=2, ensemble=2, n_samples=200)
+    clean = DeepTriangle(cfg, torch.device("cpu"), seed=2).fit([sp.observe(r) for r in recs])
+    poisoned = DeepTriangle(cfg, torch.device("cpu"), seed=2).fit([sp.observe(with_lower(r, 1e9)) for r in recs])
+    a = clean.predict(sp.observe(target))
+    b = poisoned.predict(sp.observe(with_lower(target, -1e9)))
+    np.testing.assert_allclose(a.total_samples, b.total_samples, rtol=1e-6)
