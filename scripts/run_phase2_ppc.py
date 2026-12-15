@@ -35,6 +35,9 @@ from src.utils.run_record import git_state, start_run, write_manifest, write_pro
 from src.utils.seed import set_global_seed  # noqa: E402
 
 
+SPARSE_MAX_POSITIVE_CELLS = 27  # docs/preregistration.md R3
+
+
 def real_splits(final: bool) -> tuple[str, ...]:
     """Validation companies only, unless this is the single final run on the frozen prior."""
     return ("validation", "test") if final else ("validation",)
@@ -120,8 +123,17 @@ def main() -> None:
     syn_sum, real_sum = summary_frame(syn_paid, syn_inc), summary_frame(real_paid, real_inc)
     ref_sum = summary_frame(mask_upper(ref["paid"]), mask_upper(ref["inc"]))
 
+    # pre-registered stratum R3: positive cumulative-paid upper cells <= 27 (sparse) vs > 27
+    n_pos = np.sum(real_paid > 0, axis=(1, 2))
+    sparse = n_pos <= SPARSE_MAX_POSITIVE_CELLS
+    scopes = [("all lines", np.ones(len(meta), bool)),
+              ("R3 sparse (<=27)", sparse), ("R3 non-sparse (>27)", ~sparse)]
+    if args.final:
+        scopes += [(f"split {s}", (meta["split"] == s).to_numpy()) for s in splits]
+    scopes += [(ln, (meta["line"] == ln).to_numpy()) for ln in LINES]
+
     tables = []
-    for scope, sel in [("all lines", np.ones(len(meta), bool))] + [(ln, (meta["line"] == ln).to_numpy()) for ln in LINES]:
+    for scope, sel in scopes:
         if not sel.any():
             continue
         t = support_table(real_sum[sel].reset_index(drop=True), syn_sum)
@@ -129,8 +141,7 @@ def main() -> None:
         tables.append(t)
     support = pd.concat(tables, ignore_index=True)
     nn = nearest_neighbour_check(real_sum, syn_sum, ref_sum)
-    nn_line = {ln: float(np.mean(nn["d_real"][(meta["line"] == ln).to_numpy()] > nn["threshold_p99"]))
-               for ln in LINES if (meta["line"] == ln).any()}
+    nn_line = {name: float(np.mean(nn["d_real"][sel] > nn["threshold_p99"])) for name, sel in scopes[1:] if sel.any()}
     log.info("nearest neighbour: real beyond synthetic p99 = %.3f, median ratio = %.2f",
              nn["real_beyond_p99"], nn["median_ratio"])
 
@@ -149,7 +160,8 @@ def main() -> None:
     lines = [f"# PPC 摘要（{tag}）", "", f"- 运行目录：`{run_dir.relative_to(ROOT).as_posix()}`；合成样本 {n_syn} 个；真实上三角 {len(meta)} 个",
              f"- 最近邻检验：真实三角形落在合成样本 99% 距离之外的比例 = {nn['real_beyond_p99']:.3f}（理想约 0.01）；"
              f"真实/合成最近邻距离中位数之比 = {nn['median_ratio']:.2f}（理想约 1）",
-             "- 分险种的最近邻超界比例：" + "，".join(f"{k} {v:.3f}" for k, v in nn_line.items()),
+             "- 分组的最近邻超界比例（R3 稀疏分层、折别、险种）：" + "，".join(f"{k} {v:.3f}" for k, v in nn_line.items()),
+             f"- R3 分层样本量：稀疏 {int(sparse.sum())}，非稀疏 {int((~sparse).sum())}",
              "- 机制启用比例：" + "，".join(f"{k} {v:.2f}" for k, v in mech.items()), "",
              "## 支撑集表", "",
              "real_inside_syn_1_99：真实统计量落在合成分布 1%–99% 区间内的比例（低 = 先验太窄）；"
