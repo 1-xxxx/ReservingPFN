@@ -27,15 +27,16 @@
 - 写法：“The under-coverage on real data is **consistent with** a gap between the synthetic prior and real triangles.” 不写 “is caused by” 或 “can only come from”。
 - 支持这一假设的三条证据，逐条列出、各自注明局限：
   1. 解析后验检验中没有过度锐化（标准差反而平均高估 22.2%，99.5% 分位平均高 0.723 个后验标准差）；局限：共轭先验比冻结先验简单得多。
-  2. 训练越充分，合成验证损失越低，真实数据上的覆盖率越低（50 万三个种子 95%–96%，200 万 85%–86%，500 万 83%）；局限：500 万的种子复核尚在补做。
+  2. 训练越充分，合成验证损失越低，真实数据上的覆盖率越低（各 3 个种子的 95% 覆盖：50 万 95.1%–96.4%，200 万 84.8%–86.3%，500 万 81.5%–83.1%）；局限：200 万到 500 万的降幅只有约 3 个百分点，覆盖率没有做配对检验，只是三个种子的范围不重叠。
   3. 一个验证集拟合的放宽系数就能恢复覆盖率；局限：这只说明偏差主要表现为区间宽度，不说明来源。
-- 同样，缩放与容量对照只写“在当前先验下，增加训练量、模型大小或改变结构都没有改善真实数据上的 CRPS”，不写“瓶颈一定是先验”。
+- 同样，缩放与容量对照只写“在当前先验下，增加训练量、模型大小或改变结构都没有改善真实数据上的 CRPS”，不写“瓶颈一定是先验”。训练量部分写“超过 50 万后不再改善”（三档各 3 个种子），不写“训练越多越差”：原版 CRPS 的种子平均略升（0.0332、0.0343、0.0352），但同种子配对没有一组在所有口径上一致显著。
+- 主模型的稳健性：同配置另两个种子的测试集 CRPS 为 0.0345 和 0.0363（主模型 0.0348），可在正文或补充材料中说明主结果不依赖种子；主结果仍只报告预先选定的主模型。
 
 ## 4. 多重比较的范围
 
 - **预先登记的确认性分析**：全测试集（750 个三角形）上 ReservingPFN（零样本）对 6 个基准比较（Mack、ODP bootstrap、BF、Bayes CSR、Bayes CSR 加 R4 处理、DeepTriangle）的 CRPS，主指标；Wilcoxon 与 DM 精确 p 值，Holm 在这 6 个比较内校正。
 - **预先登记的次要分析**：RRE、校准版本、按数据期、险种和稀疏层的分组（`significance.csv`），Holm 只在同一模型、同一损失、同一分组的 6 个比较内校正，各分组之间不再校正。
-- **测试集打开后增加的分析（post hoc，探索性）**：公司整群 bootstrap、只用已付对照、冷启动曲线与 BF 敏感性、消融与种子、PIC 及其阈值敏感性、尾部指标、一致性、解析后验检验。合计约 390 个比较（`cluster_bootstrap.csv` 156、`coldstart_vs_bf.csv` 80、`coldstart_curve_significance.csv` 64、`ablation_significance.csv` 30、`pic_ok_significance.csv` 28、`coldstart_significance.csv` 16、`pic_significance.csv` 8、`pic_threshold_sensitivity.csv` 6），k = 7、9 和 500 万种子补齐后再更新这一数字。
+- **测试集打开后增加的分析（post hoc，探索性）**：公司整群 bootstrap、只用已付对照、冷启动曲线与 BF 敏感性、消融与种子、PIC 及其阈值敏感性、尾部指标、一致性、解析后验检验。合计 392 个比较（`cluster_bootstrap.csv` 156、`coldstart_vs_bf.csv` 80、`coldstart_curve_significance.csv` 64、`ablation_significance.csv` 34、`pic_ok_significance.csv` 28、`coldstart_significance.csv` 16、`pic_significance.csv` 8、`pic_threshold_sensitivity.csv` 6），已包含冷启动 k = 7、9 和 500 万的种子复核；`paid_only_comparison.csv` 是 `cluster_bootstrap.csv` 的子集，不重复计数。
   - 论文中明确写：这些比较不做全族校正，只报告未校正的 p 值和 95% 区间，唯一的例外是冷启动每个 k 内对 2 个基准的 Holm；结论以区间方向和多个口径是否一致为准，不以单个 p < 0.05 为准。
 
 ## 5. 论文中不出现的内容

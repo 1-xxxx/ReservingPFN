@@ -1,5 +1,19 @@
 # Phase 4 复现记录（2026-12-16 UTC）
 
+## 第 4 版（提交 8ffc3bd，审计报告第 4 版：500 万种子复核）
+
+判定方式与第 3 版相同。新增：复现脚本用 `run_phase4_ablations_eval.py --retable` 从提交的逐三角形消融指标重建 `table_ablations.csv`（含 500 万的三个种子），所以它和配对检验 `ablation_significance.csv` 都在比对范围内；逐三角形评测本身需要不在仓库里的 checkpoint，仍不在复现范围内。
+
+| 环境 | 起点 | logits 最大偏差：主模型 / 冷启动 k = 4、5 / 冷启动曲线 / 冷启动 k = 7、9 | 重写的表格 | 结果 | 用时 |
+| --- | --- | --- | --- | --- | --- |
+| Mac Studio（Apple M4 Max），只用 CPU | **全新克隆**提交 8ffc3bd（临时目录 /tmp）→ `uv sync` → 下载并按 SHA-256 校验原始数据 → `run_phase0.py` → 复现脚本 | 2.24e-05 / 0 / 0 / 1.35e-05 | 52 个：逐位一致 23，数值等价 29，失败 0 | 退出码 0 | 全流程 102 秒（复现脚本 70 秒） |
+| Windows 笔记本（x86），只用 CPU | 工作目录原地运行，提交 8ffc3bd | 0 / 9.78e-06 / 1.80e-05 / 0 | 53 个：逐位一致 44，数值等价 9，失败 0 | 退出码 0 | 229 秒 |
+
+- Mac 上数值等价表格的最大绝对偏差 3.6e-4（`coldstart_curve_company_metrics.csv`）；笔记本上 2.7e-4（`coldstart_company_metrics.csv`、`coldstart_curve_company_metrics.csv`）。
+- `table_ablations.csv` 两边逐位一致；`ablation_significance.csv` Mac 逐位一致，笔记本数值等价（最大相对偏差 3.3e-15）。
+- 笔记本比 Mac 多重写 `baseline_quantiles.csv`（逐位一致）。
+- 运行后笔记本工作目录中重写的文件已用 `git checkout` 恢复；Mac 的临时克隆在核对后删除。
+
 ## 第 3 版（提交 c057c55，审计报告第 3 版，第二轮审稿 P0-3）
 
 判定方式改为三类，并且推理超差会让脚本失败：
