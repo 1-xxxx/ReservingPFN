@@ -91,7 +91,9 @@ def main() -> None:
     s["model"] = s.model.map(LABEL)
     s["baseline"] = s.baseline.map(LABEL)
     latex(s, TEX / "table_significance.tex", "Paired tests on test triangles (two-sided Wilcoxon signed-rank and "
-          "Diebold-Mariano tests). Losses per triangle: CRPS and absolute error of the point estimate. Holm adjustment "
+          "Diebold-Mariano tests). Losses per triangle: CRPS and absolute error of the point estimate. Both p-values "
+          "use the normal approximation (Diebold-Mariano: mean loss difference over its standard error; Wilcoxon: "
+          "no continuity correction, N = 750). Holm adjustment "
           "over the six pre-specified baseline comparisons within each model and loss.", "tab:sig",
           {"n": "{:.0f}", "share_model_better": "{:.3f}", "p_wilcoxon": "{:.2e}", "p_dm": "{:.2e}",
            "p_wilcoxon_holm": "{:.2e}", "p_dm_holm": "{:.2e}"})

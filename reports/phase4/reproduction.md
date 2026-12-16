@@ -1,5 +1,20 @@
 # Phase 4 复现记录（2026-12-16 UTC）
 
+## 第 6 版（提交 2ee7940，审计报告第 6 版：第四轮（最终）意见）
+
+判定方式与第 3–5 版相同。新增进入比对范围：第三轮复核数字的仓库复算（`review_check_bootstrap.csv`，`run_phase4_review_check.py`，公司整群 bootstrap 50 万次）、加入这张表后的 post hoc 比较计数（`posthoc_comparison_count.csv`）、写明 p 值算法的 `table_significance.tex` 标题。没有新的推理或训练。
+
+| 环境 | 起点 | logits 最大偏差：主模型 / 冷启动 k = 4、5 / 冷启动曲线 / 冷启动 k = 7、9 | 重写的表格 | 结果 | 用时 |
+| --- | --- | --- | --- | --- | --- |
+| Mac Studio（Apple M4 Max），只用 CPU | **全新克隆**提交 2ee7940（临时目录 /tmp）→ `uv sync` → 下载并按 SHA-256 校验原始数据 → `run_phase0.py` → 复现脚本 | 2.24e-05 / 0 / 0 / 1.35e-05 | 57 个：逐位一致 25，数值等价 32，失败 0 | 退出码 0 | 全流程 131 秒（复现脚本 103 秒） |
+| Windows 笔记本（x86），只用 CPU | 工作目录原地运行，提交 2ee7940 | 0 / 9.78e-06 / 1.80e-05 / 0 | 58 个：逐位一致 47，数值等价 11，失败 0 | 退出码 0 | 698 秒 |
+
+- Mac 上数值等价表格的最大绝对偏差 3.6e-4（`coldstart_curve_company_metrics.csv`）；笔记本上 2.7e-4（`coldstart_company_metrics.csv`、`coldstart_curve_company_metrics.csv`）。
+- 新表 `review_check_bootstrap.csv`：笔记本逐位一致；Mac 数值等价（最大绝对偏差 6.5e-10），因为它的输入 `company_metrics.csv` 在 Mac 上重新打分后只差最后几位。`posthoc_comparison_count.csv` 和 `table_significance.tex` 两边都逐位一致。
+- 笔记本比 Mac 多重写 `baseline_quantiles.csv`（逐位一致）。笔记本用时较长：运行期间 Mac 的复现和我在笔记本上的其他工作同时进行。
+- Mac 第一次尝试时 SSH 连接超时（网络暂时不通），约 5 分钟后连上，再从头运行，上表是这次的结果。
+- 运行后笔记本工作目录中重写的文件已用 `git checkout` 恢复；Mac 的临时克隆在核对后删除（Mac 上另一个会话的工作目录 `~/ReservingPFN-bench` 未动）。
+
 ## 第 5 版（提交 00315dc，审计报告第 5 版：第三轮审稿）
 
 判定方式与第 3、4 版相同。新增进入比对范围：冷启动 k = 4、5 的 Holm 列和统一后的冷启动区间、BF 变体的相对变化和逐三角形 CRPS、区间端点的蒙特卡洛精度（`run_phase4_coldstart_bootstrap_mc.py`）、post hoc 比较计数（`run_phase4_comparison_count.py`）、主表和边界表新增的区间宽度与 `n_mdape` 列、论文新表 `table_main_intervals.tex`。没有新的推理或训练。

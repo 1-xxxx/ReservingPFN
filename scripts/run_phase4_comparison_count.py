@@ -9,6 +9,8 @@ a comparison key (model A, model B, loss, triangle set) and the keys are dedupli
 - pic_threshold_sensitivity.csv, registered threshold (max_log_sd = 2.0): the same comparison as pic_significance.csv
   (test, ReservingPFN, CRPS), from a second PIC fit with another random stream (its PIC mean differs slightly).
 - The other thresholds stay separate comparisons, also 5.0 and none, whose results coincide (no triangle reaches 5.0).
+- review_check_bootstrap.csv (added in report version 6): ReservingPFN minus BF and minus DeepTriangle repeat
+  comparisons of cluster_bootstrap.csv with 500,000 resamples; R8 minus raw and the three-run averages are new.
 cluster_bootstrap.csv rows that compare ReservingPFN (raw or R8) with one of the six baselines of the pre-registered
 analysis on the test set or one data vintage are company-cluster intervals for comparisons that significance.csv
 (pre-registered, R9) already tests; they are counted apart from the new post hoc comparisons. paid_only_comparison.csv
@@ -41,6 +43,8 @@ def keys(name: str, d: pd.DataFrame) -> list[tuple]:
         return [(r.model, "pic", r.loss, f"{r.split}_all") for r in d.itertuples()]
     if name == "pic_ok_significance":
         return [(r.model, "pic", r.loss, f"test_{r.subset}_{r.line}") for r in d.itertuples()]
+    if name == "review_check_bootstrap":
+        return [(r.model_a, r.model_b, r.loss, "test_all") for r in d.itertuples()]
     if name == "pic_threshold_sensitivity":
         return [("pfn", "pic" if r.registered else f"pic_max_log_sd_{r.max_log_sd}", "crps", "test_all")
                 for r in d.itertuples()]
@@ -49,7 +53,8 @@ def keys(name: str, d: pd.DataFrame) -> list[tuple]:
 
 # Tables that a duplicate is attributed to come first.
 POSTHOC = ["cluster_bootstrap", "coldstart_significance", "coldstart_curve_significance", "coldstart_vs_bf",
-           "ablation_significance", "pic_significance", "pic_ok_significance", "pic_threshold_sensitivity"]
+           "ablation_significance", "pic_significance", "pic_ok_significance", "pic_threshold_sensitivity",
+           "review_check_bootstrap"]
 INTERVAL_COLS = ["mean_model", "mean_baseline", "delta_tri", "lo_tri", "hi_tri", "delta_com", "lo_com", "hi_com"]
 
 
