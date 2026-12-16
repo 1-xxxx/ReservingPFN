@@ -12,8 +12,16 @@ every k of the curve; all inputs are the company's retained rows and validation 
   (peer factor where the resampled rows cannot estimate one).
 - bf_param_process: bf_param plus process risk: gamma with mean R and variance phi |R| (sign-mirrored for R < 0),
   phi = median over validation peers of (ODP Pearson phi / mean annual premium), times the mean retained premium.
-Outputs reports/phase4/coldstart_bf_sensitivity.csv (per k and variant), coldstart_vs_bf.csv (extension model minus
-BF, both weightings, cluster bootstrap) and coldstart_bf_sensitivity.md.
+Outputs reports/phase4/coldstart_bf_sensitivity.csv (per k and variant, with the change in mean CRPS relative to
+the pre-specified BF), coldstart_vs_bf.csv (extension model minus BF, both weightings, cluster bootstrap),
+coldstart_bf_sensitivity_crps.csv (per-triangle CRPS of every method, input of
+scripts/run_phase4_coldstart_bootstrap_mc.py) and coldstart_bf_sensitivity.md.
+
+Third-round review: the extension model against the pre-specified BF ("bf") is the same comparison as in the cold-start
+significance tables (coldstart_significance.csv for k = 4, 5, coldstart_curve_significance.csv for the other k).
+Those rows of coldstart_vs_bf.csv now quote the intervals of the significance tables (column boot_source) instead
+of drawing their own, so one comparison has one interval. The draws are still made in the old order, so the rows of
+the other BF variants keep their random numbers.
 """
 from __future__ import annotations
 
@@ -86,6 +94,31 @@ def own_factor_draws(cum: np.ndarray, k: int, pf_draw: np.ndarray, rng) -> np.nd
     return f
 
 
+BOOT_COLS = ["n_companies", "delta_tri", "delta_com", "lo_tri", "hi_tri", "share_ge0_tri", "lo_com", "hi_com", "share_ge0_com"]
+
+
+def quote_significance_intervals(vs: pd.DataFrame) -> pd.DataFrame:
+    """Rows extension model (raw or s = 1.21) minus pre-specified BF: take the cluster-bootstrap columns from the
+    significance tables, where the same comparison was drawn first, so the two tables cannot disagree."""
+    sig = pd.concat([pd.read_csv(OUT / "coldstart_significance.csv").assign(boot_source="coldstart_significance.csv"),
+                     pd.read_csv(OUT / "coldstart_curve_significance.csv").assign(boot_source="coldstart_curve_significance.csv")],
+                    ignore_index=True)
+    sig = sig[(sig.loss == "crps") & (sig.baseline == "coldstart_bf")].copy()
+    sig["model"] = sig.model.str.replace("coldstart_", "", regex=False)
+    sig = sig.set_index(["k", "model"])
+    vs = vs.copy()
+    vs["boot_source"] = "coldstart_vs_bf.csv"
+    for i in vs.index[vs.baseline == "bf"]:
+        r = sig.loc[(vs.at[i, "k"], vs.at[i, "model"])]
+        # the same comparison: same per-triangle CRPS means
+        assert abs(r.mean_model - vs.at[i, "mean_model"]) < 1e-9 and abs(r.mean_baseline - vs.at[i, "mean_baseline"]) < 1e-9
+        for c in BOOT_COLS:
+            vs.at[i, c] = r[c]
+        vs.at[i, "rel_delta_tri"] = r.delta_tri / vs.at[i, "mean_baseline"]
+        vs.at[i, "boot_source"] = r.boot_source
+    return vs
+
+
 def main() -> None:
     p0 = Phase0Config.from_dict(yaml.safe_load((ROOT / "configs/phase0_data.yaml").read_text(encoding="utf-8")), ROOT)
     obs, meta = load_all(p0.processed_dir)
@@ -135,9 +168,12 @@ def main() -> None:
     summ = allm.groupby(["k", "method"]).agg(n=("crps", "size"), crps_mean=("crps", "mean"), crps_median=("crps", "median"),
                                              bias=("error", "mean"), cover_90=("cover_90", "mean"), cover_95=("cover_95", "mean"),
                                              width_95=("width_95", "mean")).reset_index()
+    ref = summ[summ.method == "bf"].set_index("k").crps_mean
+    summ["crps_rel_change_vs_bf"] = summ.crps_mean / summ.k.map(ref) - 1.0  # negative: lower mean CRPS than pre-specified BF
     summ.to_csv(OUT / "coldstart_bf_sensitivity.csv", index=False)
 
     wide = allm.pivot_table(index=KEY, columns="method", values="crps").reset_index()
+    wide.to_csv(OUT / "coldstart_bf_sensitivity_crps.csv", index=False)
     rng = np.random.default_rng(SEED_BOOT)
     vs = []
     # k = 7, 9 were added later (second-round review): they come last so the other rows keep their random draws
@@ -149,6 +185,7 @@ def main() -> None:
                 vs.append({"k": k, "in_training_support": 3 <= k <= 10, "model": m, "baseline": b, "mean_model": g[m].mean(),
                            "mean_baseline": g[b].mean(), "rel_delta_tri": bt["delta_tri"] / g[b].mean(), **bt})
     vs = pd.DataFrame(vs).sort_values(["k", "model"], kind="stable").reset_index(drop=True)
+    vs = quote_significance_intervals(vs)
     vs.to_csv(OUT / "coldstart_vs_bf.csv", index=False)
 
     piv = summ.pivot_table(index="k", columns="method", values=["crps_mean", "cover_95"])

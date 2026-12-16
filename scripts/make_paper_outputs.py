@@ -64,16 +64,27 @@ def main() -> None:
     pf = {c: "{:.1f}" for c in cov} | {"n": "{:.0f}", "mdape": "{:.1f}"}
 
     # ---- tables
+    # Columns added to the summary tables in the third review round (n_mdape and the 75 %, 90 % and 99.5 % widths)
+    # go into a separate interval table, so the existing LaTeX tables keep their layout.
+    r9_extra = ["n_mdape", "width_75", "width_90", "width_99_5"]
     t = pd.read_csv(P4 / "table_test_all.csv")
-    latex(pct(t, cov), TEX / "table_main_test.tex",
+    n_mdape = sorted(set(t.n_mdape.astype(int)))
+    assert len(n_mdape) == 1, n_mdape
+    latex(pct(t.drop(columns=r9_extra), cov), TEX / "table_main_test.tex",
           "Test triangles (N = 750 from 241 companies). Target: total outstanding reserve, i.e. cumulative paid losses "
           "at development year 10 (called the ultimate here; no tail beyond year 10) minus the latest paid diagonal, "
           "divided by the triangle's net earned premium. Point estimate: predictive median (ReservingPFN) or the "
-          "method's own point estimate (baselines). Coverage in per cent.", "tab:main", pf)
+          f"method's own point estimate (baselines). MdAPE over the {n_mdape[0]} triangles with a non-zero true reserve "
+          f"({int(t.n.iloc[0]) - n_mdape[0]} have a true reserve of 0). Coverage in per cent.", "tab:main", pf)
+    wcols = ["width_75", "width_90", "width_95", "width_99_5"]
+    latex(pct(t[["method", "n", *cov, *wcols]], cov), TEX / "table_main_intervals.tex",
+          "Test triangles (N = 750): empirical coverage (per cent) and mean width (share of net earned premium) of the "
+          "central 75 %, 90 %, 95 % and 99.5 % predictive intervals.", "tab:main_intervals",
+          {c: "{:.1f}" for c in cov} | {c: "{:.3f}" for c in wcols} | {"n": "{:.0f}"})
     for k, cap in [("test_vintage", "by data vintage"), ("test_line", "by line of business"),
                    ("test_r3", "by sparsity stratum (sparse: at most 27 positive cumulative paid cells in the upper triangle)")]:
         t = pd.read_csv(P4 / f"table_{k}.csv")
-        latex(pct(t, cov), TEX / f"table_{k}.tex", f"Test triangles {cap}.", f"tab:{k}", pf)
+        latex(pct(t.drop(columns=r9_extra), cov), TEX / f"table_{k}.tex", f"Test triangles {cap}.", f"tab:{k}", pf)
     s = pd.read_csv(P4 / "significance.csv")
     s = s[s.group == "test_all"][["model", "loss", "baseline", "n", "mean_model", "mean_baseline",
                                    "share_model_better", "p_wilcoxon", "p_dm", "p_wilcoxon_holm", "p_dm_holm"]].copy()
@@ -95,6 +106,7 @@ def main() -> None:
         "b5_size": "Test triangles by company size (terciles of ten-year net earned premium)."}
     for f in sorted(P4.glob("table_boundary_*.csv")):
         t = pd.read_csv(f)
+        t = t.drop(columns=[c for c in r9_extra if c in t])
         latex(pct(t, [c for c in cov if c in t]), TEX / f"{f.stem}.tex", boundary_caption.get(f.stem[15:], f.stem[15:]),
               f"tab:{f.stem}", pf)
     if (P4 / "table_ablations.csv").exists():
@@ -260,9 +272,10 @@ def main() -> None:
               TEX / "table_coldstart_curve.tex",
               "Full cold-start curve (post hoc): test triangles truncated to the latest k accident years. "
               "The extension model was trained with k = 3 to 10; k = 1 and 2 are outside its training support. "
-              "r8: interval scale factor s = 1.21 fitted on validation triangles before the first cold-start test "
-              "evaluation and reused for every k; s143: the main model's validation-fitted factor 1.43; s10: fitted on "
-              "validation triangles at k = 10.", "tab:coldstart_curve",
+              "r8: interval scale factor s = 1.21, fitted on validation triangles truncated to k = 4 and 5 by the "
+              "procedure specified before the cold-start evaluation (no test outcome used), and reused for every k; "
+              "s143: the main model's validation-fitted factor 1.43; s10: fitted on validation triangles at k = 10.",
+              "tab:coldstart_curve",
               {"n": "{:.0f}", "k": "{:.0f}", "cover_95": "{:.1f}"})
         lab = {"coldstart_pfn": ("extension model", COLOR["pfn"], "o", "-"),
                "coldstart_pfn_r8": ("+ calibration (s = 1.21, fixed)", COLOR["pfn_r8"], "s", "-"),

@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Test triangles (N = 750): empirical coverage (per cent) and mean width (share of net earned premium) of the central 75 \%, 90 \%, 95 \% and 99.5 \% predictive intervals.}
+\label{tab:main_intervals}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+method & n & cover\_75 & cover\_90 & cover\_95 & cover\_99\_5 & width\_75 & width\_90 & width\_95 & width\_99\_5 \\
+\midrule
+ReservingPFN & 750 & 54.9 & 73.9 & 83.1 & 96.4 & 0.087 & 0.137 & 0.178 & 0.391 \\
+ReservingPFN + R8 & 750 & 72.1 & 88.4 & 94.0 & 99.3 & 0.124 & 0.197 & 0.255 & 0.560 \\
+Mack & 750 & 47.3 & 63.3 & 70.3 & 83.5 & 0.189 & 0.335 & 0.483 & 1.285 \\
+ODP Bootstrap & 750 & 55.5 & 72.3 & 78.9 & 88.4 & 0.266 & 0.625 & 1.325 & 17.716 \\
+BF & 750 & 73.3 & 85.6 & 89.3 & 94.4 & 0.191 & 0.321 & 0.448 & 1.494 \\
+Bayes CSR & 750 & 61.9 & 80.0 & 86.8 & 95.6 & 0.459 & 1.061 & 2.044 & 13.837 \\
+Bayes CSR (R4) & 750 & 62.0 & 80.1 & 86.9 & 95.7 & 0.391 & 0.714 & 1.057 & 3.506 \\
+DeepTriangle & 750 & 82.0 & 92.3 & 95.2 & 97.5 & 0.200 & 0.282 & 0.335 & 0.474 \\
+\bottomrule
+\end{tabular}
+\end{table}

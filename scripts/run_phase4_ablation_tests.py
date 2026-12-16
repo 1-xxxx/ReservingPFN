@@ -22,7 +22,8 @@ PAIRS = [("full_2m", "odp_2m"), ("full_2m", "odp_infl_2m"), ("odp_infl_2m", "odp
          ("full_5m_main", "mlp_5m"),
          ("full_2m_s2", "full_500k_s2"), ("full_2m_s3", "full_500k_s3"), ("full_5m_main", "full_2m_s2"), ("full_5m_main", "full_2m_s3"),
          ("full_2m", "cap_small_2m"), ("cap_large_2m", "full_2m"),
-         # second-round review: 5M seed replicates against the 2M model with the same seed number
+         # second-round review: 5M runs 2 and 3 against 2M runs 2 and 3. Independently trained runs (every run has
+         # its own init_seed and data_seed, configs/phase3_pfn.yaml), paired on the same test triangles.
          ("full_5m_s2", "full_2m_s2"), ("full_5m_s3", "full_2m_s3")]
 
 

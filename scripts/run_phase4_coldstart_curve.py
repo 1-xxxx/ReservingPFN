@@ -11,8 +11,10 @@ their own random streams, so the rows of the other k do not change.
 
 Calibration variants of the extension model:
 - coldstart_pfn: raw;
-- coldstart_pfn_r8: s = 1.21, the factor fitted before the k = 4/5 test run on validation triangles truncated to
-  k = 4 and 5 (coldstart_meta.json), reused for every k without refitting;
+- coldstart_pfn_r8: s = 1.21 (coldstart_meta.json), fitted on validation triangles truncated to k = 4 and 5 by the
+  procedure specified in the cold-start design (docs/phase4_plan.md) before the cold-start evaluation; the value
+  itself was computed in the k = 4/5 evaluation run, from validation triangles only (no test outcome used). Reused
+  for every k without refitting;
 - coldstart_pfn_s143 (post hoc): the main model's R8 factor s = 1.43, fitted on full validation triangles;
 - coldstart_pfn_s10 (post hoc): s fitted by the R8 procedure on validation triangles at k = 10 with the extension model.
 
@@ -213,7 +215,7 @@ def main() -> None:
     show = t[t.split == "test"] if not args.smoke else t
     md = ["# 边界 1 完整冷启动曲线（扩展模型，变长冷启动版；测试集打开后应审稿意见增加，post hoc）", "",
           f"- 扩展模型训练时保留的事故年数 k 在 {SUPPORT[0]}–{SUPPORT[1]} 之间；k = 1、2 超出训练范围（k = 1 只作探索）。",
-          f"- coldstart_pfn_r8：s = {s_r8}（k = 4、5 测试之前在验证集截断三角形上拟合），所有 k 原样沿用，不重新拟合。",
+          f"- coldstart_pfn_r8：s = {s_r8}（按冷启动评测前提交的设计所规定的程序，在 k = 4、5 评测运行中只用验证集截断三角形拟合，未使用测试真值），所有 k 原样沿用，不重新拟合。",
           f"- coldstart_pfn_s143（post hoc）：主模型的 R8 系数 1.43；coldstart_pfn_s10（post hoc）：扩展模型在 k = 10 的验证集三角形上按 R8 程序拟合，s = {s10}。",
           "- k = 4、5 的原版、R8、BF、链梯法行沿用已提交结果；只有 s143 与 s10 两个变体是新算的。", "",
           md_table(show), ""]

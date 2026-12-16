@@ -160,10 +160,15 @@ def summarise(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
     pcols = [f"pinball_{t:g}" for t in TAUS]
     d = df.assign(pinball=df[pcols].mean(axis=1))
     g = d.groupby(by, sort=False)
+    # n_mdape: triangles with a non-zero true reserve (APE undefined at 0). Mean interval widths at all four R9
+    # levels; width_75, width_90, width_99_5 and n_mdape were added in the third review round (the old columns
+    # are unchanged).
     out = g.agg(n=("rre", "size"), rre_mean=("rre", "mean"), rre_median=("rre", "median"), bias=("error", "mean"),
                 mdape=("ape", lambda s: 100 * s.median()), crps_mean=("crps", "mean"), crps_median=("crps", "median"),
                 pinball=("pinball", "mean"), cover_75=("cover_75", "mean"), cover_90=("cover_90", "mean"),
-                cover_95=("cover_95", "mean"), cover_99_5=("cover_99_5", "mean"), width_95=("width_95", "mean"))
+                cover_95=("cover_95", "mean"), cover_99_5=("cover_99_5", "mean"), width_95=("width_95", "mean"),
+                n_mdape=("ape", "count"), width_75=("width_75", "mean"), width_90=("width_90", "mean"),
+                width_99_5=("width_99_5", "mean"))
     return out.reset_index()
 
 
