@@ -1,0 +1,10 @@
+{
+  "run": "runs/phase4_ablation_coldstart_5m_20261216T003448Z",
+  "triangles": 4992000,
+  "step": 9750,
+  "s_own_validation": 1.21,
+  "cold_start_range": [
+    3,
+    10
+  ]
+}
