@@ -45,21 +45,28 @@ def committed(path: str) -> bytes | None:
 
 
 # float32 inference and quantile arithmetic differ slightly between CPU architectures (x86 laptop, Apple silicon):
-# observed relative differences up to 4e-5 in extreme-quantile widths. Same machine reproduces bit for bit.
-RTOL, ATOL = 1e-4, 1e-6
+# the same machine reproduces bit for bit; across machines, extreme-quantile widths and pinball losses differ by up to
+# a few 1e-4 relative. Each file is classed as identical (rel <= 1e-9), float32-level (rel <= 1e-3) or different.
+EXACT, FLOAT32 = 1e-9, 1e-3
 
 
-def same_csv(a: bytes, b: Path) -> bool:
+def csv_deviation(a: bytes, b: Path) -> float:
+    """Largest relative deviation over numeric cells (inf if structure or text differs)."""
     x, y = pd.read_csv(io.BytesIO(a)), pd.read_csv(b)
     if list(x.columns) != list(y.columns) or len(x) != len(y):
-        return False
+        return float("inf")
+    worst = 0.0
     for c in x.columns:
         if pd.api.types.is_numeric_dtype(x[c]) and pd.api.types.is_numeric_dtype(y[c]):
-            if not np.allclose(x[c].to_numpy(float), y[c].to_numpy(float), rtol=RTOL, atol=ATOL, equal_nan=True):
-                return False
+            u, v = x[c].to_numpy(float), y[c].to_numpy(float)
+            if not np.array_equal(np.isnan(u), np.isnan(v)):
+                return float("inf")
+            ok = ~np.isnan(u)
+            d = np.abs(u[ok] - v[ok]) / np.maximum(np.maximum(np.abs(u[ok]), np.abs(v[ok])), 1e-6)
+            worst = max(worst, float(d.max()) if d.size else 0.0)
         elif not (x[c].fillna("").astype(str) == y[c].fillna("").astype(str)).all():
-            return False
-    return True
+            return float("inf")
+    return worst
 
 
 def main() -> int:
@@ -89,17 +96,23 @@ def main() -> int:
         run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")
 
-    bad, n = [], 0
+    bad, near, n = [], [], 0
     for p in sorted([*(ROOT / "reports/phase4").glob("*.csv"), *(ROOT / "reports/paper_tables").glob("*.tex")]):
         rel_p = p.relative_to(ROOT).as_posix()
         ref = committed(rel_p)
         if ref is None:
             continue
         n += 1
-        ok = same_csv(ref, p) if p.suffix == ".csv" else ref.replace(b"\r\n", b"\n") == p.read_bytes().replace(b"\r\n", b"\n")
-        if not ok:
+        if p.suffix == ".csv":
+            dv = csv_deviation(ref, p)
+        else:
+            dv = 0.0 if ref.replace(b"\r\n", b"\n") == p.read_bytes().replace(b"\r\n", b"\n") else float("inf")
+        if dv > FLOAT32:
             bad.append(rel_p)
-    print(f"2-3. regenerated {n} committed tables; differences: {bad or 'none'}")
+        elif dv > EXACT:
+            near.append(f"{rel_p} (max rel {dv:.1e})")
+    print(f"2-3. regenerated {n} committed tables; identical: {n - len(bad) - len(near)}; "
+          f"float32-level only: {near or 'none'}; different: {bad or 'none'}")
     print(f"total {time.time() - t0:.0f} s; logits deviation {'OK' if dev < 1e-4 else 'ABOVE 1e-4'}")
     return 1 if bad else 0
 
