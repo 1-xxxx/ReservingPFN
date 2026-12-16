@@ -255,8 +255,15 @@ How to read the two frameworks:
 - Failure counts of the calibrated A1 benchmarks in benchmarks_summary.csv are those of their raw predictions. A
   point mass stays a point mass under widening, so failures are inherited and not counted again.
 - Multiplicity: these experiments add 26 distinct post hoc comparisons (A1: 7 calibrated benchmarks × 2 models,
-  CRPS; A2: 2 models × CRPS and RRE; A3: 2 comparators × 2 models × CRPS and RRE). They are not yet in
-  reports/phase4/posthoc_comparison_count.csv or the paper notes; that count needs updating when this work is merged.
+  CRPS; A2: 2 models × CRPS and RRE; A3: 2 comparators × 2 models × CRPS and RRE). They are counted in
+  reports/phase4/posthoc_comparison_count.csv (scripts/run_phase4_comparison_count.py): 401 distinct post hoc
+  comparisons, 329 of them new, after 375 and 303 before A1–A3. The paper wording is in docs/paper_writing_notes.md §7.
+- CCL check (added after these results, reports/paper_benchmarks/ccl_check.md, in Chinese): on Meyers' 200 triangles
+  the official CCL predictions fail Meyers' own validation (K-S D 17.6 against 9.6). A registered diagnostic refit of
+  those triangles with the monograph prior (docs/paper_benchmarks_plan.md §7) reproduces his results (D 7.9 against
+  7.4; insurer 353 predictive SD 1,909 against 1,901), so the implementation is correct and the gap comes from the
+  registered hierarchical level prior. Both are descriptive diagnostics of CCL alone and are not counted as
+  comparisons; the A2 results above are unchanged.
 - The work was done on the branch claude/project-thread-tfogd0 (branch name set by the session environment), started
   from master at 71bbcea. Master at 5b75f76 was merged into it before the final checks. Relative to master the branch
   adds files only, apart from scripts/reproduce_paper.py.

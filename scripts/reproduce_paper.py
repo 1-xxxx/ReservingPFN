@@ -14,7 +14,8 @@ What is recomputed here:
    500,000-resample recomputation of the third-round review's check and the count of distinct post hoc comparisons),
    and the paper figures and LaTeX tables. The post hoc benchmark comparisons A1-A3 (docs/paper_benchmarks_plan.md):
    CCL and TabPFN rescored from their committed draws, every A1 widening factor re-derived from the committed
-   validation objective, and all their summaries, paired tests and LaTeX tables.
+   validation objective, and all their summaries, paired tests and LaTeX tables; the CCL check against Meyers (2015)
+   and the scoring of its diagnostic refit (reports/paper_benchmarks/ccl_check.md), from their committed draws.
 3. Comparison. Every table this run rewrote is compared with git HEAD and classed as
    - bitwise identical: the same bytes (line endings ignored);
    - numerically equivalent: same rows, columns and text, every number within ATOL + RTOL * max(|a|, |b|);
@@ -25,7 +26,8 @@ Mac Studio GPU, scripts/train_pfn.py), the Phase 1 baselines, the inflation-inje
 the PIC test run, the per-triangle evaluation of the ablation, MLP, seed (500k, 2M and 5M) and capacity models
 (their checkpoints are not in the repository; the summary table and the paired tests built from that evaluation are
 recomputed), the conjugate analytic-posterior check, and for A1-A3 the calibrated per-triangle metrics of A1 (from
-the Phase 1 draws, which are not in the repository, and the PIC regeneration), the CCL fits and the TabPFN inference.
+the Phase 1 draws, which are not in the repository, and the PIC regeneration), the CCL fits (including the diagnostic
+refit with the monograph prior) and the TabPFN inference.
 """
 from __future__ import annotations
 
@@ -73,6 +75,9 @@ PRECOMPUTED = [
     ("reports/paper_benchmarks/a1_company_metrics.csv, a1_scales.csv, a1_objective.csv",
      "A1 calibrated benchmark metrics (scripts/run_paper_a1_calibration.py on the Phase 1 draws and regenerated PIC draws)"),
     ("reports/paper_benchmarks/a2_ccl_predictions.npz", "A2 CCL fits (scripts/run_paper_a2_ccl.py --official, rescored here)"),
+    ("reports/paper_benchmarks/a2_ccl_validation_monograph.npz, a2_ccl_diag_meyers200.npz, a2_ccl_diag_353.npz",
+     "CCL fits with the monograph prior (validation selection run; diagnostic refit, scripts/run_paper_a2_ccl_diagnostic.py "
+     "--fit and --sampler), scored here"),
     ("reports/paper_benchmarks/a3_tabpfn_predictions.npz",
      "A3 TabPFN inference (scripts/run_paper_a3_tabpfn.py --official in requirements/benchmarks.txt, rescored here)"),
 ]
@@ -162,13 +167,15 @@ def main() -> int:
                    "run_phase4_coldstart_bootstrap_mc.py",  # reads the per-triangle CRPS written by the line before
                    "run_phase4_ablation_tests.py", "run_phase4_pic_sensitivity.py",
                    "run_phase4_cluster_bootstrap.py", "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py",
-                   "run_phase4_review_check.py",  # 500,000-resample recomputation of the third-round review's check
-                   "run_phase4_comparison_count.py"):  # last: counts the rows of the tables written above
+                   "run_phase4_review_check.py"):  # 500,000-resample recomputation of the third-round review's check
         run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")
     run("scripts/run_paper_a2_ccl.py", "--rescore")  # post hoc benchmarks A1-A3 (docs/paper_benchmarks_plan.md)
     run("scripts/run_paper_a3_tabpfn.py", "--rescore")
     run("scripts/run_paper_benchmarks_stats.py")
+    run("scripts/run_paper_a2_ccl_check.py")  # descriptive CCL diagnostics, not comparisons (ccl_check.md)
+    run("scripts/run_paper_a2_ccl_diagnostic.py", "--score")
+    run("scripts/run_phase4_comparison_count.py")  # last: counts the rows of the tables written above, A1-A3 included
 
     print("3. comparing every table this run rewrote with git HEAD")
     classes = {"bitwise": [], "equivalent": [], "failed": []}

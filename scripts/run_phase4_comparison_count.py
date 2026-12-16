@@ -16,6 +16,11 @@ analysis on the test set or one data vintage are company-cluster intervals for c
 (pre-registered, R9) already tests; they are counted apart from the new post hoc comparisons. paid_only_comparison.csv
 is a subset of cluster_bootstrap.csv and coldstart_bootstrap_mc.csv only re-estimates existing intervals; neither adds
 comparisons.
+- reports/paper_benchmarks/benchmarks_significance.csv (the post hoc benchmark comparisons A1-A3,
+  docs/paper_benchmarks_plan.md): 26 comparisons of ReservingPFN (raw and R8) with the validation-calibrated
+  benchmarks (A1), the correlated chain ladder (A2) and TabPFN (A3) on the 750 test triangles; all new. The CCL check
+  and its diagnostic refit (reports/paper_benchmarks/ccl_check.md) are descriptive diagnostics of CCL alone, with no
+  comparison between methods, and are not counted.
 Output: reports/phase4/posthoc_comparison_count.csv.
 """
 from __future__ import annotations
@@ -27,6 +32,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 P4 = ROOT / "reports/phase4"
+PB = ROOT / "reports/paper_benchmarks"
 
 
 def keys(name: str, d: pd.DataFrame) -> list[tuple]:
@@ -45,6 +51,8 @@ def keys(name: str, d: pd.DataFrame) -> list[tuple]:
         return [(r.model, "pic", r.loss, f"test_{r.subset}_{r.line}") for r in d.itertuples()]
     if name == "review_check_bootstrap":
         return [(r.model_a, r.model_b, r.loss, "test_all") for r in d.itertuples()]
+    if name == "benchmarks_significance":
+        return [(r.model, r.comparator, r.loss, "test_all") for r in d.itertuples()]
     if name == "pic_threshold_sensitivity":
         return [("pfn", "pic" if r.registered else f"pic_max_log_sd_{r.max_log_sd}", "crps", "test_all")
                 for r in d.itertuples()]
@@ -54,7 +62,8 @@ def keys(name: str, d: pd.DataFrame) -> list[tuple]:
 # Tables that a duplicate is attributed to come first.
 POSTHOC = ["cluster_bootstrap", "coldstart_significance", "coldstart_curve_significance", "coldstart_vs_bf",
            "ablation_significance", "pic_significance", "pic_ok_significance", "pic_threshold_sensitivity",
-           "review_check_bootstrap"]
+           "review_check_bootstrap", "benchmarks_significance"]
+SOURCE = {"benchmarks_significance": PB}  # every other table is in reports/phase4
 INTERVAL_COLS = ["mean_model", "mean_baseline", "delta_tri", "lo_tri", "hi_tri", "delta_com", "lo_com", "hi_com"]
 
 
@@ -76,7 +85,7 @@ def main() -> None:
     seen: dict[tuple, str] = {}
     rows = []
     for name in POSTHOC:
-        d = pd.read_csv(P4 / f"{name}.csv")
+        d = pd.read_csv(SOURCE.get(name, P4) / f"{name}.csv")
         dup = rean = new = 0
         for k in keys(name, d):
             if k in seen:
@@ -87,7 +96,7 @@ def main() -> None:
                 rean += 1
             else:
                 new += 1
-        rows.append({"table": f"{name}.csv", "rows": len(d), "duplicate_rows": dup,
+        rows.append({"table": f"{'paper_benchmarks/' if name in SOURCE else ''}{name}.csv", "rows": len(d), "duplicate_rows": dup,
                      "distinct_comparisons": rean + new, "reanalysis_of_preregistered": rean,
                      "new_posthoc_comparisons": new})
     t = pd.DataFrame(rows)
