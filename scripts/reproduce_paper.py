@@ -1,16 +1,24 @@
-"""One-command reproduction of the Phase 4 main tables on a CPU laptop.
+"""One-command reproduction of the Phase 4 tables on a CPU.
 
 Needs data/processed (python scripts/download_schedule_p.py; python scripts/run_phase0.py) and the committed files
-models/reservingpfn_3b.pt, reports/phase4/pfn_predictions.npz, reports/phase4/baseline_quantiles.csv,
-reports/phase1_company_metrics.csv.
+listed in PRECOMPUTED below.
 
-1. Re-runs ReservingPFN inference on CPU for all 885 triangles and compares the logits with the committed
-   predictions (the committed file is what the tables were computed from).
-2. Re-scores the committed predictions, rebuilds the boundary tables, re-runs the cold-start extension model
-   (models/reservingpfn_coldstart.pt) on CPU, re-runs the post hoc analyses, and rebuilds the paper figures and tables.
-3. Compares every regenerated CSV and LaTeX table with the committed version (git HEAD).
-Ablation and inflation-injection tables are rebuilt from their committed per-company files; retraining the
-ablation models needs the Mac Studio (scripts/train_pfn.py --ablation NAME).
+What is recomputed here:
+1. Inference. ReservingPFN (models/reservingpfn_3b.pt) on all 885 triangles, and the cold-start extension model
+   (models/reservingpfn_coldstart.pt) at k = 4, 5 and at k = 1, 2, 3, 6, 8, 10, all on CPU. The logits are compared
+   with the committed prediction files; a deviation above LOGIT_TOL makes the run fail (exit code 1).
+2. Tables. Every Phase 4 analysis script is rerun. They score the COMMITTED prediction files (the ones the tables
+   were computed from; step 1 checks that fresh inference reproduces them), rebuild the boundary, cold-start,
+   ablation-test, cluster-bootstrap and post hoc tables, and the paper figures and LaTeX tables.
+3. Comparison. Every table this run rewrote is compared with git HEAD and classed as
+   - bitwise identical: the same bytes (line endings ignored);
+   - numerically equivalent: same rows, columns and text, every number within ATOL + RTOL * max(|a|, |b|);
+   - failed: anything else. Any failed table makes the run fail (exit code 1).
+
+What is NOT recomputed (precomputed results committed to git, see PRECOMPUTED): model training (all models need the
+Mac Studio GPU, scripts/train_pfn.py), the Phase 1 baselines, the inflation-injection reruns of the baselines,
+the PIC test run, the evaluation of the ablation, seed and capacity models (their checkpoints are not in the
+repository), and the conjugate analytic-posterior check.
 """
 from __future__ import annotations
 
@@ -29,9 +37,31 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from scripts.eval_pfn_validation import inputs  # noqa: E402
+from scripts.run_phase4_coldstart import KS, load_coldstart_model, predict_k  # noqa: E402
+from scripts.run_phase4_coldstart_curve import KS_NEW  # noqa: E402
 from scripts.run_phase4_test import CKPT, PRED, load_all  # noqa: E402
 from src.data.pipeline import Phase0Config  # noqa: E402
+from src.data.schedule_p import extract_features  # noqa: E402
 from src.model.reserving_pfn import PFNConfig, ReservingPFN  # noqa: E402
+
+P4 = ROOT / "reports/phase4"
+COLD_CKPT = ROOT / "models/reservingpfn_coldstart.pt"
+# float32 inference differs slightly between CPU architectures (x86 laptop, Apple silicon): the same machine
+# reproduces bit for bit, across machines logits differ by up to a few 1e-5 and extreme-quantile widths by up to a
+# few 1e-4 relative.
+LOGIT_TOL = 1e-4
+ATOL, RTOL = 1e-6, 1e-3
+PRECOMPUTED = [
+    ("reports/phase4/pfn_predictions.npz", "main-model test predictions (checked against fresh inference)"),
+    ("reports/phase4/coldstart_predictions.npz", "cold-start k = 4, 5 predictions (checked against fresh inference)"),
+    ("reports/phase4/coldstart_curve_predictions.npz", "cold-start curve predictions (checked against fresh inference)"),
+    ("reports/phase1_company_metrics.csv, reports/phase4/baseline_quantiles.csv", "Phase 1 baseline predictions"),
+    ("reports/phase4/table_boundary_b2b_inflation.csv and per-company files", "inflation-injection baseline reruns"),
+    ("reports/phase4/ablations_company_metrics.csv", "ablation, MLP, seed and capacity model evaluations"),
+    ("reports/phase4/pic_company_metrics.csv", "PIC test run"),
+    ("reports/phase4/conjugate_check.csv", "conjugate analytic-posterior check"),
+    ("models/*.pt", "trained checkpoints (training is not rerun)"),
+]
 
 
 def run(*args: str) -> None:
@@ -44,30 +74,41 @@ def committed(path: str) -> bytes | None:
     return r.stdout if r.returncode == 0 else None
 
 
-# float32 inference and quantile arithmetic differ slightly between CPU architectures (x86 laptop, Apple silicon):
-# the same machine reproduces bit for bit; across machines, extreme-quantile widths and pinball losses differ by up to
-# a few 1e-4 relative. Each file is classed as identical (rel <= 1e-9), float32-level (rel <= 1e-3) or different.
-EXACT, FLOAT32 = 1e-9, 1e-3
-
-
-def csv_deviation(a: bytes, b: Path) -> float:
-    """Largest relative deviation over numeric cells beyond 1e-6 absolute (inf if structure or text differs)."""
-    x, y = pd.read_csv(io.BytesIO(a)), pd.read_csv(b)
+def compare(ref: bytes, path: Path) -> tuple[str, float, float]:
+    """('bitwise' | 'equivalent' | 'failed', max absolute difference, max relative difference)."""
+    new = path.read_bytes()
+    if ref.replace(b"\r\n", b"\n") == new.replace(b"\r\n", b"\n"):
+        return "bitwise", 0.0, 0.0
+    if path.suffix != ".csv":
+        return "failed", float("inf"), float("inf")
+    x, y = pd.read_csv(io.BytesIO(ref), low_memory=False), pd.read_csv(path, low_memory=False)
     if list(x.columns) != list(y.columns) or len(x) != len(y):
-        return float("inf")
-    worst = 0.0
+        return "failed", float("inf"), float("inf")
+    worst_abs, worst_rel, ok_all = 0.0, 0.0, True
     for c in x.columns:
         if pd.api.types.is_numeric_dtype(x[c]) and pd.api.types.is_numeric_dtype(y[c]):
             u, v = x[c].to_numpy(float), y[c].to_numpy(float)
             if not np.array_equal(np.isnan(u), np.isnan(v)):
-                return float("inf")
-            ok = ~np.isnan(u)
-            # relative deviation beyond an absolute floor of 1e-6 (cells near zero, e.g. tiny pinball losses)
-            d = np.maximum(np.abs(u[ok] - v[ok]) - 1e-6, 0.0) / np.maximum(np.maximum(np.abs(u[ok]), np.abs(v[ok])), 1e-12)
-            worst = max(worst, float(d.max()) if d.size else 0.0)
+                return "failed", float("inf"), float("inf")
+            m = ~np.isnan(u)
+            diff, scale = np.abs(u[m] - v[m]), np.maximum(np.abs(u[m]), np.abs(v[m]))
+            if diff.size:
+                worst_abs = max(worst_abs, float(diff.max()))
+                worst_rel = max(worst_rel, float((diff / np.maximum(scale, 1e-300)).max()))
+                ok_all &= bool(np.all(diff <= ATOL + RTOL * scale))
         elif not (x[c].fillna("").astype(str) == y[c].fillna("").astype(str)).all():
-            return float("inf")
-    return worst
+            return "failed", float("inf"), float("inf")
+    return ("equivalent" if ok_all else "failed"), worst_abs, worst_rel
+
+
+def check_logits(name: str, fresh: np.ndarray, path: Path, grcode: np.ndarray, k: np.ndarray | None = None) -> float:
+    z = np.load(path, allow_pickle=True)
+    assert (z["grcode"] == grcode).all(), f"{name}: triangle order differs from {path.name}"
+    if k is not None:
+        assert (z["k"] == k).all(), f"{name}: k order differs from {path.name}"
+    dev = float(np.max(np.abs(fresh - z["logits"])))
+    print(f"   {name}: max |logit - committed| = {dev:.2e} ({'OK' if dev <= LOGIT_TOL else 'ABOVE TOLERANCE'})")
+    return dev
 
 
 def main() -> int:
@@ -75,6 +116,8 @@ def main() -> int:
     torch.set_num_threads(max(1, torch.get_num_threads()))
     p0 = Phase0Config.from_dict(yaml.safe_load((ROOT / "configs/phase0_data.yaml").read_text(encoding="utf-8")), ROOT)
     obs, meta = load_all(p0.processed_dir)
+    grc = meta.grcode.to_numpy()
+    print("1. inference on CPU (fresh) against the committed prediction files")
     ck = torch.load(CKPT, map_location="cpu", weights_only=False)
     model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
     model.load_state_dict(ck["model"])
@@ -83,40 +126,49 @@ def main() -> int:
     t1 = time.time()
     with torch.no_grad():
         logits = torch.cat([model(tok[k:k + 256], rel[k:k + 256]) for k in range(0, len(tok), 256)]).numpy()
-    t_inf = time.time() - t1
-    z = np.load(PRED, allow_pickle=True)
-    assert (z["grcode"] == meta.grcode.to_numpy()).all()
-    dev = float(np.max(np.abs(logits - z["logits"])))
-    print(f"1. inference: {len(meta)} triangles in {t_inf:.1f} s on CPU; max |logit - committed| = {dev:.2e}")
+    print(f"   main model: {len(meta)} triangles in {time.time() - t1:.1f} s")
+    devs = {"main model": check_logits("main model", logits, PRED, grc)}
+    cold, _ = load_coldstart_model(COLD_CKPT)
+    tok_full = torch.as_tensor(np.stack([extract_features(o) for o in obs]), dtype=torch.float32)
+    ep = torch.as_tensor(np.stack([o.ep_net for o in obs]), dtype=torch.float32)
+    for name, ks, path in (("cold start k = 4, 5", KS, P4 / "coldstart_predictions.npz"),
+                           ("cold-start curve", KS_NEW, P4 / "coldstart_curve_predictions.npz")):
+        fresh = torch.cat([predict_k(cold, tok_full, ep, k) for k in ks]).numpy()
+        devs[name] = check_logits(name, fresh, path, np.concatenate([grc] * len(ks)), np.repeat(ks, len(grc)))
+    infer_ok = all(v <= LOGIT_TOL for v in devs.values())
 
+    print("2. rebuilding the tables from the committed prediction files")
     run("scripts/run_phase4_test.py", "--rescore")
     run("scripts/run_phase4_boundaries.py")
     run("scripts/run_phase4_coldstart.py", "--run", "models/reservingpfn_coldstart.pt", "--rescore")
     run("scripts/run_phase4_coldstart_curve.py", "--rescore")
-    for script in ("run_phase4_coldstart_tests.py", "run_phase4_ablation_tests.py", "run_phase4_cluster_bootstrap.py",
-                   "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py"):
+    for script in ("run_phase4_coldstart_tests.py", "run_phase4_coldstart_outlier.py", "run_phase4_ablation_tests.py",
+                   "run_phase4_cluster_bootstrap.py", "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py"):
         run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")
 
-    bad, near, n = [], [], 0
-    for p in sorted([*(ROOT / "reports/phase4").glob("*.csv"), *(ROOT / "reports/paper_tables").glob("*.tex")]):
+    print("3. comparing every table this run rewrote with git HEAD")
+    classes = {"bitwise": [], "equivalent": [], "failed": []}
+    for p in sorted([*P4.glob("*.csv"), *(ROOT / "reports/paper_tables").glob("*.tex")]):
         rel_p = p.relative_to(ROOT).as_posix()
         ref = committed(rel_p)
-        if ref is None or p.stat().st_mtime < t0:  # count only the tables this run rewrote
+        if ref is None or p.stat().st_mtime < t0:  # only the tables this run rewrote
             continue
-        n += 1
-        if p.suffix == ".csv":
-            dv = csv_deviation(ref, p)
-        else:
-            dv = 0.0 if ref.replace(b"\r\n", b"\n") == p.read_bytes().replace(b"\r\n", b"\n") else float("inf")
-        if dv > FLOAT32:
-            bad.append(rel_p)
-        elif dv > EXACT:
-            near.append(f"{rel_p} (max rel {dv:.1e})")
-    print(f"2-3. regenerated {n} committed tables; identical: {n - len(bad) - len(near)}; "
-          f"float32-level only: {near or 'none'}; different: {bad or 'none'}")
-    print(f"total {time.time() - t0:.0f} s; logits deviation {'OK' if dev < 1e-4 else 'ABOVE 1e-4'}")
-    return 1 if bad else 0
+        cls, da, dr = compare(ref, p)
+        classes[cls].append(rel_p if cls == "bitwise" else f"{rel_p} (max abs {da:.1e}, max rel {dr:.1e})")
+    n = sum(len(v) for v in classes.values())
+    print(f"   {n} tables: bitwise identical {len(classes['bitwise'])}; numerically equivalent "
+          f"{len(classes['equivalent'])} (|a - b| <= {ATOL:g} + {RTOL:g} * max(|a|, |b|)); failed {len(classes['failed'])}")
+    for c in ("equivalent", "failed"):
+        for f in classes[c]:
+            print(f"   {c}: {f}")
+    print("   relying on precomputed results (not recomputed):")
+    for f, what in PRECOMPUTED:
+        print(f"   - {f}: {what}")
+    ok = infer_ok and not classes["failed"]
+    print(f"total {time.time() - t0:.0f} s; inference {'within' if infer_ok else 'OUTSIDE'} tolerance {LOGIT_TOL:g}; "
+          f"{'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

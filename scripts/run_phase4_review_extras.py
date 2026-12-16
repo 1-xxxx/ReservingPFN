@@ -81,14 +81,18 @@ def main() -> None:
         fm, em = val & (vint == fit_v), test & (vint == eval_v)
         s_v, _ = fit_scale(bar, logits[fm], y[fm])
         yt = torch.as_tensor(y[em], dtype=torch.float32)
+        # fit metadata per variant: raw fits nothing; the pre-registered s = 1.43 was fitted on both periods' validation
+        # triangles (all 135); the out-of-time s on one period's validation triangles only
+        fits = {"raw": ("-", 0), "r8_pooled_validation": ("cas_1988_1997 + cas_1998_2007 validation", int(val.sum())),
+                f"r8_{fit_v}_validation_only": (fit_v + " validation", int(fm.sum()))}
         for name, s in (("raw", None), ("r8_pooled_validation", s_main), (f"r8_{fit_v}_validation_only", s_v)):
             b = bar if s is None else ScaledBar(bar, s)
             lg = logits[em]
             crps = b.crps(lg, yt.view(-1, 1).expand(-1, lg.shape[1]).contiguous())[:, -1].numpy()
             lo, hi = b.quantile(lg, 0.025)[:, -1].numpy(), b.quantile(lg, 0.975)[:, -1].numpy()
             lo9, hi9 = b.quantile(lg, 0.05)[:, -1].numpy(), b.quantile(lg, 0.95)[:, -1].numpy()
-            rows.append({"fit_on": fit_v + " validation" if s is not None else "-", "evaluate_on": eval_v + " test",
-                         "variant": name, "s": s, "n_fit": int(fm.sum()), "n_eval": int(em.sum()),
+            rows.append({"fit_on": fits[name][0], "evaluate_on": eval_v + " test",
+                         "variant": name, "s": s, "n_fit": fits[name][1], "n_eval": int(em.sum()),
                          "crps_mean": crps.mean(), "crps_median": float(np.median(crps)),
                          "cover_90": float(np.mean((y[em] >= lo9) & (y[em] <= hi9))),
                          "cover_95": float(np.mean((y[em] >= lo) & (y[em] <= hi))), "width_95": float(np.mean(hi - lo))})
