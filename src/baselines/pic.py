@@ -58,8 +58,12 @@ class PICFailure(Exception):
     pass
 
 
-def fit_predict(obs: ObservedTriangle, n_draws: int = 4000, rng: np.random.Generator | None = None) -> dict:
-    """Returns point reserve (predictive mean, amounts), draws of the total reserve (amounts) and diagnostics."""
+def fit_predict(obs: ObservedTriangle, n_draws: int = 4000, rng: np.random.Generator | None = None,
+                max_log_sd: float = MAX_LOG_SD) -> dict:
+    """Returns point reserve (predictive mean, amounts), draws of the total reserve (amounts) and diagnostics.
+
+    max_log_sd: failure threshold on the largest predictive sd of a log ultimate (default: the registered 2.0;
+    other values only for the post hoc threshold sensitivity)."""
     rng = rng or np.random.default_rng(0)
     ep = np.asarray(obs.ep_net, float)
     p = np.asarray(obs.paid_cum, float) / ep[:, None]
@@ -132,8 +136,8 @@ def fit_predict(obs: ObservedTriangle, n_draws: int = 4000, rng: np.random.Gener
     v = np.maximum(v, 0.0)
     mu = off + bmat @ mean
     sm = bmat @ cov @ bmat.T + np.diag(v)
-    if not np.all(np.isfinite(sm)) or np.sqrt(np.max(np.diag(sm))) > MAX_LOG_SD:
-        raise PICFailure("predictive log-sd above 2: parameters not identified by the data")
+    if not np.all(np.isfinite(sm)) or np.sqrt(np.max(np.diag(sm))) > max_log_sd:
+        raise PICFailure(f"predictive log-sd above {max_log_sd:g}: parameters not identified by the data")
     lat = np.array([np.nan_to_num(p[i, J - i]) for i in rows])
     ult_mean = np.exp(mu + 0.5 * np.diag(sm))
     point = float(np.sum(ep[1:] * (ult_mean - lat)))

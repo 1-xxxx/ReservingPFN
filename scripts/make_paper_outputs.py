@@ -172,7 +172,9 @@ def main() -> None:
         ax.set_xscale("log")
         ax.set_xlabel("synthetic training triangles")
         ax.set_ylabel("mean CRPS of total reserve")
-        ax.legend(fontsize=6.5, frameon=False)
+        # legend below the axes: inside it covered the curves (second-round review)
+        ax.legend(fontsize=6.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
+        fig.set_size_inches(4.6, 4.4)
         fig.tight_layout()
         fig.savefig(FIG / "fig_scaling.pdf", metadata={"CreationDate": None})
         plt.close(fig)
@@ -272,6 +274,43 @@ def main() -> None:
         fig.tight_layout()
         fig.savefig(FIG / "fig_coldstart_curve.pdf", metadata={"CreationDate": None})
         plt.close(fig)
+    # ---- boundary 1, extension model minus BF with company-cluster intervals (post hoc, second-round review)
+    p = P4 / "coldstart_vs_bf.csv"
+    if p.exists():
+        v = pd.read_csv(p)
+        v = v[v.model == "pfn"]
+        base = {"bf": ("BF, ELR risk only (as registered)", COLOR["bf"], "D", -0.12),
+                "bf_param_process": ("BF + development-factor, ELR-median and process risk", "#6c5b7b", "o", 0.12)}
+        fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.2), sharey=True)
+        for ax, (w, title) in zip(axes, (("tri", "triangle-weighted"), ("com", "company-weighted"))):
+            ax.axvspan(0.5, 2.5, color="#eeeeee", zorder=0)
+            ax.axhline(0, color="black", lw=0.6)
+            for b_, (lab_, col, mk, dx) in base.items():
+                g = v[v.baseline == b_].sort_values("k")
+                ax.errorbar(g.k + dx, g[f"delta_{w}"], yerr=[g[f"delta_{w}"] - g[f"lo_{w}"], g[f"hi_{w}"] - g[f"delta_{w}"]],
+                            marker=mk, ls="none", color=col, capsize=2, ms=4, label=lab_)
+            ax.set_title(title, fontsize=8)
+            ax.set_xlabel("latest k accident years observed")
+            ax.set_xticks(sorted(v.k.unique()))
+        axes[0].set_ylabel("mean CRPS: extension model minus BF")
+        h, l_ = axes[0].get_legend_handles_labels()
+        fig.legend(h, l_, loc="lower center", ncol=2, fontsize=6.5, frameon=False)
+        fig.tight_layout(rect=(0, 0.08, 1, 1))
+        fig.savefig(FIG / "fig_coldstart_vs_bf.pdf", metadata={"CreationDate": None})
+        plt.close(fig)
+    p = P4 / "coldstart_bf_sensitivity.csv"
+    if p.exists():
+        t = pd.read_csv(p)
+        t = t[t.method.isin(["pfn", "pfn_r8", "bf", "bf_peer_pattern", "bf_param", "bf_param_process"])]
+        w = t.pivot_table(index="k", columns="method", values="crps_mean")[["pfn", "pfn_r8", "bf", "bf_peer_pattern", "bf_param", "bf_param_process"]]
+        c = t.pivot_table(index="k", columns="method", values="cover_95")[["bf", "bf_param_process"]] * 100
+        c.columns = [f"cover95_{x}" for x in c.columns]
+        latex(w.join(c).reset_index(), TEX / "table_coldstart_bf_sensitivity.tex",
+              "Boundary 1, cold-start BF sensitivity (post hoc): mean CRPS on test triangles truncated to the latest k "
+              "accident years. bf: ELR uncertainty only (as registered); bf_peer_pattern: peer development pattern only; "
+              "bf_param: adds resampling of peers and of the company's retained accident years (development-factor and "
+              "ELR-median risk); bf_param_process: adds gamma process risk. Coverage of the 95% interval in %.",
+              "tab:coldstart_bf_sensitivity", {"k": "{:.0f}", "cover95_bf": "{:.1f}", "cover95_bf_param_process": "{:.1f}"})
 
     # ---- boundary 2b: semi-synthetic calendar-year inflation step
     p = P4 / "table_boundary_b2b_inflation.csv"

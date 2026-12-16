@@ -126,6 +126,15 @@ def main() -> None:
     md += ["## A4 事故年查询与总量查询的一致性", "",
            "两种总量点估计：总量查询的均值，以及按保费加权的事故年查询均值之和（均值可加，中位数不可加，中位数之和只作参考）。差值单位为准备金率。", "",
            md_table(ct), ""]
+    # extreme cases (second-round review): |difference| > 0.1 on test triangles, and which query is closer to the truth
+    ex = coh[(coh.split == "test") & (coh.diff_mean.abs() > 0.1)].copy()
+    ex["closer"] = np.where((ex.total_mean - ex.y).abs() < (ex.ay_sum_mean - ex.y).abs(), "total query", "AY sum")
+    ex = ex.reindex(ex.diff_mean.abs().sort_values(ascending=False).index)
+    tst = coh[coh.split == "test"]
+    n_total_closer = int(((tst.total_mean - tst.y).abs() < (tst.ay_sum_mean - tst.y).abs()).sum())
+    md += [f"### |差值| > 0.1 的测试集三角形（{len(ex)} 个；全部 {len(tst)} 个测试集三角形中，总量查询更接近真实值的有 {n_total_closer} 个）", "",
+           md_table(ex[["vintage", "line", "grcode", "stratum", "y", "total_mean", "ay_sum_mean", "diff_mean", "closer"]]
+                    .astype({"grcode": str})), ""]
 
     # ---- A5 tail metrics ---------------------------------------------------------------------------
     thr = meta[val].assign(y=y[val]).groupby("line").y.quantile(0.9).to_dict()

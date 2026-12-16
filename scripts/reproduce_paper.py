@@ -142,7 +142,8 @@ def main() -> int:
     run("scripts/run_phase4_boundaries.py")
     run("scripts/run_phase4_coldstart.py", "--run", "models/reservingpfn_coldstart.pt", "--rescore")
     run("scripts/run_phase4_coldstart_curve.py", "--rescore")
-    for script in ("run_phase4_coldstart_tests.py", "run_phase4_coldstart_outlier.py", "run_phase4_ablation_tests.py",
+    for script in ("run_phase4_coldstart_tests.py", "run_phase4_coldstart_outlier.py", "run_phase4_coldstart_bf_sensitivity.py",
+                   "run_phase4_ablation_tests.py", "run_phase4_pic_sensitivity.py",
                    "run_phase4_cluster_bootstrap.py", "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py"):
         run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")

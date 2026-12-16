@@ -22,6 +22,27 @@ R8 系数只用一个数据期的验证集拟合，在另一个数据期的测�
 | validation | 135 | -0.0083 | 0.0046 | 0.0284 | 0.2354 | 0.0353 | 0.3974 | 0.0429 | 0.0474 | 0.0242 | 0.0198 |
 | test | 750 | -0.0051 | 0.0041 | 0.0283 | 0.5671 | 0.0385 | 0.2632 | 0.0496 | 0.0539 | 0.0226 | 0.0225 |
 
+### |差值| > 0.1 的测试集三角形（16 个；全部 750 个测试集三角形中，总量查询更接近真实值的有 418 个）
+
+| vintage | line | grcode | stratum | y | total_mean | ay_sum_mean | diff_mean | closer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cas_1988_1997 | othliab | 11231 | non_sparse | 1.9660 | 1.3569 | 0.7898 | 0.5671 | total query |
+| cas_1998_2007 | prodliab | 37206 | sparse | -0.3980 | 1.1645 | 0.7433 | 0.4212 | AY sum |
+| cas_1998_2007 | othliab | 33499 | non_sparse | 0.2388 | 0.3035 | 0.6896 | -0.3861 | total query |
+| cas_1998_2007 | prodliab | 11126 | non_sparse | 0.6318 | 0.7304 | 1.0412 | -0.3108 | total query |
+| cas_1998_2007 | prodliab | 9571 | sparse | 0.4342 | 2.2717 | 2.5469 | -0.2752 | total query |
+| cas_1998_2007 | wkcomp | 7080 | non_sparse | 0.2135 | 0.4972 | 0.2239 | 0.2733 | AY sum |
+| cas_1998_2007 | othliab | 1090 | non_sparse | 0.0709 | 0.1132 | 0.3832 | -0.2700 | total query |
+| cas_1988_1997 | wkcomp | 10022 | sparse | -0.0153 | 0.2228 | 0.4253 | -0.2025 | total query |
+| cas_1998_2007 | comauto | 17884 | non_sparse | -0.0119 | 0.1632 | 0.3500 | -0.1867 | total query |
+| cas_1988_1997 | prodliab | 248 | non_sparse | 0.8347 | 0.6603 | 0.7779 | -0.1176 | AY sum |
+| cas_1998_2007 | othliab | 10323 | non_sparse | 0.0324 | 0.4482 | 0.5650 | -0.1168 | total query |
+| cas_1998_2007 | medmal | 10393 | non_sparse | 0.2819 | 0.2213 | 0.3339 | -0.1126 | AY sum |
+| cas_1988_1997 | othliab | 17124 | sparse | 0.1349 | 0.5653 | 0.6745 | -0.1092 | total query |
+| cas_1988_1997 | othliab | 36340 | non_sparse | 0.4404 | 0.2778 | 0.3816 | -0.1038 | AY sum |
+| cas_1998_2007 | medmal | 41467 | non_sparse | 0.8357 | 0.5688 | 0.4670 | 0.1017 | total query |
+| cas_1998_2007 | wkcomp | 6807 | non_sparse | 0.1351 | 0.2849 | 0.1841 | 0.1008 | AY sum |
+
 ## A5 尾部指标（测试集 750 个三角形）
 
 - 上尾加权 CRPS 的阈值 t 为各险种验证集 r_total 的 90% 分位数：{'comauto': 0.2086, 'medmal': 0.2752, 'othliab': 0.4163, 'ppauto': 0.178, 'prodliab': 0.2692, 'wkcomp': 0.1354}。
