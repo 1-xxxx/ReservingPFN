@@ -62,6 +62,54 @@ def mixed_factors(cum: np.ndarray, k: int, peer: np.ndarray) -> tuple[np.ndarray
     return f, own
 
 
+def load_coldstart_model(run: Path) -> tuple[ReservingPFN, dict]:
+    ck = torch.load(run / "best.pt" if run.is_dir() else run, map_location="cpu", weights_only=False)
+    assert ck.get("cold_start") is not None, "not a cold-start checkpoint"
+    model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
+    model.load_state_dict(ck["model"])
+    model.eval()
+    return model, ck
+
+
+def retained_mask(n: int, k: int) -> torch.Tensor:
+    """(n, 10) mask of the latest k accident years."""
+    return (torch.arange(N)[None, :] >= N - k).expand(n, -1)
+
+
+def predict_k(model: ReservingPFN, tok_full: torch.Tensor, ep: torch.Tensor, k: int) -> torch.Tensor:
+    """Extension-model logits when only the latest k accident years are observed. Older years are hidden as
+    attention keys, their features are zeroed, and the relative premium uses the retained years only."""
+    m = retained_mask(len(ep), k)
+    tok, rel = mask_tokens(tok_full, m), relative_log_ep(ep, m)
+    with torch.no_grad():
+        return torch.cat([model(tok[i:i + 256], rel[i:i + 256], ay_mask=m[i:i + 256]) for i in range(0, len(ep), 256)])
+
+
+def retained_target(reserve: np.ndarray, ep_net: np.ndarray, k: int) -> float:
+    """Target of every method: reserve of the retained accident years over their premium."""
+    return float(np.nansum(reserve[N - k:]) / np.nansum(ep_net[N - k:]))
+
+
+def comparator_points(o, k: int, pf: np.ndarray, prior) -> dict:
+    """Chain ladder with peer tail and BF on the latest k accident years of one observed triangle. Reads only
+    the retained rows of the company's upper triangle and their premium; factors that the retained rows cannot
+    estimate come from validation peers (pf)."""
+    cum = np.asarray(o.paid_cum, float)
+    f, n_own = mixed_factors(cum, k, pf)
+    rows_k = np.arange(N - k, N)
+    cdf = np.array([np.prod(f[LATEST[a]:]) for a in rows_k])
+    lat = np.nan_to_num(cum[rows_k, LATEST[rows_k]])
+    e = np.asarray(o.ep_net, float)[rows_k]
+    unrep = np.where(cdf > 0, 1.0 - 1.0 / np.where(cdf > 0, cdf, 1), 0.0)
+    return {"cl": float(np.sum(lat * (cdf - 1.0))), "bf": float(np.sum(prior.elr * e * unrep)),
+            "bf_exposure": np.sum(e * unrep), "ep_k": e.sum(), "own_factors": n_own}
+
+
+def validation_peers(obs, meta, vintage: str, line: str) -> list:
+    """Peers for the cold-start comparators: validation companies of the same vintage and line (upper triangles)."""
+    return [o for o, sp in zip(obs, meta.split) if sp == "validation" and o.vintage == vintage and o.line == line]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True, help="run directory with best.pt, or a checkpoint file")
@@ -83,20 +131,13 @@ def main() -> None:
         obs = [o for o, kk in zip(obs, keep) if kk]
         meta = meta[keep].reset_index(drop=True)
         assert set(meta.split) == {"validation"}  # R2
-    ck = torch.load(run / "best.pt" if run.is_dir() else run, map_location="cpu", weights_only=False)
-    assert ck.get("cold_start") is not None, "not a cold-start checkpoint"
-    model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
-    model.load_state_dict(ck["model"])
-    model.eval()
+    model, ck = load_coldstart_model(run)
 
     tok_full = torch.as_tensor(np.stack([extract_features(o) for o in obs]), dtype=torch.float32)
     ep = torch.as_tensor(np.stack([o.ep_net for o in obs]), dtype=torch.float32)
     logits, metas = [], []
     for k in KS:
-        m = (torch.arange(N)[None, :] >= N - k).expand(len(obs), -1)
-        tok, rel = mask_tokens(tok_full, m), relative_log_ep(ep, m)
-        with torch.no_grad():
-            logits.append(torch.cat([model(tok[i:i + 256], rel[i:i + 256], ay_mask=m[i:i + 256]) for i in range(0, len(obs), 256)]))
+        logits.append(predict_k(model, tok_full, ep, k))
         metas.append(meta.assign(k=k))
     logits = torch.cat(logits)
     meta_k = pd.concat(metas, ignore_index=True)
@@ -117,8 +158,7 @@ def main() -> None:
         pos = {int(g): n for n, g in enumerate(t["grcode"])}
         for i in grp.index:
             n, k = pos[int(meta_k.at[i, "grcode"])], int(meta_k.at[i, "k"])
-            e = obs[i % len(obs)].ep_net
-            y[i] = float(np.nansum(t["reserve"][n][N - k:]) / np.nansum(e[N - k:]))
+            y[i] = retained_target(t["reserve"][n], obs[i % len(obs)].ep_net, k)
 
     val = (meta_k.split == "validation").to_numpy()
     s, _ = fit_scale(bar, logits[val], y[val])
@@ -130,28 +170,18 @@ def main() -> None:
     rng = np.random.default_rng(20261253)
     base = []
     for v in meta_k.vintage.unique():
-        peers = [o for o, sp in zip(obs, meta.split) if sp == "validation" and o.vintage == v]
         for ln in meta_k.line.unique():
-            lp = [p for p in peers if p.line == ln]
+            lp = validation_peers(obs, meta, v, ln)
             pf, prior = peer_factors(lp), fit_bf_prior(lp, ln)
             for i in meta_k.index[(meta_k.vintage == v) & (meta_k.line == ln)]:
                 o, k = obs[i % len(obs)], int(meta_k.at[i, "k"])
-                cum = np.asarray(o.paid_cum, float)
-                f, n_own = mixed_factors(cum, k, pf)
-                rows_k = np.arange(N - k, N)
-                cdf = np.array([np.prod(f[LATEST[a]:]) for a in rows_k])
-                lat = np.nan_to_num(cum[rows_k, LATEST[rows_k]])
-                e = np.asarray(o.ep_net, float)[rows_k]
-                ep_k = e.sum()
-                cl = float(np.sum(lat * (cdf - 1.0)))
-                unrep = np.where(cdf > 0, 1.0 - 1.0 / np.where(cdf > 0, cdf, 1), 0.0)
-                bf_pt = float(np.sum(prior.elr * e * unrep))
+                c = comparator_points(o, k, pf, prior)
                 elr = prior.elr * np.exp(prior.log_sd * rng.standard_normal(4000))
-                bf_s = elr * np.sum(e * unrep)
-                yy = y[i] * ep_k
-                for name, pt, smp in [("coldstart_cl_peer_tail", cl, np.array([cl])), ("coldstart_bf", bf_pt, bf_s)]:
-                    r = company_metrics(pt, smp, yy, ep_k)
-                    base.append({**meta_k.loc[i].to_dict(), **r, "method": name, "own_factors": n_own})
+                bf_s = elr * c["bf_exposure"]
+                yy = y[i] * c["ep_k"]
+                for name, pt, smp in [("coldstart_cl_peer_tail", c["cl"], np.array([c["cl"]])), ("coldstart_bf", c["bf"], bf_s)]:
+                    r = company_metrics(pt, smp, yy, c["ep_k"])
+                    base.append({**meta_k.loc[i].to_dict(), **r, "method": name, "own_factors": c["own_factors"]})
     allm = pd.concat(rows + [pd.DataFrame(base)], ignore_index=True)
     allm.to_csv(out / "coldstart_company_metrics.csv", index=False)
     t = allm.groupby(["split", "k", "method"], sort=False).agg(
