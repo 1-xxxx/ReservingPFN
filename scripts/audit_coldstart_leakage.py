@@ -33,11 +33,11 @@ from scripts.run_phase4_coldstart import (N, comparator_points, load_coldstart_m
 from scripts.run_phase4_test import load_all  # noqa: E402
 from src.baselines.bf import fit_bf_prior  # noqa: E402
 from src.data.pipeline import Phase0Config  # noqa: E402
-from src.data.schedule_p import LOWER_MASK, ObservedTriangle, extract_features  # noqa: E402
+from src.data.schedule_p import LOWER_MASK, UPPER_INDEX, ObservedTriangle, extract_features  # noqa: E402
 from src.model.reserving_pfn import relative_log_ep  # noqa: E402
 
 CKPT = ROOT / "models/reservingpfn_coldstart.pt"
-UPPER_AY = np.array([i for i in range(N) for j in range(N - i)])  # accident year of each of the 55 tokens
+UPPER_AY = UPPER_INDEX[:, 0]  # accident year of each of the 55 observed-cell tokens
 
 
 def perturb(o: ObservedTriangle, rows: np.ndarray, rng: np.random.Generator) -> ObservedTriangle:
@@ -52,7 +52,7 @@ def perturb(o: ObservedTriangle, rows: np.ndarray, rng: np.random.Generator) -> 
     ep = np.array(o.ep_net, float, copy=True)
     ep[rows] = rng.uniform(1e3, 1e7, size=len(rows))
     return dataclasses.replace(o, ep_net=ep, paid_cum=wild(o.paid_cum), incurred_total=wild(o.incurred_total),
-                               bulk=wild(o.bulk) * 0.01)
+                               bulk=wild(o.bulk))
 
 
 def main() -> None:
