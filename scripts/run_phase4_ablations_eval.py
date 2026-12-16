@@ -33,6 +33,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", nargs="+", required=True)
     ap.add_argument("--smoke", action="store_true", help="validation companies only (R2), output to runs/")
+    ap.add_argument("--append", action="store_true",
+                    help="keep the committed rows of models not named in --runs and add or replace the named ones")
     args = ap.parse_args()
     global OUT
     if args.smoke:
@@ -69,8 +71,13 @@ def main() -> None:
                      "synthetic_val_loss": ck["val"]["val_loss"], "paid_only": paid_only, "s_own": s})
         print(info[-1], flush=True)
     allm = pd.concat(rows, ignore_index=True)
-    allm.to_csv(OUT / "ablations_company_metrics.csv", index=False)
     inf = pd.DataFrame(info)
+    if args.append:
+        old = pd.read_csv(OUT / "ablations_company_metrics.csv", low_memory=False)
+        old_inf = pd.read_csv(OUT / "ablations_models.csv")
+        allm = pd.concat([old[~old.model.isin(inf.model)], allm], ignore_index=True)
+        inf = pd.concat([old_inf[~old_inf.model.isin(inf.model)], inf], ignore_index=True)
+    allm.to_csv(OUT / "ablations_company_metrics.csv", index=False)
     inf.to_csv(OUT / "ablations_models.csv", index=False)
     t = allm.groupby(["split", "model", "variant"], sort=False).agg(
         n=("crps", "size"), rre_median=("rre", "median"), rre_mean=("rre", "mean"), crps_mean=("crps", "mean"),

@@ -152,15 +152,25 @@ def main() -> None:
     # ---- scaling law and ablations
     if (P4 / "table_ablations.csv").exists():
         t = pd.read_csv(P4 / "table_ablations.csv")
-        sc = t[t.model.str.startswith("full_")].sort_values("triangles")
-        fig, ax = plt.subplots(figsize=(4, 3))
+        # seed replicates (full_500k_s2, ...) are averaged; bars show their min and max
+        sc = t[t.model.str.match(r"^full_(100k|500k|2m|5m_main)(_s\d)?$")].copy()
+        sc["size"] = sc.model.str.extract(r"^full_(100k|500k|2m|5m_main)")[0]
+        fig, ax = plt.subplots(figsize=(4.4, 3.2))
         for (split, var), g in sc.groupby(["split", "variant"]):
-            ax.plot(g.triangles, g.crps_mean, marker="o", ls="-" if split == "test" else "--",
-                    label=f"{split}, {'raw' if var == 'raw' else 'R8 (own s)'}")
+            a_ = g.groupby("size").agg(tri=("triangles", "mean"), m=("crps_mean", "mean"), lo=("crps_mean", "min"),
+                                       hi=("crps_mean", "max"), n=("crps_mean", "size")).sort_values("tri")
+            ax.errorbar(a_.tri, a_.m, yerr=[a_.m - a_.lo, a_.hi - a_.m], marker="o", capsize=2,
+                        ls="-" if split == "test" else "--", label=f"{split}, {'raw' if var == 'raw' else 'R8 (own s)'}")
+        extra = [("cap_small_2m", "v", "0.8M-param model, 2M"), ("cap_large_2m", "^", "21M-param model, 2M"),
+                 ("mlp_5m", "x", "MLP (same prior), 5M")]
+        for m_, mk, lab_ in extra:
+            g = t[(t.model == m_) & (t.split == "test") & (t.variant == "raw")]
+            if len(g):
+                ax.scatter(g.triangles, g.crps_mean, marker=mk, color="black", zorder=5, label=f"{lab_}: test, raw")
         ax.set_xscale("log")
         ax.set_xlabel("synthetic training triangles")
         ax.set_ylabel("mean CRPS of total reserve")
-        ax.legend(fontsize=7, frameon=False)
+        ax.legend(fontsize=6.5, frameon=False)
         fig.tight_layout()
         fig.savefig(FIG / "fig_scaling.pdf", metadata={"CreationDate": None})
         plt.close(fig)
