@@ -1,0 +1,29 @@
+{
+  "method": "TabPFN v2 regressor, zero-shot, post hoc A3",
+  "fa": {
+    "features": "ay",
+    "n_estimators": 8,
+    "validation_crps_mean": 0.07532126980620897
+  },
+  "fb": {
+    "features": "full",
+    "n_estimators": 4,
+    "validation_crps_mean": 0.03572244060012514
+  },
+  "K": 1000,
+  "n": 885,
+  "minutes_fa": 4.330014864603679,
+  "minutes_fb": 2.6682759165763854,
+  "workers": 4,
+  "tabpfn": "10.4.0",
+  "scikit_learn": "1.9.1",
+  "torch": "2.15.0",
+  "numpy": "2.5.5",
+  "weights": "tabpfn-v2-regressor.ckpt",
+  "weights_sha256": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736",
+  "weights_licence": "Prior Labs License 1.1 (Apache 2.0 with attribution: Built with PriorLabs-TabPFN)",
+  "machine": "macOS-26.5.1-arm64-arm-64bit",
+  "device": "cpu",
+  "predictions": "a3_tabpfn_predictions.npz",
+  "predictions_sha256": "b603da8072bdf84fb28dde76a6d244035764df4c45c7955c26b4b582d36de10c"
+}
