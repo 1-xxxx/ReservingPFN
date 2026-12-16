@@ -1,0 +1,8 @@
+model,run,triangles,step,synthetic_val_loss,paid_only,s_own
+full_100k,runs/phase4_ablation_full_100k_20261215T231318Z,100352,196,-1.6820715069770813,False,0.7
+full_500k,runs/phase4_ablation_full_500k_20261215T231416Z,500224,977,-2.1932371854782104,False,0.97
+full_2m,runs/phase4_ablation_full_2m_20261215T231859Z,2000384,3907,-2.514663338661194,False,1.03
+paid_only_2m,runs/phase4_ablation_paid_only_2m_20261215T233750Z,2000384,3907,-2.245752692222595,True,1.13
+odp_2m,runs/phase4_ablation_odp_2m_20261215T235642Z,2000384,3907,-3.3732364177703857,False,1.74
+odp_infl_2m,runs/phase4_ablation_odp_infl_2m_20261216T001532Z,2000384,3907,-3.172571301460266,False,1.67
+full_5m_main,runs/phase3_3b_20261215T175720Z,5000192,9766,-2.629537582397461,False,1.43
