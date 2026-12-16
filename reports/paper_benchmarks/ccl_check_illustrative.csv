@@ -1,0 +1,6 @@
+model,mean,sd,outcome,percentile
+"This study, CCL with the hierarchical level prior",38575.593374037024,1228.0094250063303,40061.0,89.2
+Meyers 2015 CCL (Table 7),39161.0,1901.0,40061.0,73.72
+Meyers 2015 LCL (Table 7),39116.0,1551.0,40061.0,76.38
+Meyers 2015 Mack (Table 7),38914.0,1057.0,40061.0,86.03
+Meyers 2019 CAY (Table 8.2),39193.0,1859.0,40061.0,73.24
