@@ -21,7 +21,9 @@ PAIRS = [("full_2m", "odp_2m"), ("full_2m", "odp_infl_2m"), ("odp_infl_2m", "odp
          # post hoc (reviewer items, 2026-12-16)
          ("full_5m_main", "mlp_5m"),
          ("full_2m_s2", "full_500k_s2"), ("full_2m_s3", "full_500k_s3"), ("full_5m_main", "full_2m_s2"), ("full_5m_main", "full_2m_s3"),
-         ("full_2m", "cap_small_2m"), ("cap_large_2m", "full_2m")]
+         ("full_2m", "cap_small_2m"), ("cap_large_2m", "full_2m"),
+         # second-round review: 5M seed replicates against the 2M model with the same seed number
+         ("full_5m_s2", "full_2m_s2"), ("full_5m_s3", "full_2m_s3")]
 
 
 def main() -> None:

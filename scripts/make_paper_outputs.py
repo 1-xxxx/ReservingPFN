@@ -169,8 +169,8 @@ def main() -> None:
     if (P4 / "table_ablations.csv").exists():
         t = pd.read_csv(P4 / "table_ablations.csv")
         # seed replicates (full_500k_s2, ...) are averaged; bars show their min and max
-        sc = t[t.model.str.match(r"^full_(100k|500k|2m|5m_main)(_s\d)?$")].copy()
-        sc["size"] = sc.model.str.extract(r"^full_(100k|500k|2m|5m_main)")[0]
+        sc = t[t.model.str.match(r"^full_(100k|500k|2m|5m)(_main)?(_s\d)?$")].copy()
+        sc["size"] = sc.model.str.extract(r"^full_(100k|500k|2m|5m)")[0]
         fig, ax = plt.subplots(figsize=(4.4, 3.2))
         for (split, var), g in sc.groupby(["split", "variant"]):
             a_ = g.groupby("size").agg(tri=("triangles", "mean"), m=("crps_mean", "mean"), lo=("crps_mean", "min"),
