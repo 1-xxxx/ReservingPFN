@@ -3,6 +3,9 @@
 Models are never selected on these results. For each model: raw zero-shot metrics on r_total, and the same
 model after its own R8 widening factor fitted on the 135 validation triangles (rule R8 procedure).
 Usage: python scripts/run_phase4_ablations_eval.py --runs runs/phase4_ablation_* runs/phase3_3b_...
+       python scripts/run_phase4_ablations_eval.py --retable
+--retable needs no checkpoint: it rebuilds table_ablations.csv and ablations.md from the committed per-triangle
+metrics (ablations_company_metrics.csv, ablations_models.csv), so scripts/reproduce_paper.py can check them.
 """
 from __future__ import annotations
 
@@ -30,13 +33,21 @@ OUT = ROOT / "reports/phase4"
 
 
 def main() -> None:
+    global OUT
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", nargs="+", required=True)
+    ap.add_argument("--runs", nargs="+")
+    ap.add_argument("--retable", action="store_true",
+                    help="rebuild table_ablations.csv and ablations.md from the committed metrics (no checkpoints)")
     ap.add_argument("--smoke", action="store_true", help="validation companies only (R2), output to runs/")
     ap.add_argument("--append", action="store_true",
                     help="keep the committed rows of models not named in --runs and add or replace the named ones")
     args = ap.parse_args()
-    global OUT
+    if args.retable:
+        write_tables(pd.read_csv(OUT / "ablations_company_metrics.csv", low_memory=False),
+                     pd.read_csv(OUT / "ablations_models.csv"))
+        return
+    if not args.runs:
+        ap.error("--runs is required unless --retable is given")
     if args.smoke:
         OUT = ROOT / "runs/phase4_ablations_smoke"
         OUT.mkdir(parents=True, exist_ok=True)
@@ -79,6 +90,12 @@ def main() -> None:
         inf = pd.concat([old_inf[~old_inf.model.isin(inf.model)], inf], ignore_index=True)
     allm.to_csv(OUT / "ablations_company_metrics.csv", index=False)
     inf.to_csv(OUT / "ablations_models.csv", index=False)
+    write_tables(allm, inf)
+    print(json.dumps(info, indent=1))
+
+
+def write_tables(allm: pd.DataFrame, inf: pd.DataFrame) -> None:
+    """Summary table per split, model and variant (the same code for a fresh evaluation and for --retable)."""
     t = allm.groupby(["split", "model", "variant"], sort=False).agg(
         n=("crps", "size"), rre_median=("rre", "median"), rre_mean=("rre", "mean"), crps_mean=("crps", "mean"),
         crps_median=("crps", "median"), cover_90=("cover_90", "mean"), cover_95=("cover_95", "mean"),
@@ -88,7 +105,6 @@ def main() -> None:
     md = ["# Phase 4 消融实验（自动生成）", "", "模型说明见 docs/phase4_plan.md。r8_own：每个模型在验证集上按 R8 程序拟合自己的放宽系数。", "",
           md_table(inf), "", md_table(t), ""]
     (OUT / "ablations.md").write_text("\n".join(md), encoding="utf-8")
-    print(json.dumps(info, indent=1))
 
 
 if __name__ == "__main__":

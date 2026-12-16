@@ -9,7 +9,8 @@ What is recomputed here:
    with the committed prediction files; a deviation above LOGIT_TOL makes the run fail (exit code 1).
 2. Tables. Every Phase 4 analysis script is rerun. They score the COMMITTED prediction files (the ones the tables
    were computed from; step 1 checks that fresh inference reproduces them), rebuild the boundary, cold-start,
-   ablation-test, cluster-bootstrap and post hoc tables, and the paper figures and LaTeX tables.
+   ablation summary (table_ablations.csv, from the committed per-triangle ablation metrics), ablation-test,
+   cluster-bootstrap and post hoc tables, and the paper figures and LaTeX tables.
 3. Comparison. Every table this run rewrote is compared with git HEAD and classed as
    - bitwise identical: the same bytes (line endings ignored);
    - numerically equivalent: same rows, columns and text, every number within ATOL + RTOL * max(|a|, |b|);
@@ -17,8 +18,9 @@ What is recomputed here:
 
 What is NOT recomputed (precomputed results committed to git, see PRECOMPUTED): model training (all models need the
 Mac Studio GPU, scripts/train_pfn.py), the Phase 1 baselines, the inflation-injection reruns of the baselines,
-the PIC test run, the evaluation of the ablation, seed and capacity models (their checkpoints are not in the
-repository), and the conjugate analytic-posterior check.
+the PIC test run, the per-triangle evaluation of the ablation, MLP, seed (500k, 2M and 5M) and capacity models
+(their checkpoints are not in the repository; the summary table and the paired tests built from that evaluation are
+recomputed), and the conjugate analytic-posterior check.
 """
 from __future__ import annotations
 
@@ -58,7 +60,8 @@ PRECOMPUTED = [
     ("reports/phase4/coldstart_curve_k79_predictions.npz", "cold-start k = 7, 9 predictions (checked against fresh inference)"),
     ("reports/phase1_company_metrics.csv, reports/phase4/baseline_quantiles.csv", "Phase 1 baseline predictions"),
     ("reports/phase4/table_boundary_b2b_inflation.csv and per-company files", "inflation-injection baseline reruns"),
-    ("reports/phase4/ablations_company_metrics.csv", "ablation, MLP, seed and capacity model evaluations"),
+    ("reports/phase4/ablations_company_metrics.csv, ablations_models.csv",
+     "ablation, MLP, seed (500k, 2M, 5M) and capacity model evaluations (checkpoints not in the repository)"),
     ("reports/phase4/pic_company_metrics.csv", "PIC test run"),
     ("reports/phase4/conjugate_check.csv", "conjugate analytic-posterior check"),
     ("models/*.pt", "trained checkpoints (training is not rerun)"),
@@ -144,6 +147,7 @@ def main() -> int:
     run("scripts/run_phase4_boundaries.py")
     run("scripts/run_phase4_coldstart.py", "--run", "models/reservingpfn_coldstart.pt", "--rescore")
     run("scripts/run_phase4_coldstart_curve.py", "--rescore")
+    run("scripts/run_phase4_ablations_eval.py", "--retable")  # summary of the committed ablation/seed metrics
     for script in ("run_phase4_coldstart_tests.py", "run_phase4_coldstart_outlier.py", "run_phase4_coldstart_bf_sensitivity.py",
                    "run_phase4_ablation_tests.py", "run_phase4_pic_sensitivity.py",
                    "run_phase4_cluster_bootstrap.py", "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py"):

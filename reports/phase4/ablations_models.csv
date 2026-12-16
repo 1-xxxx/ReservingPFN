@@ -13,3 +13,5 @@ full_2m_s2,runs/phase4_ablation_full_2m_s2_20261216T022838Z,2000384,3907,-2.5063
 full_2m_s3,runs/phase4_ablation_full_2m_s3_20261216T024730Z,2000384,3907,-2.5011619329452515,False,1.06
 cap_small_2m,runs/phase4_ablation_cap_small_2m_20261216T030621Z,2000384,3907,-2.419964909553528,False,1.02
 cap_large_2m,runs/phase4_ablation_cap_large_2m_20261216T031053Z,2000384,3907,-2.533354640007019,False,1.3
+full_5m_s2,runs/phase4_ablation_full_5m_s2_20261216T045341Z,5000192,9766,-2.6415051221847534,False,1.45
+full_5m_s3,runs/phase4_ablation_full_5m_s3_20261216T054057Z,5000192,9766,-2.660300135612488,False,1.39
