@@ -221,6 +221,46 @@ def main() -> None:
         fig.savefig(FIG / "fig_coldstart.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
+    # ---- boundary 1, full cold-start curve (post hoc): k = 1..10 retained accident years
+    p = P4 / "table_coldstart_curve.csv"
+    if p.exists():
+        d = pd.read_csv(p)
+        d = d[d.split == "test"]
+        tt = d[["k", "method", "n", "crps_mean", "crps_median", "rre_median", "bias", "cover_95", "width_95", "in_training_support"]]
+        latex(pct(tt.assign(in_training_support=tt.in_training_support.map({True: "yes", False: "no"})), ["cover_95"]),
+              TEX / "table_coldstart_curve.tex",
+              "Boundary 1, full cold-start curve (post hoc): test triangles truncated to the latest k accident years. "
+              "The extension model was trained with k = 3 to 10; k = 1 and 2 are outside its training support. "
+              "r8: s = 1.21 fitted before the k = 4, 5 test run and reused for every k; s143: the main model's R8 "
+              "factor; s10: fitted on validation triangles at k = 10.", "tab:coldstart_curve",
+              {"n": "{:.0f}", "k": "{:.0f}", "cover_95": "{:.1f}"})
+        lab = {"coldstart_pfn": ("extension model", COLOR["pfn"], "o", "-"),
+               "coldstart_pfn_r8": ("+ R8 (s = 1.21, fixed)", COLOR["pfn_r8"], "s", "-"),
+               "coldstart_pfn_s143": ("+ s = 1.43 (post hoc)", "#2a9d8f", "^", "--"),
+               "coldstart_pfn_s10": ("+ s fitted at k = 10 (post hoc)", "#6c5b7b", "v", ":"),
+               "coldstart_bf": ("BF (peer ELR)", COLOR["bf"], "D", "-"),
+               "coldstart_cl_peer_tail": ("CL + peer tail (point)", COLOR["mack"], "x", "-")}
+        fig, axes = plt.subplots(1, 2, figsize=(7.2, 3))
+        for ax in axes:
+            ax.axvspan(0.5, 2.5, color="#eeeeee", zorder=0)
+        for m in ("coldstart_pfn", "coldstart_pfn_r8", "coldstart_bf", "coldstart_cl_peer_tail"):
+            g = d[d.method == m].sort_values("k")
+            axes[0].plot(g.k, g.crps_median, marker=lab[m][2], ls=lab[m][3], color=lab[m][1], label=lab[m][0])
+        axes[0].set_ylabel("median CRPS, test companies")
+        for m in ("coldstart_pfn", "coldstart_pfn_r8", "coldstart_pfn_s143", "coldstart_pfn_s10", "coldstart_bf"):
+            g = d[d.method == m].sort_values("k")
+            axes[1].plot(g.k, 100 * g.cover_95, marker=lab[m][2], ls=lab[m][3], color=lab[m][1], label=lab[m][0])
+        axes[1].axhline(95, color="black", lw=0.6)
+        axes[1].set_ylabel("95% interval coverage (%)")
+        for ax in axes:
+            ax.set_xlabel("latest k accident years observed")
+            ax.set_xticks(sorted(d.k.unique()))
+            ax.legend(fontsize=6.5, frameon=False)
+        axes[0].text(1.5, axes[0].get_ylim()[1] * 0.97, "outside\ntraining\nsupport", ha="center", va="top", fontsize=6.5)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_coldstart_curve.pdf", metadata={"CreationDate": None})
+        plt.close(fig)
+
     # ---- boundary 2b: semi-synthetic calendar-year inflation step
     p = P4 / "table_boundary_b2b_inflation.csv"
     if p.exists():

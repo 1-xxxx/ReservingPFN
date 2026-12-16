@@ -1,0 +1,60 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Boundary 1, full cold-start curve (post hoc): test triangles truncated to the latest k accident years. The extension model was trained with k = 3 to 10; k = 1 and 2 are outside its training support. r8: s = 1.21 fitted before the k = 4, 5 test run and reused for every k; s143: the main model's R8 factor; s10: fitted on validation triangles at k = 10.}
+\label{tab:coldstart_curve}
+\begin{tabular}{rlrrrrrrrl}
+\toprule
+k & method & n & crps\_mean & crps\_median & rre\_median & bias & cover\_95 & width\_95 & in\_training\_support \\
+\midrule
+1 & coldstart\_bf & 750 & 0.3530 & 0.1222 & 0.1581 & -0.1189 & 70.7 & 1.1462 & no \\
+1 & coldstart\_cl\_peer\_tail & 750 & 0.4881 & 0.1855 & 0.1855 & -0.0764 & 2.9 & 0.0000 & no \\
+1 & coldstart\_pfn & 750 & 0.3644 & 0.1166 & 0.1626 & -0.2869 & 64.9 & 0.4902 & no \\
+1 & coldstart\_pfn\_r8 & 750 & 0.3594 & 0.1131 & 0.1626 & -0.2869 & 71.7 & 0.5931 & no \\
+1 & coldstart\_pfn\_s10 & 750 & 0.3576 & 0.1118 & 0.1626 & -0.2869 & 73.7 & 0.6372 & no \\
+1 & coldstart\_pfn\_s143 & 750 & 0.3553 & 0.1109 & 0.1626 & -0.2869 & 77.2 & 0.7010 & no \\
+2 & coldstart\_bf & 750 & 0.1222 & 0.0927 & 0.1099 & 0.0145 & 74.7 & 0.9475 & no \\
+2 & coldstart\_cl\_peer\_tail & 750 & 0.2227 & 0.1303 & 0.1303 & 0.0301 & 1.6 & 0.0000 & no \\
+2 & coldstart\_pfn & 750 & 0.0997 & 0.0587 & 0.0879 & 0.0001 & 88.9 & 0.5792 & no \\
+2 & coldstart\_pfn\_r8 & 750 & 0.0988 & 0.0595 & 0.0879 & 0.0001 & 94.0 & 0.7008 & no \\
+2 & coldstart\_pfn\_s10 & 750 & 0.0988 & 0.0603 & 0.0879 & 0.0001 & 95.3 & 0.7530 & no \\
+2 & coldstart\_pfn\_s143 & 750 & 0.0992 & 0.0616 & 0.0879 & 0.0001 & 96.5 & 0.8283 & no \\
+3 & coldstart\_bf & 750 & 0.0987 & 0.0725 & 0.0821 & 0.0047 & 76.8 & 0.7827 & yes \\
+3 & coldstart\_cl\_peer\_tail & 750 & 0.2197 & 0.0885 & 0.0885 & 0.0702 & 1.1 & 0.0000 & yes \\
+3 & coldstart\_pfn & 750 & 0.0762 & 0.0419 & 0.0598 & 0.0220 & 88.5 & 0.4784 & yes \\
+3 & coldstart\_pfn\_r8 & 750 & 0.0755 & 0.0428 & 0.0598 & 0.0220 & 93.9 & 0.5789 & yes \\
+3 & coldstart\_pfn\_s10 & 750 & 0.0756 & 0.0433 & 0.0598 & 0.0220 & 95.2 & 0.6220 & yes \\
+3 & coldstart\_pfn\_s143 & 750 & 0.0760 & 0.0444 & 0.0598 & 0.0220 & 97.1 & 0.6842 & yes \\
+4 & coldstart\_bf & 750 & 0.0840 & 0.0605 & 0.0667 & -0.0064 & 78.3 & 0.6524 & yes \\
+4 & coldstart\_cl\_peer\_tail & 750 & 0.2244 & 0.0599 & 0.0599 & 0.1017 & 0.8 & 0.0000 & yes \\
+4 & coldstart\_pfn & 750 & 0.0656 & 0.0341 & 0.0483 & 0.0219 & 88.3 & 0.4081 & yes \\
+4 & coldstart\_pfn\_r8 & 750 & 0.0648 & 0.0345 & 0.0483 & 0.0219 & 93.9 & 0.4938 & yes \\
+4 & coldstart\_pfn\_s10 & 750 & 0.0647 & 0.0343 & 0.0483 & 0.0219 & 94.9 & 0.5305 & yes \\
+4 & coldstart\_pfn\_s143 & 750 & 0.0649 & 0.0352 & 0.0483 & 0.0219 & 96.8 & 0.5836 & yes \\
+5 & coldstart\_bf & 750 & 0.0723 & 0.0489 & 0.0556 & -0.0063 & 79.5 & 0.5656 & yes \\
+5 & coldstart\_cl\_peer\_tail & 750 & 0.2147 & 0.0482 & 0.0482 & 0.1063 & 0.4 & 0.0000 & yes \\
+5 & coldstart\_pfn & 750 & 0.0583 & 0.0274 & 0.0388 & 0.0235 & 87.5 & 0.3507 & yes \\
+5 & coldstart\_pfn\_r8 & 750 & 0.0574 & 0.0277 & 0.0388 & 0.0235 & 92.7 & 0.4244 & yes \\
+5 & coldstart\_pfn\_s10 & 750 & 0.0573 & 0.0285 & 0.0388 & 0.0235 & 94.7 & 0.4559 & yes \\
+5 & coldstart\_pfn\_s143 & 750 & 0.0574 & 0.0294 & 0.0388 & 0.0235 & 96.3 & 0.5015 & yes \\
+6 & coldstart\_bf & 750 & 0.0661 & 0.0423 & 0.0480 & -0.0072 & 79.1 & 0.5177 & yes \\
+6 & coldstart\_cl\_peer\_tail & 750 & 1.0461 & 0.0410 & 0.0410 & 0.9585 & 0.4 & 0.0000 & yes \\
+6 & coldstart\_pfn & 750 & 0.0552 & 0.0234 & 0.0345 & 0.0234 & 87.2 & 0.3325 & yes \\
+6 & coldstart\_pfn\_r8 & 750 & 0.0545 & 0.0239 & 0.0345 & 0.0234 & 93.3 & 0.4023 & yes \\
+6 & coldstart\_pfn\_s10 & 750 & 0.0544 & 0.0238 & 0.0345 & 0.0234 & 94.5 & 0.4322 & yes \\
+6 & coldstart\_pfn\_s143 & 750 & 0.0544 & 0.0241 & 0.0345 & 0.0234 & 95.9 & 0.4754 & yes \\
+8 & coldstart\_bf & 750 & 0.0561 & 0.0329 & 0.0353 & -0.0071 & 79.1 & 0.4226 & yes \\
+8 & coldstart\_cl\_peer\_tail & 750 & 0.2909 & 0.0355 & 0.0355 & 0.2136 & 0.1 & 0.0000 & yes \\
+8 & coldstart\_pfn & 750 & 0.0453 & 0.0186 & 0.0266 & 0.0158 & 83.5 & 0.2811 & yes \\
+8 & coldstart\_pfn\_r8 & 750 & 0.0449 & 0.0188 & 0.0266 & 0.0158 & 91.3 & 0.3402 & yes \\
+8 & coldstart\_pfn\_s10 & 750 & 0.0448 & 0.0192 & 0.0266 & 0.0158 & 92.5 & 0.3655 & yes \\
+8 & coldstart\_pfn\_s143 & 750 & 0.0449 & 0.0195 & 0.0266 & 0.0158 & 95.3 & 0.4020 & yes \\
+10 & coldstart\_bf & 750 & 0.0458 & 0.0269 & 0.0291 & -0.0017 & 78.3 & 0.3685 & yes \\
+10 & coldstart\_cl\_peer\_tail & 750 & 0.1640 & 0.0307 & 0.0307 & 0.0539 & 0.5 & 0.0000 & yes \\
+10 & coldstart\_pfn & 750 & 0.0370 & 0.0157 & 0.0219 & 0.0103 & 83.5 & 0.2363 & yes \\
+10 & coldstart\_pfn\_r8 & 750 & 0.0367 & 0.0158 & 0.0219 & 0.0103 & 89.9 & 0.2860 & yes \\
+10 & coldstart\_pfn\_s10 & 750 & 0.0367 & 0.0159 & 0.0219 & 0.0103 & 92.7 & 0.3072 & yes \\
+10 & coldstart\_pfn\_s143 & 750 & 0.0369 & 0.0163 & 0.0219 & 0.0103 & 95.2 & 0.3380 & yes \\
+\bottomrule
+\end{tabular}
+\end{table}

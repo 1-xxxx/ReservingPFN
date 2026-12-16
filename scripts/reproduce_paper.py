@@ -92,6 +92,7 @@ def main() -> int:
     run("scripts/run_phase4_test.py", "--rescore")
     run("scripts/run_phase4_boundaries.py")
     run("scripts/run_phase4_coldstart.py", "--run", "models/reservingpfn_coldstart.pt", "--rescore")
+    run("scripts/run_phase4_coldstart_curve.py", "--rescore")
     for script in ("run_phase4_coldstart_tests.py", "run_phase4_ablation_tests.py", "run_phase4_cluster_bootstrap.py",
                    "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py"):
         run(f"scripts/{script}")
@@ -101,7 +102,7 @@ def main() -> int:
     for p in sorted([*(ROOT / "reports/phase4").glob("*.csv"), *(ROOT / "reports/paper_tables").glob("*.tex")]):
         rel_p = p.relative_to(ROOT).as_posix()
         ref = committed(rel_p)
-        if ref is None:
+        if ref is None or p.stat().st_mtime < t0:  # count only the tables this run rewrote
             continue
         n += 1
         if p.suffix == ".csv":
