@@ -200,6 +200,44 @@ def main() -> None:
         fig.savefig(FIG / "fig_boundaries.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
+    # ---- boundary 1: cold start (extension model, variable-length cold-start version)
+    p = P4 / "table_coldstart.csv"
+    if p.exists():
+        d = pd.read_csv(p)
+        d = d[d.split == "test"]
+        meths = [("coldstart_pfn", "extension model", COLOR["pfn"]), ("coldstart_pfn_r8", "extension model + R8", COLOR["pfn_r8"]),
+                 ("coldstart_bf", "BF (peer ELR)", COLOR["bf"]), ("coldstart_cl_peer_tail", "CL + peer tail (point)", COLOR["mack"])]
+        ks = sorted(d.k.unique())
+        x = np.arange(len(ks))
+        w = 0.8 / len(meths)
+        fig, ax = plt.subplots(figsize=(4.5, 3))
+        for j, (m, lab, col) in enumerate(meths):
+            ax.bar(x + j * w, [d[(d.k == k) & (d.method == m)].crps_mean.mean() for k in ks], w, label=lab, color=col)
+        ax.set_xticks(x + 0.4 - w / 2)
+        ax.set_xticklabels([f"latest {k} AYs observed" for k in ks])
+        ax.set_ylabel("mean CRPS, test companies")
+        ax.legend(fontsize=7, frameon=False)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_coldstart.pdf", metadata={"CreationDate": None})
+        plt.close(fig)
+
+    # ---- boundary 2b: semi-synthetic calendar-year inflation step
+    p = P4 / "table_boundary_b2b_inflation.csv"
+    if p.exists():
+        d = pd.read_csv(p)
+        fig, ax = plt.subplots(figsize=(4.5, 3))
+        inv = {v: k for k, v in LABEL.items()}
+        for k in ("pfn", "pfn_r8", "bf", "deep_triangle", "odp_bootstrap", "mack"):
+            g = d[d.method == LABEL[k]].sort_values("f")
+            ax.plot((g.f - 1) * 100, g.crps_mean, marker="o", label=LABEL[k], color=COLOR[inv[LABEL[k]]])
+        ax.set_xticks([0, 5, 10])
+        ax.set_xlabel("calendar-year inflation step injected (%)")
+        ax.set_ylabel("mean CRPS, test companies")
+        ax.legend(fontsize=7, frameon=False)
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_inflation.pdf", metadata={"CreationDate": None})
+        plt.close(fig)
+
     # ---- large-claim behaviour (Phase 3, validation companies)
     sv = ROOT / "reports/phase3b_sanity_claim_type.csv"
     if sv.exists():
