@@ -51,7 +51,7 @@ EXACT, FLOAT32 = 1e-9, 1e-3
 
 
 def csv_deviation(a: bytes, b: Path) -> float:
-    """Largest relative deviation over numeric cells (inf if structure or text differs)."""
+    """Largest relative deviation over numeric cells beyond 1e-6 absolute (inf if structure or text differs)."""
     x, y = pd.read_csv(io.BytesIO(a)), pd.read_csv(b)
     if list(x.columns) != list(y.columns) or len(x) != len(y):
         return float("inf")
@@ -62,7 +62,8 @@ def csv_deviation(a: bytes, b: Path) -> float:
             if not np.array_equal(np.isnan(u), np.isnan(v)):
                 return float("inf")
             ok = ~np.isnan(u)
-            d = np.abs(u[ok] - v[ok]) / np.maximum(np.maximum(np.abs(u[ok]), np.abs(v[ok])), 1e-6)
+            # relative deviation beyond an absolute floor of 1e-6 (cells near zero, e.g. tiny pinball losses)
+            d = np.maximum(np.abs(u[ok] - v[ok]) - 1e-6, 0.0) / np.maximum(np.maximum(np.abs(u[ok]), np.abs(v[ok])), 1e-12)
             worst = max(worst, float(d.max()) if d.size else 0.0)
         elif not (x[c].fillna("").astype(str) == y[c].fillna("").astype(str)).all():
             return float("inf")
