@@ -26,14 +26,14 @@ PAIRS = [("full_2m", "odp_2m"), ("full_2m", "odp_infl_2m"), ("odp_infl_2m", "odp
 
 def main() -> None:
     d = pd.read_csv(ROOT / "reports/phase4/ablations_company_metrics.csv", low_memory=False)
-    rng = np.random.default_rng(20261268)
     rows = []
-    for variant in ("raw", "r8_own"):
+    for vi, variant in enumerate(("raw", "r8_own")):
         t = d[(d.split == "test") & (d.variant == variant)]
         piv = t.pivot_table(index=["vintage", "line", "grcode"], columns="model", values="crps")
-        for a, b in PAIRS:
+        for pi, (a, b) in enumerate(PAIRS):
             if a not in piv.columns or b not in piv.columns:
                 continue
+            rng = np.random.default_rng([20261268, vi, pi])  # one stream per pair: adding pairs leaves the others unchanged
             j = piv[[a, b]].dropna()
             z, p = diebold_mariano(j[a].to_numpy(), j[b].to_numpy())
             cb = boot((j[a] - j[b]).to_numpy(), j.index.get_level_values("grcode").to_numpy(), rng)
