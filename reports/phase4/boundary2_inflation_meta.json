@@ -1,0 +1,12 @@
+{
+  "factors": [
+    1.05,
+    1.1
+  ],
+  "csr_lines": [
+    "comauto",
+    "wkcomp"
+  ],
+  "seconds": 8179.632398605347,
+  "split": "test"
+}
