@@ -25,9 +25,8 @@ reports/paper_tables/table_benchmarks_{a1,new,tests}.tex.
 
 1. **A1 (calibrating every benchmark like R8).** Fitting a median-centred widening factor on the validation fold
    leaves every benchmark's test CRPS almost unchanged (absolute change ≤ 0.002; it rises slightly for ODP and both
-   Bayes CSR versions). ReservingPFN and ReservingPFN + R8
-   keep a lower mean test CRPS than every calibrated benchmark. All 28 cluster intervals (7 benchmarks × 2 models ×
-   2 weightings) exclude 0. The closest are calibrated BF (−0.0095, tri. [−0.0144, −0.0048]) and calibrated
+   Bayes CSR versions). ReservingPFN and ReservingPFN + R8 keep a lower mean test CRPS than every calibrated
+   benchmark. All 28 cluster intervals (7 benchmarks × 2 models × 2 weightings) exclude 0. The closest are calibrated BF (−0.0095, tri. [−0.0144, −0.0048]) and calibrated
    DeepTriangle (−0.0124, [−0.0179, −0.0067]). Both had their factor fitted on companies they were trained on.
 2. **A2 (Meyers' correlated chain ladder on reported incurred).** CCL (primary version (b)) has test mean CRPS 0.0785
    against 0.0348 for ReservingPFN (difference −0.0437, tri. [−0.0552, −0.0338], com. [−0.0785, −0.0444]), RRE
@@ -258,8 +257,9 @@ How to read the two frameworks:
 - Multiplicity: these experiments add 26 distinct post hoc comparisons (A1: 7 calibrated benchmarks × 2 models,
   CRPS; A2: 2 models × CRPS and RRE; A3: 2 comparators × 2 models × CRPS and RRE). They are not yet in
   reports/phase4/posthoc_comparison_count.csv or the paper notes; that count needs updating when this work is merged.
-- The work was done on the branch claude/project-thread-tfogd0 (branch name set by the session environment), based on
-  master at 71bbcea.
+- The work was done on the branch claude/project-thread-tfogd0 (branch name set by the session environment), started
+  from master at 71bbcea. Master at 5b75f76 was merged into it before the final checks. Relative to master the branch
+  adds files only, apart from scripts/reproduce_paper.py.
 
 ## Reproduction
 
@@ -282,3 +282,13 @@ Not in the one-command scope (each is a separate run):
 - TabPFN inference, in the separate environment: `uv venv <env> --python 3.12`, `uv pip sync --python <env>
   --require-hashes requirements/benchmarks.txt`, then `<env>/bin/python scripts/run_paper_a3_tabpfn.py --validation`
   and `--official`. `--rescore` runs in the main environment.
+
+Checks, run on this branch after master (5b75f76) was merged in:
+
+- `uv run pytest`: 134 passed, 2 skipped (onnx is not installed; tabpfn is not in the main environment).
+  tests/test_paper_benchmarks.py in the TabPFN environment: 19 passed, including the TabPFN end-to-end canary.
+- `uv run python scripts/reproduce_paper.py` (CPU): exit code 0. 65 tables compared with git HEAD: 31 bitwise
+  identical, 34 numerically equivalent, 0 failed.
+  - The rescored A2 and A3 per-triangle metrics are bitwise identical.
+  - benchmarks_summary.csv and benchmarks_significance.csv are numerically equivalent (maximum absolute difference
+    1.4e-05). They are computed from ReservingPFN's per-triangle metrics, which the run recomputes by fresh inference.
