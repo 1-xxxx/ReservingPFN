@@ -5,6 +5,10 @@ k = 3..10 accident years retained) is evaluated with k = 1, 2, 3, 6, 8 and 10 re
 committed k = 4 and 5 results. k = 1 and 2 lie outside the training support and are labelled as such (k = 1 is
 exploratory). Nothing is retrained and nothing is refitted on test data.
 
+k = 7 and 9 (second-round review, registered in docs/phase4_review_plan.md section 7) are a separate block with their
+own prediction file (coldstart_curve_k79_predictions.npz, written once with --add-k79 before any target is read) and
+their own random streams, so the rows of the other k do not change.
+
 Calibration variants of the extension model:
 - coldstart_pfn: raw;
 - coldstart_pfn_r8: s = 1.21, the factor fitted before the k = 4/5 test run on validation triangles truncated to
@@ -14,7 +18,7 @@ Calibration variants of the extension model:
 
 Comparators as in scripts/run_phase4_coldstart.py: BF and chain ladder with peer tail. For k = 4 and 5 the
 committed rows (raw, R8, BF, chain ladder) are reused unchanged. New predictions are saved before any target is
-read. Usage: python scripts/run_phase4_coldstart_curve.py [--smoke] [--rescore]
+read. Usage: python scripts/run_phase4_coldstart_curve.py [--smoke] [--rescore] [--add-k79]
 """
 from __future__ import annotations
 
@@ -46,6 +50,7 @@ from src.eval.significance import diebold_mariano, holm, wilcoxon_p  # noqa: E40
 
 CKPT = ROOT / "models/reservingpfn_coldstart.pt"
 KS_NEW = (1, 2, 3, 6, 8, 10)
+KS_79 = (7, 9)
 KS_DONE = (4, 5)
 SUPPORT = (3, 10)
 S_MAIN = 1.43
@@ -57,6 +62,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true", help="validation companies only (R2), output to runs/")
     ap.add_argument("--rescore", action="store_true", help="predict again, report the deviation, score the committed predictions")
+    ap.add_argument("--add-k79", action="store_true", help="predict k = 7, 9 once (the other k are rescored)")
     args = ap.parse_args()
     cfg = yaml.safe_load((ROOT / "configs/phase3_pfn.yaml").read_text(encoding="utf-8"))
     bar = load_bar({**cfg, "borders": {**cfg["borders"], "out": cfg["ablations"]["coldstart_5m"]["borders_out"]}})
@@ -65,8 +71,12 @@ def main() -> None:
     out = ROOT / ("runs/phase4_coldstart_curve_smoke" if args.smoke else "reports/phase4")
     out.mkdir(parents=True, exist_ok=True)
     pred_path = out / "coldstart_curve_predictions.npz"
-    if pred_path.exists() and not (args.rescore or args.smoke):
+    pred79 = out / "coldstart_curve_k79_predictions.npz"
+    if pred_path.exists() and not (args.rescore or args.smoke or args.add_k79):
         raise SystemExit(f"{pred_path} exists: the curve is predicted once (use --rescore)")
+    if args.add_k79 and pred79.exists() and not args.smoke:
+        raise SystemExit(f"{pred79} exists: k = 7, 9 are predicted once (use --rescore)")
+    do79 = args.add_k79 or args.smoke or pred79.exists()
 
     obs, meta = load_all(p0.processed_dir)
     if args.smoke:
@@ -80,17 +90,27 @@ def main() -> None:
 
     tok_full = torch.as_tensor(np.stack([extract_features(o) for o in obs]), dtype=torch.float32)
     ep = torch.as_tensor(np.stack([o.ep_net for o in obs]), dtype=torch.float32)
-    logits = torch.cat([predict_k(model, tok_full, ep, k) for k in KS_NEW])
-    meta_k = pd.concat([meta.assign(k=k) for k in KS_NEW], ignore_index=True)
-    if args.rescore:
-        z = np.load(pred_path, allow_pickle=True)
-        assert (z["grcode"] == meta_k.grcode.to_numpy()).all() and (z["k"] == meta_k.k.to_numpy()).all()
-        print(f"curve: max |logit - committed| = {float(np.max(np.abs(logits.numpy() - z['logits']))):.2e}", flush=True)
-        logits = torch.as_tensor(z["logits"])
-    else:
-        np.savez_compressed(pred_path, logits=logits.numpy(), k=meta_k.k.to_numpy(), grcode=meta_k.grcode.to_numpy(),
-                            vintage=meta_k.vintage.to_numpy(), line=meta_k.line.to_numpy(), split=meta_k.split.to_numpy())
-        print("saved curve predictions before reading targets:", pred_path, flush=True)
+    def block(ks: tuple, path: Path, fresh_run: bool) -> tuple[torch.Tensor, pd.DataFrame]:
+        lg = torch.cat([predict_k(model, tok_full, ep, k) for k in ks])
+        mk = pd.concat([meta.assign(k=k) for k in ks], ignore_index=True)
+        if fresh_run:
+            np.savez_compressed(path, logits=lg.numpy(), k=mk.k.to_numpy(), grcode=mk.grcode.to_numpy(),
+                                vintage=mk.vintage.to_numpy(), line=mk.line.to_numpy(), split=mk.split.to_numpy())
+            print("saved curve predictions before reading targets:", path, flush=True)
+        else:
+            z = np.load(path, allow_pickle=True)
+            assert (z["grcode"] == mk.grcode.to_numpy()).all() and (z["k"] == mk.k.to_numpy()).all()
+            print(f"curve {ks}: max |logit - committed| = {float(np.max(np.abs(lg.numpy() - z['logits']))):.2e}", flush=True)
+            lg = torch.as_tensor(z["logits"])
+        return lg, mk
+
+    logits, meta_k = block(KS_NEW, pred_path, args.smoke or not pred_path.exists())
+    n_main = len(meta_k)
+    if do79:
+        lg79, mk79 = block(KS_79, pred79, args.smoke or args.add_k79)
+        logits = torch.cat([logits, lg79])
+        meta_k = pd.concat([meta_k, mk79], ignore_index=True)
+    blocks = [(np.arange(n_main), 20261254)] + ([(np.arange(n_main, len(meta_k)), 20261255)] if do79 else [])
 
     # committed k = 4, 5 logits (for the post hoc calibration variants only)
     if not args.smoke:
@@ -129,20 +149,22 @@ def main() -> None:
             m45 = meta45.drop(columns="index")
             rows.append(pd.concat([m45, pd.DataFrame(metrics_rows(b, logits45, y45, "median"))], axis=1).assign(method=name))
 
-    rng = np.random.default_rng(20261254)
     base = []
-    for v in meta_k.vintage.unique():
-        for ln in meta_k.line.unique():
-            lp = validation_peers(obs, meta, v, ln)
-            pf, prior = peer_factors(lp), fit_bf_prior(lp, ln)
-            for i in meta_k.index[(meta_k.vintage == v) & (meta_k.line == ln)]:
-                o, k = obs[i % n_obs], int(meta_k.at[i, "k"])
-                c = comparator_points(o, k, pf, prior)
-                bf_s = prior.elr * np.exp(prior.log_sd * rng.standard_normal(4000)) * c["bf_exposure"]
-                yy = y[i] * c["ep_k"]
-                for name, pt, smp in [("coldstart_cl_peer_tail", c["cl"], np.array([c["cl"]])), ("coldstart_bf", c["bf"], bf_s)]:
-                    base.append({**meta_k.loc[i].to_dict(), **company_metrics(pt, smp, yy, c["ep_k"]), "method": name,
-                                 "own_factors": c["own_factors"]})
+    for idx, seed in blocks:  # one random stream per block: adding k = 7, 9 leaves the other rows unchanged
+        rng = np.random.default_rng(seed)
+        mb = meta_k.loc[idx]
+        for v in meta_k.vintage.unique():
+            for ln in meta_k.line.unique():
+                lp = validation_peers(obs, meta, v, ln)
+                pf, prior = peer_factors(lp), fit_bf_prior(lp, ln)
+                for i in mb.index[(mb.vintage == v) & (mb.line == ln)]:
+                    o, k = obs[i % n_obs], int(meta_k.at[i, "k"])
+                    c = comparator_points(o, k, pf, prior)
+                    bf_s = prior.elr * np.exp(prior.log_sd * rng.standard_normal(4000)) * c["bf_exposure"]
+                    yy = y[i] * c["ep_k"]
+                    for name, pt, smp in [("coldstart_cl_peer_tail", c["cl"], np.array([c["cl"]])), ("coldstart_bf", c["bf"], bf_s)]:
+                        base.append({**meta_k.loc[i].to_dict(), **company_metrics(pt, smp, yy, c["ep_k"]), "method": name,
+                                     "own_factors": c["own_factors"]})
     parts = rows + [pd.DataFrame(base)]
     if not args.smoke:
         parts.append(pd.read_csv(p4 / "coldstart_company_metrics.csv"))  # committed k = 4, 5 rows
@@ -160,29 +182,32 @@ def main() -> None:
     # paired tests on the test set for the new k (k = 4, 5: reports/phase4/coldstart_significance.csv)
     sig = []
     if not args.smoke:
-        rng_b = np.random.default_rng(20261266)
-        d = allm[(allm.split == "test") & allm.k.isin(KS_NEW)]
-        for k, g in d.groupby("k"):
-            for loss in ("crps", "rre"):
-                w = g.pivot_table(index=KEY, columns="method", values=loss)
-                for a in ("coldstart_pfn", "coldstart_pfn_r8"):
-                    fam = []
-                    for b in BASELINES:
-                        j = w[[a, b]].dropna()
-                        r = boot((j[a] - j[b]).to_numpy(), j.index.get_level_values("grcode").to_numpy(), rng_b)
-                        fam.append({"k": k, "in_training_support": SUPPORT[0] <= k <= SUPPORT[1], "loss": loss, "model": a,
-                                    "baseline": b, "n": len(j), "n_companies": j.index.get_level_values("grcode").nunique(),
-                                    "mean_model": j[a].mean(), "mean_baseline": j[b].mean(),
-                                    "share_model_better": float(np.mean(j[a] < j[b])),
-                                    "p_wilcoxon": wilcoxon_p(j[a].to_numpy(), j[b].to_numpy()),
-                                    "p_dm": diebold_mariano(j[a].to_numpy(), j[b].to_numpy())[1], **r})
-                    for key in ("p_wilcoxon", "p_dm"):
-                        for row, ph in zip(fam, holm(np.array([f[key] for f in fam]))):
-                            row[key + "_holm"] = ph
-                    sig += fam
+        groups = [(KS_NEW, 20261266)] + ([(KS_79, 20261267)] if do79 else [])
+        for ks_b, seed_b in groups:
+            rng_b = np.random.default_rng(seed_b)
+            d = allm[(allm.split == "test") & allm.k.isin(ks_b)]
+            for k, g in d.groupby("k"):
+                for loss in ("crps", "rre"):
+                    w = g.pivot_table(index=KEY, columns="method", values=loss)
+                    for a in ("coldstart_pfn", "coldstart_pfn_r8"):
+                        fam = []
+                        for b in BASELINES:
+                            j = w[[a, b]].dropna()
+                            r = boot((j[a] - j[b]).to_numpy(), j.index.get_level_values("grcode").to_numpy(), rng_b)
+                            fam.append({"k": k, "in_training_support": SUPPORT[0] <= k <= SUPPORT[1], "loss": loss, "model": a,
+                                        "baseline": b, "n": len(j), "n_companies": j.index.get_level_values("grcode").nunique(),
+                                        "mean_model": j[a].mean(), "mean_baseline": j[b].mean(),
+                                        "share_model_better": float(np.mean(j[a] < j[b])),
+                                        "p_wilcoxon": wilcoxon_p(j[a].to_numpy(), j[b].to_numpy()),
+                                        "p_dm": diebold_mariano(j[a].to_numpy(), j[b].to_numpy())[1], **r})
+                        for key in ("p_wilcoxon", "p_dm"):
+                            for row, ph in zip(fam, holm(np.array([f[key] for f in fam]))):
+                                row[key + "_holm"] = ph
+                        sig += fam
         pd.DataFrame(sig).to_csv(out / "coldstart_curve_significance.csv", index=False)
 
     info = {"checkpoint": CKPT.relative_to(ROOT).as_posix(), "training_support": list(SUPPORT), "ks_new": list(KS_NEW),
+            "ks_79": list(KS_79) if do79 else [],
             "s_r8_reused": s_r8, "s_main_r8": S_MAIN, "s_fitted_validation_k10": s10}
     (out / "coldstart_curve_meta.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
     show = t[t.split == "test"] if not args.smoke else t

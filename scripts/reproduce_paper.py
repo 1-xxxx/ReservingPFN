@@ -5,7 +5,7 @@ listed in PRECOMPUTED below.
 
 What is recomputed here:
 1. Inference. ReservingPFN (models/reservingpfn_3b.pt) on all 885 triangles, and the cold-start extension model
-   (models/reservingpfn_coldstart.pt) at k = 4, 5 and at k = 1, 2, 3, 6, 8, 10, all on CPU. The logits are compared
+   (models/reservingpfn_coldstart.pt) at every k = 1..10, all on CPU. The logits are compared
    with the committed prediction files; a deviation above LOGIT_TOL makes the run fail (exit code 1).
 2. Tables. Every Phase 4 analysis script is rerun. They score the COMMITTED prediction files (the ones the tables
    were computed from; step 1 checks that fresh inference reproduces them), rebuild the boundary, cold-start,
@@ -38,7 +38,7 @@ sys.path.insert(0, str(ROOT))
 
 from scripts.eval_pfn_validation import inputs  # noqa: E402
 from scripts.run_phase4_coldstart import KS, load_coldstart_model, predict_k  # noqa: E402
-from scripts.run_phase4_coldstart_curve import KS_NEW  # noqa: E402
+from scripts.run_phase4_coldstart_curve import KS_79, KS_NEW  # noqa: E402
 from scripts.run_phase4_test import CKPT, PRED, load_all  # noqa: E402
 from src.data.pipeline import Phase0Config  # noqa: E402
 from src.data.schedule_p import extract_features  # noqa: E402
@@ -55,6 +55,7 @@ PRECOMPUTED = [
     ("reports/phase4/pfn_predictions.npz", "main-model test predictions (checked against fresh inference)"),
     ("reports/phase4/coldstart_predictions.npz", "cold-start k = 4, 5 predictions (checked against fresh inference)"),
     ("reports/phase4/coldstart_curve_predictions.npz", "cold-start curve predictions (checked against fresh inference)"),
+    ("reports/phase4/coldstart_curve_k79_predictions.npz", "cold-start k = 7, 9 predictions (checked against fresh inference)"),
     ("reports/phase1_company_metrics.csv, reports/phase4/baseline_quantiles.csv", "Phase 1 baseline predictions"),
     ("reports/phase4/table_boundary_b2b_inflation.csv and per-company files", "inflation-injection baseline reruns"),
     ("reports/phase4/ablations_company_metrics.csv", "ablation, MLP, seed and capacity model evaluations"),
@@ -132,7 +133,8 @@ def main() -> int:
     tok_full = torch.as_tensor(np.stack([extract_features(o) for o in obs]), dtype=torch.float32)
     ep = torch.as_tensor(np.stack([o.ep_net for o in obs]), dtype=torch.float32)
     for name, ks, path in (("cold start k = 4, 5", KS, P4 / "coldstart_predictions.npz"),
-                           ("cold-start curve", KS_NEW, P4 / "coldstart_curve_predictions.npz")):
+                           ("cold-start curve", KS_NEW, P4 / "coldstart_curve_predictions.npz"),
+                           ("cold-start k = 7, 9", KS_79, P4 / "coldstart_curve_k79_predictions.npz")):
         fresh = torch.cat([predict_k(cold, tok_full, ep, k) for k in ks]).numpy()
         devs[name] = check_logits(name, fresh, path, np.concatenate([grc] * len(ks)), np.repeat(ks, len(grc)))
     infer_ok = all(v <= LOGIT_TOL for v in devs.values())

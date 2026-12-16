@@ -140,14 +140,15 @@ def main() -> None:
     wide = allm.pivot_table(index=KEY, columns="method", values="crps").reset_index()
     rng = np.random.default_rng(SEED_BOOT)
     vs = []
-    for k in ks:
+    # k = 7, 9 were added later (second-round review): they come last so the other rows keep their random draws
+    for k in [k for k in ks if k not in (7, 9)] + [k for k in ks if k in (7, 9)]:
         g = wide[wide.k == k]
         for m in ("pfn", "pfn_r8"):
             for b in ("bf", "bf_peer_pattern", "bf_param", "bf_param_process"):
                 bt = boot((g[m] - g[b]).to_numpy(), g.grcode.to_numpy(), rng)
                 vs.append({"k": k, "in_training_support": 3 <= k <= 10, "model": m, "baseline": b, "mean_model": g[m].mean(),
                            "mean_baseline": g[b].mean(), "rel_delta_tri": bt["delta_tri"] / g[b].mean(), **bt})
-    vs = pd.DataFrame(vs)
+    vs = pd.DataFrame(vs).sort_values(["k", "model"], kind="stable").reset_index(drop=True)
     vs.to_csv(OUT / "coldstart_vs_bf.csv", index=False)
 
     piv = summ.pivot_table(index="k", columns="method", values=["crps_mean", "cover_95"])
