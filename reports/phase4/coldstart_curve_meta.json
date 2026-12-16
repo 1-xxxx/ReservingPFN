@@ -1,0 +1,18 @@
+{
+  "checkpoint": "models/reservingpfn_coldstart.pt",
+  "training_support": [
+    3,
+    10
+  ],
+  "ks_new": [
+    1,
+    2,
+    3,
+    6,
+    8,
+    10
+  ],
+  "s_r8_reused": 1.21,
+  "s_main_r8": 1.43,
+  "s_fitted_validation_k10": 1.3
+}
