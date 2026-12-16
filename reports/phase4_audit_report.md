@@ -30,6 +30,7 @@
   - §2.2 写明 p 值的算法：DM 用正态近似，Wilcoxon 在 N > 50 时用正态近似，不是精确检验；
   - `docs/paper_writing_notes.md` §4 写明 Holm 校正的全部例外，并区分稀疏分层的描述统计与显著性检验；
   - 第三轮复核中的 50 万次 bootstrap 数字改由仓库脚本复算（`run_phase4_review_check.py`）。报告引用仓库算出的数字，审稿人的数字只作一致性核对（§0、§5.3、§11.2）。post hoc 比较的计数随之改为 398 行、375 个不同比较，其中新的 post hoc 比较 303 个。
+  - 一键复现在提交 `2ee7940` 上通过：Mac 全新克隆 57 个表格、笔记本 58 个表格，失败都为 0（§10）。
 - 本报告的全部数字都来自 `reports/phase4/` 下自动生成的表格，`scripts/reproduce_paper.py` 可以一键重算并与提交版本比对（§10）。
 - 命名（按审稿意见统一）：**ReservingPFN（零样本）**指 Phase 3 冻结模型的原始预测；**ReservingPFN-R8（验证集校准）**指按 R8 在验证集上拟合的单参数放宽（s = 1.43）。冷启动模型一律称为**扩展模型（变长冷启动版）**。
 - 凡是测试集打开（R9，提交 `55e1311`）之后、应审稿意见增加的分析，都标为“**测试集打开后、应审稿意见增加的稳健性分析（post hoc）**”。它们不用于选择模型，也不替换主结果。
@@ -803,18 +804,21 @@ R8 跨期迁移后 CRPS 基本不变，覆盖率随 s 在 89%–97% 之间变化
 
 第 5 版新增进入比对范围的内容：冷启动 k = 4、5 的 Holm 列和统一后的冷启动区间（`coldstart_significance.csv`、`coldstart_vs_bf.csv`）、BF 变体的相对变化和逐三角形 CRPS（`coldstart_bf_sensitivity.csv`、`coldstart_bf_sensitivity_crps.csv`）、区间端点的蒙特卡洛精度（`coldstart_bootstrap_mc.csv`，`run_phase4_coldstart_bootstrap_mc.py`）、post hoc 比较计数（`posthoc_comparison_count.csv`，`run_phase4_comparison_count.py`）、主表和边界表新增的区间宽度与 `n_mdape` 列，以及论文新表 `table_main_intervals.tex`。
 
-第 5 版（提交 `00315dc`）：
+第 6 版新增进入比对范围的内容：第三轮复核数字的仓库复算（`review_check_bootstrap.csv`，`run_phase4_review_check.py`）、加入这张表后的 post hoc 比较计数（`posthoc_comparison_count.csv`）、写明 p 值算法的 `table_significance.tex` 标题。
+
+第 6 版（提交 `2ee7940`）：
 
 | 环境 | 起点 | logits 最大偏差：主模型 / 冷启动 k = 4、5 / 冷启动曲线 / 冷启动 k = 7、9 | 重写的表格 | 结果 | 用时 |
 | --- | --- | --- | --- | --- | --- |
-| Mac Studio（Apple M4 Max），只用 CPU | **全新克隆**提交 `00315dc`（临时目录）→ `uv sync` → 下载并按 SHA-256 校验原始数据 → 建库 → 复现脚本 | 2.2e-05 / 0 / 0 / 1.4e-05 | 56 个：逐位一致 25 个，数值等价 31 个，失败 0 个 | 通过（退出码 0） | 全流程 126 秒（复现脚本 100 秒） |
-| Windows 笔记本（x86），只用 CPU | 工作目录原地运行，提交 `00315dc` | 0 / 9.8e-06 / 1.8e-05 / 0 | 57 个：逐位一致 46 个，数值等价 11 个，失败 0 个 | 通过（退出码 0） | 382 秒 |
+| Mac Studio（Apple M4 Max），只用 CPU | **全新克隆**提交 `2ee7940`（临时目录）→ `uv sync` → 下载并按 SHA-256 校验原始数据 → 建库 → 复现脚本 | 2.2e-05 / 0 / 0 / 1.4e-05 | 57 个：逐位一致 25 个，数值等价 32 个，失败 0 个 | 通过（退出码 0） | 全流程 131 秒（复现脚本 103 秒） |
+| Windows 笔记本（x86），只用 CPU | 工作目录原地运行，提交 `2ee7940` | 0 / 9.8e-06 / 1.8e-05 / 0 | 58 个：逐位一致 47 个，数值等价 11 个，失败 0 个 | 通过（退出码 0） | 698 秒 |
 
+- 新表 `review_check_bootstrap.csv` 在笔记本上逐位一致，在 Mac 上数值等价（最大绝对偏差 6.5e-10）；`posthoc_comparison_count.csv` 和 `table_significance.tex` 两边都逐位一致。
+- 跨 CPU 架构的数值等价表格中，最大绝对偏差仍为 3.6e-4（Mac 上的冷启动曲线逐公司指标）。笔记本用时比第 5 版长，运行期间 Mac 的复现和我在笔记本上的其他工作同时进行。
 - 主模型和冷启动 k = 7、9 的提交预测在笔记本 CPU 上算出，冷启动 k = 4、5 和曲线的预测在 Mac CPU 上算出，所以各自在本机逐位一致，跨机器的偏差都在 1e-4 以内。
-- 跨 CPU 架构时的数值等价表格中，最大绝对偏差为 3.6e-4（Mac 上的冷启动曲线逐公司指标），其余多数在 1e-6 以下；有几个表格只在最后几位二进制上不同（约 1e-16），也归为数值等价。
-- 第 5 版的新表：`posthoc_comparison_count.csv` 和 `table_main_intervals.tex` 两边都逐位一致；`coldstart_bootstrap_mc.csv` 两边都数值等价（最大绝对偏差 Mac 1.3e-08，笔记本 1.7e-09），因为它的输入来自冷启动逐公司指标，而这些指标在两台机器上只差最后几位。
-- 笔记本比 Mac 多重写 1 个表格（`baseline_quantiles.csv`，逐位一致）。两边都没有失败的表格。笔记本用时比第 4 版多：新增的蒙特卡洛精度检查（50 × 1 万次重抽 × 40 个比较）单独约 80 秒，运行期间笔记本上还有我的其他工作。
-- 第 4 版（提交 `8ffc3bd`：Mac 52 个表格，23 / 29 / 0；笔记本 53 个，44 / 9 / 0）和第 3 版的结果见 `reports/phase4/reproduction.md`。
+- 笔记本比 Mac 多重写 1 个表格（`baseline_quantiles.csv`，逐位一致）。两边都没有失败的表格。
+- 这仍是内部复现（同一作者的两台机器），不是独立复现；外部独立复现仍未完成（§13）。
+- 第 5 版（提交 `00315dc`：Mac 56 个表格，25 / 31 / 0；笔记本 57 个，46 / 11 / 0）、第 4 版（提交 `8ffc3bd`：Mac 52 个表格，23 / 29 / 0；笔记本 53 个，44 / 9 / 0）和第 3 版的结果见 `reports/phase4/reproduction.md`。
 - 记录：`reports/phase4/reproduction.md`。
 
 ## 11. 审稿意见逐条回应
