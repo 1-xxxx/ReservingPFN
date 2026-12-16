@@ -168,6 +168,16 @@ def main() -> None:
         chosen = json.loads(runs[prior].read_text(encoding="utf-8"))
         crps = chosen["crps_mean"]
         version = "a" if crps["ccl_a"] <= crps["ccl_b"] else "b"
+        rows = []
+        for p, f in runs.items():
+            if f.exists():
+                s = json.loads(f.read_text(encoding="utf-8"))
+                rows.append({"prior": p, "n": s["n"], "failed": s["failed"], "warning": s["warning"],
+                             "minutes": s["minutes"], "crps_mean_a": s["crps_mean"]["ccl_a"],
+                             "crps_mean_b": s["crps_mean"]["ccl_b"], "max_point_lr_a": s["max_point_lr"]["ccl_a"],
+                             "exploded": s["exploded"], "selected": p == prior})
+        OUT.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame(rows).to_csv(OUT / "a2_validation_selection.csv", index=False)
         write_config_section("ccl", {"prior": prior, "prior_rule": "monograph unless a validation triangle has a "
                                      f"non-finite predictive mean or one above {EXPLODE_LR} (plan §4)",
                                      "monograph_exploded": mono["exploded"],

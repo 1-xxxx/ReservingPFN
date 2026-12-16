@@ -78,3 +78,31 @@ tabpfn:
     PriorLabs-TabPFN)'
   machine: macOS-26.5.1-arm64-arm-64bit
   device: cpu
+ccl:
+  prior: hierarchical
+  prior_rule: "monograph unless a validation triangle has a non-finite predictive\
+    \ mean or one above 10.0 (plan \xA74)"
+  monograph_exploded: true
+  monograph_max_point_lr:
+    ccl_a: 145.6592119480113
+    ccl_b: 145.6592119480113
+  validation_crps_mean:
+    ccl_a: 0.06122572161660109
+    ccl_b: 0.06084467102797882
+  primary_version: b
+  k_line:
+    comauto: 1.0
+    medmal: 1.0
+    othliab: 1.0
+    ppauto: 1.0
+    prodliab: 1.0
+    wkcomp: 0.9845282011753635
+  settings:
+    n_chains: 4
+    n_warmup: 1000
+    n_draws: 1000
+    max_depth: 10
+    target_accept: 0.95
+    rhat_max: 1.05
+    max_divergent_frac: 0.01
+    seed: 20261282
