@@ -203,3 +203,55 @@ Tests: F-A (independent, primary) and F-B against PFN and PFN + R8 (CRPS and RRE
   scripts/run_paper_a2_ccl.py, scripts/run_paper_a3_tabpfn.py, scripts/run_paper_benchmarks_stats.py, tests.
 
 Any departure from this plan is listed in reports/paper_benchmarks/summary.md with its reason.
+
+## 7. CCL diagnostic refit with the monograph prior (registered 2026-12-16, after the CCL check)
+
+Status: written and committed **before** the refit below is run. Approved by Jingxi on 2026-12-16 ("诊断性重拟合")
+after the CCL check (reports/paper_benchmarks/ccl_check.md) did not pass: on Meyers' 200 triangles the official A2
+predictions (hierarchical level prior) give Meyers' K-S statistic D = 17.6 against the critical value 9.6, where
+Meyers (2015) reports 7.4. This refit asks one question: does the gap come from the registered fallback level prior?
+It is a descriptive diagnostic of CCL alone. It does not replace or rescore the A2 results, does not change the A2
+prior or primary version, makes no comparison with ReservingPFN or any other method, and is not counted among the
+post hoc comparisons. No ReservingPFN model is trained or changed.
+
+Triangles: the 200 insurer groups of Meyers (2015), Appendix A, Table 12, in the 1988–1997 data (commercial auto,
+private passenger auto, workers' compensation, other liability, 50 each; 170 in the test fold, 30 in validation).
+
+Model and sampler: src/baselines/ccl.py unchanged, `prior="monograph"` (alpha_w ~ N(log EP_w + logelr, sqrt 10), the
+priors of section 4), with the settings of the official A2 run (configs/paper_benchmarks.yaml, ccl.settings: 4 chains ×
+(1,000 warm-up + 1,000 draws), dense metric, max tree depth 10, target acceptance 0.95, seed 20261282 through the
+per-triangle `company_rng`), 12 processes. Failure and warning rules as in section 4.
+
+Saving: the draws of U = sum_{w=2..10} C^inc_{w,10} / sum EP and the diagnostics go to
+reports/paper_benchmarks/a2_ccl_diag_meyers200.npz (.json with SHA-256), written by `save_once` before any target is
+read; no A2 file is overwritten. The 30 validation triangles are expected to reproduce the validation-only run with the
+monograph prior (runs/paper_a2_ccl_validation_monograph, same code, seed and settings); the check is reported.
+
+Analysis, on Meyers' terms only: the percentile of the realised case incurred at lag 10 (summed over AY 2–10; AY 1 is
+observed and does not change the percentile) in the predictive distribution; Meyers' D = max |p_(i) − 100 i / n| with
+critical value 136 / sqrt(n), the one-sample K-S p-value, coverage of the central 90% and 95% intervals, shares below the
+5th and above the 95th percentile, mean percentile and p-p plots, per line and for all four lines, next to Meyers (2015,
+Figure 9), Meyers (2019, CAS Monograph No. 8, Figure 8.5) and our hierarchical-prior predictions on the same
+triangles. For the illustrative insurer (commercial auto 353) the predictive mean and standard deviation of
+sum_{w=1..10} C_{w,10} and the outcome's percentile, next to Meyers' Table 7. Run time and the distribution of warnings.
+Failed triangles are counted and left out of the percentiles; non-finite draws are counted.
+
+Sampler check (commercial auto 353 only, same monograph prior): (i) the official settings (from the refit above);
+(ii) the same settings with another seed (20261290), for Monte Carlo variability; (iii) longer and more conservative,
+4 chains × (2,000 warm-up + 5,000 draws), target acceptance 0.99; (iv) non-centred levels, alpha_w = log EP_w + logelr
++ sqrt(10) eta_w with eta_w ~ N(0, 1) (the same prior), official settings, implemented as a subclass in the diagnostic
+script. Reported: predictive mean and standard deviation, the outcome's percentile, R-hat, divergences, run time. No
+PyMC, Stan or JAGS is installed in the project environments; none is installed for this check, so there is no
+independent sampler reference.
+
+Verdict, fixed now: **"implementation correct, the gap comes from the fallback prior"** if all of
+(1) D for all four lines (n = 200) ≤ 12.0 (Meyers' two editions report 7.4 and 10.8);
+(2) D per line ≤ 19.2 for commercial auto, private passenger auto and workers' compensation, and ≤ 20.8 for other
+liability (Meyers' own values reach 19.1 and 20.8 there);
+(3) the predictive standard deviation for insurer 353 under (i) within ±15% of Meyers' 1,901 (1,616 to 2,186).
+Otherwise **"still inconsistent"**. The sampler check is descriptive: if (iii) or (iv) moves the standard deviation of
+353 by more than 15% from (i), this is reported as sampler sensitivity.
+
+Stop rule: if the refit has not finished after 2 hours, it is stopped and reported. Outputs:
+scripts/run_paper_a2_ccl_diagnostic.py, reports/paper_benchmarks/ccl_diag_*.csv, ccl_diag_pp.png,
+a2_ccl_diag_353.npz, and a new section of reports/paper_benchmarks/ccl_check.md.
