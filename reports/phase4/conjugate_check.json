@@ -1,0 +1,7 @@
+{
+  "run": "runs/phase4_ablation_conjugate_1m_20261216T020704Z",
+  "triangles_trained": 1000448,
+  "test_n": 2000,
+  "test_seed": 20261292,
+  "crps_ratio_net_over_exact": 1.0054219018530908
+}
