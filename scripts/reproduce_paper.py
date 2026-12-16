@@ -11,7 +11,9 @@ What is recomputed here:
    were computed from; step 1 checks that fresh inference reproduces them), rebuild the boundary, cold-start,
    ablation summary (table_ablations.csv, from the committed per-triangle ablation metrics), ablation-test,
    cluster-bootstrap and post hoc tables (including the Monte Carlo precision of the cold-start intervals and the
-   count of distinct post hoc comparisons), and the paper figures and LaTeX tables.
+   count of distinct post hoc comparisons), and the paper figures and LaTeX tables. The post hoc benchmark comparisons
+   A1-A3 (docs/paper_benchmarks_plan.md): CCL and TabPFN rescored from their committed draws, every A1 widening factor
+   re-derived from the committed validation objective, and all their summaries, paired tests and LaTeX tables.
 3. Comparison. Every table this run rewrote is compared with git HEAD and classed as
    - bitwise identical: the same bytes (line endings ignored);
    - numerically equivalent: same rows, columns and text, every number within ATOL + RTOL * max(|a|, |b|);
@@ -21,7 +23,8 @@ What is NOT recomputed (precomputed results committed to git, see PRECOMPUTED): 
 Mac Studio GPU, scripts/train_pfn.py), the Phase 1 baselines, the inflation-injection reruns of the baselines,
 the PIC test run, the per-triangle evaluation of the ablation, MLP, seed (500k, 2M and 5M) and capacity models
 (their checkpoints are not in the repository; the summary table and the paired tests built from that evaluation are
-recomputed), and the conjugate analytic-posterior check.
+recomputed), the conjugate analytic-posterior check, and for A1-A3 the calibrated per-triangle metrics of A1 (from
+the Phase 1 draws, which are not in the repository, and the PIC regeneration), the CCL fits and the TabPFN inference.
 """
 from __future__ import annotations
 
@@ -66,6 +69,11 @@ PRECOMPUTED = [
     ("reports/phase4/pic_company_metrics.csv", "PIC test run"),
     ("reports/phase4/conjugate_check.csv", "conjugate analytic-posterior check"),
     ("models/*.pt", "trained checkpoints (training is not rerun)"),
+    ("reports/paper_benchmarks/a1_company_metrics.csv, a1_scales.csv, a1_objective.csv",
+     "A1 calibrated benchmark metrics (scripts/run_paper_a1_calibration.py on the Phase 1 draws and regenerated PIC draws)"),
+    ("reports/paper_benchmarks/a2_ccl_predictions.npz", "A2 CCL fits (scripts/run_paper_a2_ccl.py --official, rescored here)"),
+    ("reports/paper_benchmarks/a3_tabpfn_predictions.npz",
+     "A3 TabPFN inference (scripts/run_paper_a3_tabpfn.py --official in requirements/benchmarks.txt, rescored here)"),
 ]
 
 
@@ -156,10 +164,14 @@ def main() -> int:
                    "run_phase4_comparison_count.py"):  # last: counts the rows of the tables written above
         run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")
+    run("scripts/run_paper_a2_ccl.py", "--rescore")  # post hoc benchmarks A1-A3 (docs/paper_benchmarks_plan.md)
+    run("scripts/run_paper_a3_tabpfn.py", "--rescore")
+    run("scripts/run_paper_benchmarks_stats.py")
 
     print("3. comparing every table this run rewrote with git HEAD")
     classes = {"bitwise": [], "equivalent": [], "failed": []}
-    for p in sorted([*P4.glob("*.csv"), *(ROOT / "reports/paper_tables").glob("*.tex")]):
+    for p in sorted([*P4.glob("*.csv"), *(ROOT / "reports/paper_benchmarks").glob("*.csv"),
+                     *(ROOT / "reports/paper_tables").glob("*.tex")]):
         rel_p = p.relative_to(ROOT).as_posix()
         ref = committed(rel_p)
         if ref is None or p.stat().st_mtime < t0:  # only the tables this run rewrote

@@ -1,0 +1,30 @@
+{
+  "checks_at_s_1": {
+    "mack": {
+      "max_abs_diff_vs_committed_metrics": 0.0,
+      "ok": true
+    },
+    "odp_bootstrap": {
+      "max_abs_diff_vs_committed_metrics": 0.0,
+      "ok": true
+    },
+    "bf": {
+      "max_abs_diff_vs_committed_metrics": 0.0,
+      "ok": true
+    },
+    "bayes_csr": {
+      "max_abs_diff_vs_committed_metrics": 0.0,
+      "ok": true
+    },
+    "deep_triangle": {
+      "max_abs_diff_vs_committed_metrics": 0.0,
+      "ok": true
+    },
+    "pic": {
+      "max_abs_diff_vs_committed_metrics": 0.0,
+      "ok": true
+    }
+  },
+  "left_out": [],
+  "pic_failed": 56
+}

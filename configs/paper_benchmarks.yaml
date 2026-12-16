@@ -1,0 +1,80 @@
+# Post hoc benchmarks A1-A3: choices made on the validation fold only (docs/paper_benchmarks_plan.md).
+tabpfn:
+  fa:
+    features: ay
+    n_estimators: 8
+    validation_crps_mean: 0.07532126980620897
+  fb:
+    features: full
+    n_estimators: 4
+    validation_crps_mean: 0.03572244060012514
+  K: 1000
+  seed: 20261283
+  seed_permutation: 20261284
+  selection:
+  - framework: F-A
+    features: base
+    n_estimators: 4
+    crps_mean: 0.1129909652
+    crps_mean_comonotone: 0.0849080556
+    failed: 0
+    minutes: 0.4859947999
+  - framework: F-A
+    features: base
+    n_estimators: 8
+    crps_mean: 0.1018068718
+    crps_mean_comonotone: 0.0799499499
+    failed: 0
+    minutes: 0.5730791966
+  - framework: F-A
+    features: ay
+    n_estimators: 4
+    crps_mean: 0.0772201621
+    crps_mean_comonotone: 0.0652453991
+    failed: 0
+    minutes: 0.5146631638
+  - framework: F-A
+    features: ay
+    n_estimators: 8
+    crps_mean: 0.0753212698
+    crps_mean_comonotone: 0.0651692681
+    failed: 0
+    minutes: 0.6362329483
+  - framework: F-B
+    features: full
+    n_estimators: 4
+    crps_mean: 0.0357224406
+    crps_mean_comonotone: null
+    failed: 0
+    minutes: 2.1223909497
+  - framework: F-B
+    features: full
+    n_estimators: 8
+    crps_mean: 0.0361287367
+    crps_mean_comonotone: null
+    failed: 0
+    minutes: 3.8698753158
+  - framework: F-B
+    features: diag
+    n_estimators: 4
+    crps_mean: 0.0383056887
+    crps_mean_comonotone: null
+    failed: 0
+    minutes: 0.6268586834
+  - framework: F-B
+    features: diag
+    n_estimators: 8
+    crps_mean: 0.0381151563
+    crps_mean_comonotone: null
+    failed: 0
+    minutes: 1.152887404
+  tabpfn: 10.4.0
+  scikit_learn: 1.9.1
+  torch: 2.15.0
+  numpy: 2.5.5
+  weights: tabpfn-v2-regressor.ckpt
+  weights_sha256: 2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736
+  weights_licence: 'Prior Labs License 1.1 (Apache 2.0 with attribution: Built with
+    PriorLabs-TabPFN)'
+  machine: macOS-26.5.1-arm64-arm-64bit
+  device: cpu
