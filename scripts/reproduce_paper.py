@@ -10,8 +10,9 @@ What is recomputed here:
 2. Tables. Every Phase 4 analysis script is rerun. They score the COMMITTED prediction files (the ones the tables
    were computed from; step 1 checks that fresh inference reproduces them), rebuild the boundary, cold-start,
    ablation summary (table_ablations.csv, from the committed per-triangle ablation metrics), ablation-test,
-   cluster-bootstrap and post hoc tables (including the Monte Carlo precision of the cold-start intervals and the
-   count of distinct post hoc comparisons), and the paper figures and LaTeX tables.
+   cluster-bootstrap and post hoc tables (including the Monte Carlo precision of the cold-start intervals, the
+   500,000-resample recomputation of the third-round review's check and the count of distinct post hoc comparisons),
+   and the paper figures and LaTeX tables.
 3. Comparison. Every table this run rewrote is compared with git HEAD and classed as
    - bitwise identical: the same bytes (line endings ignored);
    - numerically equivalent: same rows, columns and text, every number within ATOL + RTOL * max(|a|, |b|);
@@ -153,6 +154,7 @@ def main() -> int:
                    "run_phase4_coldstart_bootstrap_mc.py",  # reads the per-triangle CRPS written by the line before
                    "run_phase4_ablation_tests.py", "run_phase4_pic_sensitivity.py",
                    "run_phase4_cluster_bootstrap.py", "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py",
+                   "run_phase4_review_check.py",  # 500,000-resample recomputation of the third-round review's check
                    "run_phase4_comparison_count.py"):  # last: counts the rows of the tables written above
         run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")

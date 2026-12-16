@@ -1,6 +1,6 @@
-# 论文写作约定（第二轮审稿 P2，2026-12-16；第三轮审稿更新）
+# 论文写作约定（第二轮审稿 P2，2026-12-16；第三、四轮审稿更新）
 
-本文件记录写论文时必须遵守的口径与措辞，来源是第二轮审稿意见的 P2 部分和第三轮审稿意见（审计报告 §11.2）。审计报告（`reports/phase4_audit_report.md`）是内部记录，可以出现审批与流程用语；论文正文、图表标题和补充材料不可以。
+本文件记录写论文时必须遵守的口径与措辞，来源是第二轮审稿意见的 P2 部分、第三轮审稿意见（审计报告 §11.2）和第四轮（最终）意见（§11.3）。这些“审稿意见”都来自 AI 辅助复核，不是期刊审稿或独立的同行评审（见 §5）。审计报告（`reports/phase4_audit_report.md`）是内部记录，可以出现审批与流程用语；论文正文、图表标题和补充材料不可以。
 
 ## 1. 标题与定位
 
@@ -20,7 +20,8 @@
 | k = 1 | 只观测到最近一个事故年的第一个进展期 | 写“最终赔付中大部分尚未支付，其中一部分尚未报案”。**不要写**“几乎所有赔款都还没发生”。 |
 | 无显著差异 | not shown to differ / no significant difference was found | 不写 “equivalent” 或 “equal”。区间宽度要同时给出。 |
 | 跨期校准 | 只有用单一数据期拟合 s、在另一数据期评估的那两行是跨期的 | 先验设计看过两期的验证集公司，预先登记的 s = 1.43 也用了两期，二者都不是跨期的。 |
-| Solvency II | 不声称满足 | Solvency II 是一年期 99.5% VaR；本文评估到最终赔付的分布。一年期 CDR 写入论文的 Future work，不补做（2026-12-16 用户决定）。 |
+| Solvency II | 不声称满足 | SCR 对应一年期基本自有资金（basic own funds）的 99.5% VaR（Directive 2009/138/EC Article 101），是全部风险模块汇总后的资本要求。一年期 CDR 是准备金风险评估中常用的一年期口径，不是 SCR 本身，**不要把两者等同**。本文评估到最终赔付的分布。一年期 CDR 写入论文的 Future work，不补做（2026-12-16 用户决定）。 |
+| p 值 | p-values as computed (normal approximation) | 不写 “exact p-values”。DM：损失差均值除以标准误，双侧正态 p。Wilcoxon：scipy 默认，N > 50 正态近似（不做连续性校正），N ≤ 50 且无零差值和并列值时精确分布（只有 medmal、prodliab 两个险种子集）。 |
 | 冷启动校准 | s = 1.21, fitted on validation triangles truncated to k = 4 and 5 by the procedure specified before the cold-start evaluation | 程序是预先规定的，数值是在评测运行中读取目标值后只用验证集算出的。不写“预先登记的数值”或 “pre-registered value”；写明测试真值没有参与拟合。 |
 | 训练量的多次运行 | independent training runs, paired on the same test triangles | 每次运行的初始化种子和数据种子都不同。不写 “same seed” 或“同一种子编号配对”；运行编号只是标签。 |
 | 冷启动的 BF 变体 | BF with parameter and process risk | 不写 “the strongest BF”：k = 2、3 时预先规定的 BF 更好。 |
@@ -37,22 +38,27 @@
   2. 训练越充分，合成验证损失越低，真实数据上的覆盖率越低（各 3 次独立运行的 95% 覆盖：50 万 95.1%–96.4%，200 万 84.8%–86.3%，500 万 81.5%–83.1%）；局限：200 万到 500 万的降幅只有约 3 个百分点，我们没有对覆盖率做配对检验，只是三次运行的范围不重叠（审稿人的整群区间见下）。
   3. 一个验证集拟合的放宽系数就能恢复覆盖率；局限：这只说明偏差主要表现为区间宽度，不说明来源。
 - 同样，缩放与容量对照只写“在当前先验下，增加训练量、模型大小或改变结构都没有观察到真实数据上 CRPS 的稳定改善”，不写“瓶颈一定是先验”。训练量部分写“超过 50 万后未观察到稳定改善”（no consistent improvement was observed beyond 500,000 triangles；三档各 3 次独立运行），不写“训练越多越差”，也不写“属于种子噪声”：原版 CRPS 的三次运行平均略升（0.0332、0.0343、0.0352），但按运行配对的 6 组中没有一组在所有口径上一致显著；第 1 版“50 万优于 200 万”在另两组配对中没有重现，只有三次运行，不能断定它的来源。
-- 覆盖率随训练量下降：审稿人的公司整群 bootstrap 给出三次运行平均的 95% 覆盖率差，500 万相对 50 万 −13.42 个百分点 [−15.70, −11.19]，相对 200 万 −3.20 个百分点 [−4.68, −1.78]。如果在论文中引用，要写明区间只含测试三角形的抽样不确定性，不含重新训练的不确定性，并在投稿前用仓库脚本自己重算一次（目前不在复现范围内）。
+- 覆盖率随训练量下降：仓库脚本 `scripts/run_phase4_review_check.py` 的公司整群 bootstrap（50 万次，三角形等权，`reports/phase4/review_check_bootstrap.csv`，在一键复现范围内）给出三次运行平均的 95% 覆盖率差，500 万相对 50 万 −13.42 个百分点 [−15.70, −11.20]，相对 200 万 −3.20 个百分点 [−4.67, −1.78]；审稿人的独立估计与此一致。论文引用仓库的数字，并写明区间只含测试三角形的抽样不确定性，不含重新训练的不确定性，也不是预先登记的检验。
 - 主模型的稳健性：同配置另两次独立运行的测试集 CRPS 为 0.0345 和 0.0363（主模型 0.0348），可在正文或补充材料中说明主结果不依赖某一次运行；主结果仍只报告预先选定的主模型。
 
 ## 4. 多重比较的范围
 
-- **预先登记的确认性分析**：全测试集（750 个三角形）上 ReservingPFN（零样本）对 6 个基准比较（Mack、ODP bootstrap、BF、Bayes CSR、Bayes CSR 加 R4 处理、DeepTriangle）的 CRPS，主指标；Wilcoxon 与 DM 精确 p 值，Holm 在这 6 个比较内校正。
-- **预先登记的次要分析**：RRE、校准版本、按数据期、险种和稀疏层的分组（`significance.csv`），Holm 只在同一模型、同一损失、同一分组的 6 个比较内校正，各分组之间不再校正。
+- **预先登记的确认性分析**：全测试集（750 个三角形）上 ReservingPFN（零样本）对 6 个基准比较（Mack、ODP bootstrap、BF、Bayes CSR、Bayes CSR 加 R4 处理、DeepTriangle）的 CRPS，主指标；报告 Wilcoxon 与 DM 实际算出的 p 值（N = 750，两者都是正态近似，见 §2 的 p 值一行），Holm 在这 6 个比较内校正。
+- **预先登记的次要分析**：RRE、校准版本、按数据期和险种的分组（`significance.csv`），Holm 只在同一模型、同一损失、同一分组的 6 个比较内校正，各分组之间不再校正。
+- **稀疏分层只有描述统计**（第四轮更正：此前把稀疏层也写成 `significance.csv` 的分组，不对）。R3 要求每个评测报告全样本和稀疏/非稀疏分层的均值与中位数，这是描述性的：`table_test_r3.csv`（分层均值、中位数和覆盖率）和 `sparse_diagnostic.csv`（15 个稀疏三角形的逐个结果与先验占比）。没有对稀疏层（15 个三角形）做任何显著性检验，它也不在任何 Holm 族里。论文中只能写描述性比较（例如“在 15 个稀疏三角形上 CRPS 均值高于 BF 和 DeepTriangle”），不能写“显著更差”。
 - **测试集打开后增加的分析（post hoc，探索性）**：公司整群 bootstrap、只用已付对照、冷启动曲线与 BF 敏感性、消融与多次运行、PIC 及其阈值敏感性、尾部指标、一致性、解析后验检验。
-  - 计数方法（第三轮审稿更正）：8 张结果表共 392 行（`cluster_bootstrap.csv` 156、`coldstart_vs_bf.csv` 80、`coldstart_curve_significance.csv` 64、`ablation_significance.csv` 34、`pic_ok_significance.csv` 28、`coldstart_significance.csv` 16、`pic_significance.csv` 8、`pic_threshold_sensitivity.csv` 6）。392 是行数，不是不同比较的个数。`scripts/run_phase4_comparison_count.py` 把每一行映射为（模型 A、模型 B、损失、三角形集合）再去重：`coldstart_vs_bf.csv` 中对预先规定 BF 的 20 行与冷启动显著性表是同一比较，`pic_threshold_sensitivity.csv` 中预先定义阈值的一行与 `pic_significance.csv` 是同一比较（重新拟合 PIC），共 21 行重复。
-  - 结果（`reports/phase4/posthoc_comparison_count.csv`，在一键复现范围内）：**去重后 371 个不同的比较**；其中 72 个是对预登记比较（`significance.csv` 中 PFN 对 6 个基准，全测试集和两个数据期，CRPS 与 RRE）补算的公司整群区间，**新的 post hoc 比较 299 个**。已包含冷启动 k = 7、9 和 500 万的新运行。阈值 5.0 与不设上限两行结果相同，但定义不同，分别计数。
+  - 计数方法（第三轮审稿更正，第四轮加入复核复算表）：最初 8 张结果表共 392 行（`cluster_bootstrap.csv` 156、`coldstart_vs_bf.csv` 80、`coldstart_curve_significance.csv` 64、`ablation_significance.csv` 34、`pic_ok_significance.csv` 28、`coldstart_significance.csv` 16、`pic_significance.csv` 8、`pic_threshold_sensitivity.csv` 6）。392 是行数，不是不同比较的个数。`scripts/run_phase4_comparison_count.py` 把每一行映射为（模型 A、模型 B、损失、三角形集合）再去重：`coldstart_vs_bf.csv` 中对预先规定 BF 的 20 行与冷启动显著性表是同一比较，`pic_threshold_sensitivity.csv` 中预先定义阈值的一行与 `pic_significance.csv` 是同一比较（重新拟合 PIC），共 21 行重复。第四轮新增 `review_check_bootstrap.csv`（6 行，复算审稿人的 50 万次 bootstrap）：其中 PFN − BF 和 PFN − DeepTriangle 两行与 `cluster_bootstrap.csv` 是同一比较，另 4 行（R8 − 原版、三次运行平均的 CRPS 差和两个覆盖率差）是新的。
+  - 结果（`reports/phase4/posthoc_comparison_count.csv`，在一键复现范围内）：9 张表共 398 行，23 行重复，**去重后 375 个不同的比较**；其中 72 个是对预登记比较（`significance.csv` 中 PFN 对 6 个基准，全测试集和两个数据期，CRPS 与 RRE）补算的公司整群区间，**新的 post hoc 比较 303 个**。已包含冷启动 k = 7、9 和 500 万的新运行。阈值 5.0 与不设上限两行结果相同，但定义不同，分别计数。第 5 版报告的 371 和 299 是加入复核复算表之前的数字。
   - `paid_only_comparison.csv` 是 `cluster_bootstrap.csv` 的子集，`coldstart_bootstrap_mc.csv` 只是重新估计已有区间的精度，都不增加比较。
-  - 论文中明确写：这些比较不做全族校正，只报告未校正的 p 值和 95% 区间，唯一的例外是冷启动每个 k 内对 2 个基准的 Holm；结论以区间方向和多个口径是否一致为准，不以单个 p < 0.05 为准。
+  - 论文中明确写：这些比较不做全族校正，只报告未校正的 p 值和 95% 区间。例外有两处，都只在很小的检验族内做 Holm（第四轮按代码核实）：
+    1. 冷启动：每个 k、每种损失（CRPS、RRE）、每个模型（原版、s = 1.21）内，对 2 个基准（BF、链梯法加同业尾部）做 Holm（`coldstart_significance.csv`、`coldstart_curve_significance.csv`）。
+    2. 只用已付的 PFN（原版和 R8 版）对 5 个只用已付的基准（Mack、ODP bootstrap、BF、Bayes CSR、Bayes CSR 加 R4 处理）做 Holm；族按（子集：全测试集或单个数据期，损失，模型）划分，表中 DeepTriangle 那一行只作参考，不在族内（`paid_only_comparison.csv`，`scripts/run_phase4_cluster_bootstrap.py`）。
+    - 其他 post hoc 比较（整群区间、消融、多次运行、容量、PIC、蒙特卡洛精度、复核复算）都不做 Holm。结论以区间方向和多个口径是否一致为准，不以单个 p < 0.05 为准；区间端点离 0 不到蒙特卡洛误差的，写作边界性结果。
 
 ## 5. 论文中不出现的内容
 
 - 审批与流程：APPROVE、HARD STOP、Phase 编号、“应审稿意见”、“负责人决定”、提交哈希、机器名（Mac Studio、笔记本）。
+- 复核的性质：本项目各轮“审稿意见”来自 AI 辅助复核，不是期刊审稿，也不是独立的同行评审。论文（含致谢、投稿信、回复信和补充材料）中不得称为外部同行评审（external peer review），也不要写成“已经过独立审阅”。外部独立复现尚未完成，不能声称结果已被独立复现。
 - 内部规则编号 R1–R9：正文改用描述（例如“预先登记的失败规则”），编号只在预登记附录中出现。
 - 开发过程中的调试与勘误记录：只在补充材料的复现说明中概括为“所有表格可由公开脚本一键重算”。
 - 图表标题已按此清理（`scripts/make_paper_outputs.py`）。
