@@ -52,6 +52,11 @@ def load() -> tuple[pd.DataFrame, dict]:
     frames = [cm[cm.method.isin(["pfn", "pfn_r8", *A1_BASE])], pic]  # PIC metrics carry no pinball columns (NaN)
     df = pd.concat([f.reindex(columns=COLS) for f in [*frames, a1, a2, a3]], ignore_index=True)
     df["grcode"] = df.grcode.astype(int)
+    # a calibrated benchmark keeps the failure status of its raw predictions (a point mass stays a point mass)
+    for m in A1_BASE:
+        cal = (df.method == f"{m}_cal").to_numpy()
+        raw = df[df.method == m][KEY + ["status"]]
+        df.loc[cal, "status"] = df.loc[cal, KEY].merge(raw, on=KEY, how="left").status.to_numpy()
     cfg = read_config()
     return df, cfg
 
@@ -120,22 +125,23 @@ def main() -> None:
     rows = []
     for m in sc.method:
         r, c = t.loc[m], t.loc[f"{m}_cal"]
-        rows.append({"Benchmark": LAB[m], "s_b": sc.set_index("method").at[m, "s_b"], "CRPS raw": r.crps_mean,
+        rows.append({"Benchmark": LAB[m], "Factor": sc.set_index("method").at[m, "s_b"], "CRPS raw": r.crps_mean,
                      "CRPS cal.": c.crps_mean, "CRPS med. cal.": c.crps_median, "Cov95 raw": 100 * r.cover_95,
                      "Cov95 cal.": 100 * c.cover_95, "W95 raw": r.width_95, "W95 cal.": c.width_95})
     for m in ("pfn", "pfn_r8"):
         r = t.loc[m]
-        rows.append({"Benchmark": LAB[m], "s_b": 1.43 if m == "pfn_r8" else 1.0, "CRPS raw": r.crps_mean,
+        rows.append({"Benchmark": LAB[m], "Factor": 1.43 if m == "pfn_r8" else 1.0, "CRPS raw": r.crps_mean,
                      "CRPS cal.": np.nan, "CRPS med. cal.": r.crps_median, "Cov95 raw": 100 * r.cover_95,
                      "Cov95 cal.": np.nan, "W95 raw": r.width_95, "W95 cal.": np.nan})
     latex(pd.DataFrame(rows), TEX / "table_benchmarks_a1.tex",
           "Validation-fold calibration of every benchmark by the procedure used for ReservingPFN (post hoc): widening "
-          "factor s_b fitted on the 135 validation triangles, test-fold mean CRPS, median CRPS, 95% coverage (%) and "
-          "mean 95% interval width of r_total, before and after calibration (750 test triangles). BF and DeepTriangle "
-          "were fitted on the validation companies, so their s_b is fitted in sample. For ReservingPFN the row gives "
-          "the raw model and the model with its own factor s = 1.43; the calibrated median CRPS column holds the "
+          "factor $s_b$ (column Factor) fitted on the 135 validation triangles, test-fold mean CRPS, median CRPS, 95% "
+          "coverage (%) and mean 95% interval width of the total outstanding reserve divided by net earned premium, "
+          "before and after calibration (750 test triangles). BF and DeepTriangle were fitted on the validation "
+          "companies, so their $s_b$ is fitted in sample. For ReservingPFN the row gives "
+          "the raw model and the model with its own factor $s = 1.43$; the calibrated median CRPS column holds the "
           "median CRPS of that row.",
-          "tab:bench_a1", {"s_b": "{:.2f}", "Cov95 raw": "{:.1f}", "Cov95 cal.": "{:.1f}"})
+          "tab:bench_a1", {"Factor": "{:.2f}", "Cov95 raw": "{:.1f}", "Cov95 cal.": "{:.1f}"})
 
     new = ["pfn", "pfn_r8", f"ccl_{primary}", "ccl_" + ("b" if primary == "a" else "a"), "tabpfn_fa",
            "tabpfn_fa_comonotone", "tabpfn_fb"]
@@ -149,20 +155,20 @@ def main() -> None:
           f"incurred (primary version ({primary}) chosen on validation CRPS; the other version is a sensitivity "
           "analysis) and the generic TabPFN v2 regressor, zero-shot, within each triangle (cells independent; "
           "comonotone as a sensitivity analysis) and across triangles (context: the 135 validation triangles). Mean "
-          "and median CRPS and RRE of r_total, bias, coverage (%) of the central 75, 90, 95 and 99.5% intervals, "
+          "and median CRPS and RRE of the total outstanding reserve divided by net earned premium, bias, coverage (%) of the central 75, 90, 95 and 99.5% intervals, "
           "mean 95% interval width and the number of failures (point mass at the chain-ladder reserve).",
           "tab:bench_new", {c: "{:.1f}" for c in ("Cov75", "Cov90", "Cov95", "Cov99.5")} | {"Failed": "{:.0f}"})
 
     st = sig.copy()
     st = pd.DataFrame({"Model": lab(st.model), "Comparator": lab(st.comparator), "Loss": st.loss.str.upper(),
-                       "Mean diff.": st.delta_tri, "Tri. 95% CI": [f"[{a:.4f}, {b:.4f}]" for a, b in zip(st.lo_tri, st.hi_tri)],
-                       "Comp. diff.": st.delta_com, "Comp. 95% CI": [f"[{a:.4f}, {b:.4f}]" for a, b in zip(st.lo_com, st.hi_com)],
+                       "Mean diff.": st.delta_tri, "Tri. CI": [f"[{a:.4f}, {b:.4f}]" for a, b in zip(st.lo_tri, st.hi_tri)],
+                       "Comp. diff.": st.delta_com, "Comp. CI": [f"[{a:.4f}, {b:.4f}]" for a, b in zip(st.lo_com, st.hi_com)],
                        "p Wilcoxon": st.p_wilcoxon, "p DM": st.p_dm})
     latex(st, TEX / "table_benchmarks_tests.tex",
           "Paired comparisons of ReservingPFN and ReservingPFN + R8 with the additional benchmarks on the 750 test "
           "triangles (post hoc, outside the pre-registered test family, no multiplicity correction): mean loss "
           "difference (model minus comparator; negative favours ReservingPFN) with 95% company cluster bootstrap "
-          "intervals (10,000 resamples), triangle-weighted and company-weighted, and two-sided p-values of the "
+          "intervals (10,000 resamples; columns Tri. CI and Comp. CI), triangle-weighted and company-weighted, and two-sided p-values of the "
           "Wilcoxon signed-rank and Diebold-Mariano tests as computed (normal approximations, N = 750).",
           "tab:bench_tests", {"p Wilcoxon": "{:.2g}", "p DM": "{:.2g}"})
     print(tab.to_string(index=False))

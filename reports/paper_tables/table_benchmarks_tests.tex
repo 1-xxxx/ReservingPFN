@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Paired comparisons of ReservingPFN and ReservingPFN + R8 with the additional benchmarks on the 750 test triangles (post hoc, outside the pre-registered test family, no multiplicity correction): mean loss difference (model minus comparator; negative favours ReservingPFN) with 95\% company cluster bootstrap intervals (10,000 resamples; columns Tri. CI and Comp. CI), triangle-weighted and company-weighted, and two-sided p-values of the Wilcoxon signed-rank and Diebold-Mariano tests as computed (normal approximations, N = 750).}
+\label{tab:bench_tests}
+\begin{tabular}{lllrlrlrr}
+\toprule
+Model & Comparator & Loss & Mean diff. & Tri. CI & Comp. diff. & Comp. CI & p Wilcoxon & p DM \\
+\midrule
+ReservingPFN & Mack (calibrated) & CRPS & -0.0619 & [-0.1205, -0.0257] & -0.0876 & [-0.1814, -0.0285] & 2e-17 & 0.016 \\
+ReservingPFN + R8 & Mack (calibrated) & CRPS & -0.0630 & [-0.1226, -0.0269] & -0.0892 & [-0.1828, -0.0298] & 5.3e-18 & 0.014 \\
+ReservingPFN & ODP Bootstrap (calibrated) & CRPS & -0.0608 & [-0.1200, -0.0263] & -0.0844 & [-0.1741, -0.0301] & 2.1e-20 & 0.016 \\
+ReservingPFN + R8 & ODP Bootstrap (calibrated) & CRPS & -0.0619 & [-0.1197, -0.0275] & -0.0859 & [-0.1745, -0.0325] & 6.1e-21 & 0.014 \\
+ReservingPFN & BF (calibrated) & CRPS & -0.0095 & [-0.0144, -0.0048] & -0.0091 & [-0.0164, -0.0017] & 3.4e-21 & 9.2e-05 \\
+ReservingPFN + R8 & BF (calibrated) & CRPS & -0.0106 & [-0.0155, -0.0063] & -0.0107 & [-0.0177, -0.0037] & 7.4e-24 & 5.3e-06 \\
+ReservingPFN & Bayes CSR (calibrated) & CRPS & -0.0608 & [-0.0990, -0.0350] & -0.0782 & [-0.1378, -0.0380] & 6.1e-29 & 0.00012 \\
+ReservingPFN + R8 & Bayes CSR (calibrated) & CRPS & -0.0619 & [-0.1001, -0.0359] & -0.0798 & [-0.1400, -0.0391] & 5e-29 & 9.9e-05 \\
+ReservingPFN & Bayes CSR (R4) (calibrated) & CRPS & -0.0558 & [-0.0926, -0.0327] & -0.0731 & [-0.1315, -0.0347] & 1.2e-28 & 0.00021 \\
+ReservingPFN + R8 & Bayes CSR (R4) (calibrated) & CRPS & -0.0569 & [-0.0940, -0.0332] & -0.0746 & [-0.1337, -0.0356] & 9.8e-29 & 0.00017 \\
+ReservingPFN & DeepTriangle (calibrated) & CRPS & -0.0124 & [-0.0179, -0.0067] & -0.0110 & [-0.0190, -0.0028] & 3.3e-32 & 6.7e-06 \\
+ReservingPFN + R8 & DeepTriangle (calibrated) & CRPS & -0.0135 & [-0.0191, -0.0080] & -0.0125 & [-0.0204, -0.0049] & 2.5e-36 & 4.1e-07 \\
+ReservingPFN & PIC (calibrated) & CRPS & -0.0934 & [-0.1700, -0.0346] & -0.1314 & [-0.2452, -0.0444] & 1.5e-09 & 0.0076 \\
+ReservingPFN + R8 & PIC (calibrated) & CRPS & -0.0945 & [-0.1720, -0.0361] & -0.1330 & [-0.2485, -0.0452] & 5.4e-09 & 0.0069 \\
+ReservingPFN & CCL, version (b) & CRPS & -0.0437 & [-0.0552, -0.0338] & -0.0602 & [-0.0785, -0.0444] & 2e-34 & 1.4e-17 \\
+ReservingPFN & CCL, version (b) & RRE & -0.1037 & [-0.1330, -0.0790] & -0.1455 & [-0.1917, -0.1059] & 6.6e-37 & 7.2e-18 \\
+ReservingPFN + R8 & CCL, version (b) & CRPS & -0.0448 & [-0.0565, -0.0347] & -0.0618 & [-0.0798, -0.0457] & 5.2e-35 & 3.5e-18 \\
+ReservingPFN + R8 & CCL, version (b) & RRE & -0.1037 & [-0.1332, -0.0780] & -0.1455 & [-0.1897, -0.1058] & 6.6e-37 & 7.2e-18 \\
+ReservingPFN & TabPFN, within-triangle & CRPS & -0.3713 & [-1.0822, -0.0420] & -0.5483 & [-1.5546, -0.0407] & 2.6e-53 & 0.25 \\
+ReservingPFN & TabPFN, within-triangle & RRE & -0.4777 & [-1.3877, -0.0527] & -0.7036 & [-1.9996, -0.0500] & 4.7e-45 & 0.25 \\
+ReservingPFN + R8 & TabPFN, within-triangle & CRPS & -0.3724 & [-1.0775, -0.0428] & -0.5499 & [-1.5569, -0.0424] & 3.4e-57 & 0.25 \\
+ReservingPFN + R8 & TabPFN, within-triangle & RRE & -0.4777 & [-1.3783, -0.0528] & -0.7036 & [-1.9984, -0.0502] & 4.7e-45 & 0.25 \\
+ReservingPFN & TabPFN, across-triangle & CRPS & -0.0020 & [-0.0068, 0.0027] & 0.0002 & [-0.0058, 0.0067] & 4e-05 & 0.35 \\
+ReservingPFN & TabPFN, across-triangle & RRE & -0.0036 & [-0.0096, 0.0026] & -0.0007 & [-0.0084, 0.0077] & 9.5e-05 & 0.22 \\
+ReservingPFN + R8 & TabPFN, across-triangle & CRPS & -0.0032 & [-0.0076, 0.0012] & -0.0014 & [-0.0072, 0.0045] & 3.4e-05 & 0.13 \\
+ReservingPFN + R8 & TabPFN, across-triangle & RRE & -0.0036 & [-0.0097, 0.0028] & -0.0007 & [-0.0084, 0.0081] & 9.5e-05 & 0.22 \\
+\bottomrule
+\end{tabular}
+\end{table}

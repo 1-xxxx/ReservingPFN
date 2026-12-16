@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Additional benchmarks on the 750 test triangles (post hoc): Meyers' correlated chain ladder on reported incurred (primary version (b) chosen on validation CRPS; the other version is a sensitivity analysis) and the generic TabPFN v2 regressor, zero-shot, within each triangle (cells independent; comonotone as a sensitivity analysis) and across triangles (context: the 135 validation triangles). Mean and median CRPS and RRE of the total outstanding reserve divided by net earned premium, bias, coverage (\%) of the central 75, 90, 95 and 99.5\% intervals, mean 95\% interval width and the number of failures (point mass at the chain-ladder reserve).}
+\label{tab:bench_new}
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Method & CRPS & CRPS med. & RRE & RRE med. & Bias & Cov75 & Cov90 & Cov95 & Cov99.5 & W95 & Failed \\
+\midrule
+ReservingPFN & 0.0348 & 0.0160 & 0.0463 & 0.0226 & 0.0059 & 54.9 & 73.9 & 83.1 & 96.4 & 0.1782 & 0 \\
+ReservingPFN + R8 & 0.0337 & 0.0163 & 0.0463 & 0.0226 & 0.0059 & 72.1 & 88.4 & 94.0 & 99.3 & 0.2548 & 0 \\
+CCL, version (b) & 0.0785 & 0.0244 & 0.1499 & 0.0377 & 0.1217 & 54.4 & 72.1 & 79.3 & 92.0 & 0.6397 & 1 \\
+CCL, version (a) & 0.0790 & 0.0249 & 0.1505 & 0.0382 & 0.1229 & 54.0 & 71.2 & 78.9 & 91.9 & 0.6402 & 1 \\
+TabPFN, within-triangle & 0.4061 & 0.0352 & 0.5240 & 0.0487 & 0.4801 & 52.8 & 70.3 & 78.0 & 90.0 & 5.7730 & 0 \\
+TabPFN, within-triangle (comonotone) & 0.3527 & 0.0385 & 0.1061 & 0.0302 & 0.0278 & 95.5 & 98.9 & 99.5 & 99.7 & 23.0429 & 0 \\
+TabPFN, across-triangle & 0.0369 & 0.0183 & 0.0498 & 0.0263 & -0.0120 & 69.6 & 86.4 & 92.1 & 99.1 & 0.2685 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

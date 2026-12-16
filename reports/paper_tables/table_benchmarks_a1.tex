@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Validation-fold calibration of every benchmark by the procedure used for ReservingPFN (post hoc): widening factor $s_b$ (column Factor) fitted on the 135 validation triangles, test-fold mean CRPS, median CRPS, 95\% coverage (\%) and mean 95\% interval width of the total outstanding reserve divided by net earned premium, before and after calibration (750 test triangles). BF and DeepTriangle were fitted on the validation companies, so their $s_b$ is fitted in sample. For ReservingPFN the row gives the raw model and the model with its own factor $s = 1.43$; the calibrated median CRPS column holds the median CRPS of that row.}
+\label{tab:bench_a1}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Benchmark & Factor & CRPS raw & CRPS cal. & CRPS med. cal. & Cov95 raw & Cov95 cal. & W95 raw & W95 cal. \\
+\midrule
+Mack & 1.04 & 0.0970 & 0.0967 & 0.0225 & 70.3 & 72.1 & 0.4834 & 0.5027 \\
+ODP Bootstrap & 0.75 & 0.0956 & 0.0956 & 0.0230 & 78.9 & 68.7 & 1.3246 & 0.9935 \\
+BF & 0.87 & 0.0448 & 0.0444 & 0.0259 & 89.3 & 85.5 & 0.4476 & 0.3895 \\
+Bayes CSR & 0.68 & 0.0953 & 0.0956 & 0.0239 & 86.8 & 70.0 & 2.0439 & 1.3899 \\
+Bayes CSR (R4) & 0.68 & 0.0886 & 0.0906 & 0.0239 & 86.9 & 70.1 & 1.0569 & 0.7187 \\
+DeepTriangle & 0.86 & 0.0475 & 0.0472 & 0.0304 & 95.2 & 92.4 & 0.3347 & 0.2878 \\
+PIC & 1.35 & 0.1290 & 0.1283 & 0.0180 & 67.5 & 77.2 & 0.8648 & 1.1675 \\
+ReservingPFN & 1.00 & 0.0348 & -- & 0.0160 & 83.1 & -- & 0.1782 & -- \\
+ReservingPFN + R8 & 1.43 & 0.0337 & -- & 0.0163 & 94.0 & -- & 0.2548 & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
