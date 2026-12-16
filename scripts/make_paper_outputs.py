@@ -162,12 +162,13 @@ def main() -> None:
                                        hi=("crps_mean", "max"), n=("crps_mean", "size")).sort_values("tri")
             ax.errorbar(a_.tri, a_.m, yerr=[a_.m - a_.lo, a_.hi - a_.m], marker="o", capsize=2,
                         ls="-" if split == "test" else "--", label=f"{split}, {'raw' if var == 'raw' else 'R8 (own s)'}")
-        extra = [("cap_small_2m", "v", "0.8M-param model, 2M"), ("cap_large_2m", "^", "21M-param model, 2M"),
-                 ("mlp_5m", "x", "MLP (same prior), 5M")]
-        for m_, mk, lab_ in extra:
+        # capacity points are nudged left and right of 2M so they do not hide the seed bars
+        extra = [("cap_small_2m", "v", "0.8M-param model, 2M", 0.85), ("cap_large_2m", "^", "21M-param model, 2M", 1.18),
+                 ("mlp_5m", "x", "MLP (same prior), 5M", 1.0)]
+        for m_, mk, lab_, dx in extra:
             g = t[(t.model == m_) & (t.split == "test") & (t.variant == "raw")]
             if len(g):
-                ax.scatter(g.triangles, g.crps_mean, marker=mk, color="black", zorder=5, label=f"{lab_}: test, raw")
+                ax.scatter(g.triangles * dx, g.crps_mean, marker=mk, color="black", zorder=5, label=f"{lab_}: test, raw")
         ax.set_xscale("log")
         ax.set_xlabel("synthetic training triangles")
         ax.set_ylabel("mean CRPS of total reserve")
