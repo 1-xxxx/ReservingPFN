@@ -1,0 +1,12 @@
+# Separate environment for the A3 TabPFN benchmark (docs/paper_benchmarks_plan.md section 5).
+# tabpfn 10.4.0 does not import with scikit-learn 1.10.0 (the version in uv.lock), so it cannot live in a uv
+# dependency group of the main lock; every other shared package is pinned to its uv.lock version.
+tabpfn==10.4.0
+scikit-learn==1.9.1
+torch==2.15.0
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+pyyaml==6.0.5
+pyarrow==26.0.1
+matplotlib==3.11.2
