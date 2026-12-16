@@ -60,3 +60,8 @@ ablations:
   odp_infl_2m:   {n_triangles: 2000000, init_seed: 20261235, data_seed: 20261245,
                   prior_off: [settlement_change, recovery, heavy, artefact], noise_probs: [1.0, 0.0, 0.0]}
   paid_only_2m:  {n_triangles: 2000000, init_seed: 20261236, data_seed: 20261246, paid_only: true}
+  # Phase 4 extension (not an ablation): variable-length cold-start model, docs/phase4_plan.md boundary 1
+  coldstart_5m:  {n_triangles: 5000000, init_seed: 20261237, data_seed: 20261247, cold_start: [3, 10],
+                  borders_out: configs/phase4_coldstart_borders.npz}
+
+coldstart_borders: {seed: 20261251, k_seed: 20261252, n_samples: 2000000, batch_size: 10000}

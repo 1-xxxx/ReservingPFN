@@ -12,7 +12,7 @@ import pytest
 import torch
 import yaml
 
-from src.data.schedule_p import LOWER_MASK, UPPER_MASK, CompanyRecord, reserve_targets
+from src.data.schedule_p import LOWER_MASK, UPPER_INDEX, UPPER_MASK, CompanyRecord, reserve_targets
 from src.model.bar_distribution import BarDistribution, edges_from_samples, tail_scales
 from src.model.reserving_pfn import N_QUERIES, QUERY_NAMES, PFNConfig, ReservingPFN, relative_log_ep, targets
 from src.prior_engine.features import tokens_from_cumulative
@@ -295,3 +295,26 @@ def test_significance_helpers():
     z0, p0 = diebold_mariano(a, a + rng.normal(0, 0.1, 400))
     assert p0 > 0.001
     assert np.allclose(holm(np.array([0.01, 0.04, 0.03])), [0.03, 0.06, 0.06])
+
+
+def test_cold_start_mask_matches_main_model_and_hides_old_years():
+    from src.model.reserving_pfn import mask_tokens
+
+    torch.manual_seed(0)
+    model = ReservingPFN(PFNConfig.from_dict(CFG["step3a"]["model"])).eval()
+    b = _batch(5, 3)
+    rel = relative_log_ep(b.ep)
+    full = torch.ones(3, 10, dtype=torch.bool)
+    assert torch.equal(relative_log_ep(b.ep, full), rel)
+    with torch.no_grad():
+        assert torch.allclose(model(b.tokens, rel), model(b.tokens, rel, ay_mask=full), atol=1e-6)
+        m = torch.arange(10)[None, :] >= 5  # keep the latest 5 accident years
+        m = m.expand(3, -1)
+        tok = mask_tokens(b.tokens, m)
+        rel_m = relative_log_ep(b.ep, m)
+        out = model(tok, rel_m, ay_mask=m)
+        noisy = tok.clone()
+        ay = torch.as_tensor(UPPER_INDEX[:, 0])
+        noisy[:, ay < 5, 3:] += 5.0  # change the hidden accident years only
+        assert torch.allclose(out, model(noisy, rel_m, ay_mask=m), atol=1e-5)
+        assert torch.isfinite(out).all() and (rel_m[:, :5] == 0).all()

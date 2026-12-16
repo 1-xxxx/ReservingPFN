@@ -119,7 +119,10 @@ class ReservingPFN(nn.Module):
         allowed[:n_ctx, n_ctx:] = False  # context tokens never see the queries
         return torch.zeros(n, n, device=device).masked_fill(~allowed, -1e9)
 
-    def forward(self, tokens: Tensor, rel_log_ep: Tensor, history: Tensor | None = None) -> Tensor:
+    def forward(self, tokens: Tensor, rel_log_ep: Tensor, history: Tensor | None = None,
+                ay_mask: Tensor | None = None) -> Tensor:
+        """ay_mask (B, 10) bool, True for observed accident years (Phase 4 cold-start extension). Tokens of
+        unobserved accident years are hidden from every other token. None keeps the main model unchanged."""
         if tokens.shape[1:] != (N_OBS, N_FEATURES) or rel_log_ep.shape[1:] != (10,):
             raise ValueError("expected tokens (B, 55, 8) and rel_log_ep (B, 10)")
         b = tokens.shape[0]
@@ -137,6 +140,10 @@ class ReservingPFN(nn.Module):
         h = torch.cat(ctx + [q_ay, q_tot], dim=1)
         n_q = N_QUERIES
         bias = self._attention_bias(h.shape[1] - n_q, n_q, h.device)
+        if ay_mask is not None:
+            keys = torch.ones(b, h.shape[1], dtype=torch.bool, device=h.device)
+            keys[:, :N_OBS] = ay_mask.to(h.device)[:, self.obs_ay]
+            bias = bias.unsqueeze(0) + torch.zeros(b, 1, 1, h.shape[1], device=h.device).masked_fill(~keys[:, None, None, :], -1e9)
         for blk in self.blocks:
             h = blk(h, bias)
         return self.head(self.ln_f(h[:, -n_q:]))
@@ -145,11 +152,24 @@ class ReservingPFN(nn.Module):
 REL_EP_CLIP = (1e-4, 1e4)  # safety clip of EP_i / mean EP before the log (Jingxi, Phase 3 review)
 
 
-def relative_log_ep(ep: Tensor) -> Tensor:
-    """log(clip(EP_i / mean_i EP_i, 1e-4, 1e4)); ``ep`` (B, 10)."""
+def relative_log_ep(ep: Tensor, ay_mask: Tensor | None = None) -> Tensor:
+    """log(clip(EP_i / mean_i EP_i, 1e-4, 1e4)); ``ep`` (B, 10). With ay_mask, the mean runs over observed
+    accident years only and unobserved ones get 0 (cold-start extension)."""
     ep = ep.to(torch.float32)
-    ratio = ep / ep.mean(dim=1, keepdim=True)
-    return torch.log(ratio.clamp(*REL_EP_CLIP))
+    if ay_mask is None:
+        ratio = ep / ep.mean(dim=1, keepdim=True)
+        return torch.log(ratio.clamp(*REL_EP_CLIP))
+    m = ay_mask.to(ep.device)
+    mean = (ep * m).sum(1, keepdim=True) / m.sum(1, keepdim=True)
+    ratio = torch.where(m, ep, mean) / mean
+    return torch.where(m, torch.log(ratio.clamp(*REL_EP_CLIP)), torch.zeros_like(ep))
+
+
+def mask_tokens(tokens: Tensor, ay_mask: Tensor) -> Tensor:
+    """Zero the features of observed-cell tokens whose accident year is not observed."""
+    ay = torch.as_tensor(UPPER_INDEX[:, 0], dtype=torch.long, device=tokens.device)
+    keep = ay_mask.to(tokens.device)[:, ay]
+    return tokens * keep.unsqueeze(-1).to(tokens.dtype)
 
 
 def targets(target_r: Tensor, target_r_total: Tensor) -> Tensor:

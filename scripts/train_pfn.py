@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.model.bar_distribution import BarDistribution  # noqa: E402
-from src.model.reserving_pfn import N_QUERIES, QUERY_NAMES, PFNConfig, ReservingPFN, relative_log_ep, targets  # noqa: E402
+from src.model.reserving_pfn import QUERY_AY, N_QUERIES, QUERY_NAMES, PFNConfig, ReservingPFN, mask_tokens, relative_log_ep, targets  # noqa: E402
 from src.prior_engine.generator import PriorConfig, generate  # noqa: E402
 from src.utils.device import select_device  # noqa: E402
 from src.utils.run_record import git_state, start_run, write_manifest, write_progress  # noqa: E402
@@ -54,10 +54,16 @@ def paid_only_tokens(tok: torch.Tensor) -> torch.Tensor:
     return tok
 
 
-def synthetic_set(prior: PriorConfig, n: int, seed: int, batch: int = 5000, paid_only: bool = False) -> dict[str, torch.Tensor]:
+def synthetic_set(prior: PriorConfig, n: int, seed: int, batch: int = 5000, paid_only: bool = False,
+                  cold_start: tuple[int, int] | None = None) -> dict[str, torch.Tensor]:
     gen = torch.Generator().manual_seed(seed)
     parts = [generate(prior, min(batch, n - k), gen) for k in range(0, n, batch)]
     tok = torch.cat([p.tokens for p in parts])
+    if cold_start:
+        m = cold_start_mask(len(tok), *cold_start, torch.Generator().manual_seed(seed + 1))
+        ep, tr = torch.cat([p.ep for p in parts]), torch.cat([p.target_r for p in parts])
+        tok, rel, y, qm = cold_start_view(tok, ep, tr, m)
+        return {"tokens": tok, "rel_ep": rel, "y": y, "ay_mask": m, "qmask": qm}
     return {
         "tokens": paid_only_tokens(tok) if paid_only else tok,
         "rel_ep": torch.cat([relative_log_ep(p.ep) for p in parts]),
@@ -65,8 +71,24 @@ def synthetic_set(prior: PriorConfig, n: int, seed: int, batch: int = 5000, paid
     }
 
 
-def weighted_loss(nll: torch.Tensor, total_weight: float) -> torch.Tensor:
-    return total_weight * nll[:, -1].mean() + (1.0 - total_weight) * nll[:, :-1].mean()
+def weighted_loss(nll: torch.Tensor, total_weight: float, qmask: torch.Tensor | None = None) -> torch.Tensor:
+    if qmask is None:
+        return total_weight * nll[:, -1].mean() + (1.0 - total_weight) * nll[:, :-1].mean()
+    qa = qmask[:, :-1].to(nll.dtype)
+    return total_weight * nll[:, -1].mean() + (1.0 - total_weight) * (nll[:, :-1] * qa).sum() / qa.sum()
+
+
+def cold_start_mask(b: int, k_min: int, k_max: int, gen: torch.Generator) -> torch.Tensor:
+    """(b, 10) bool: keep the latest k accident years, k uniform on [k_min, k_max] (cold-start extension)."""
+    k = torch.randint(k_min, k_max + 1, (b,), generator=gen)
+    return torch.arange(10)[None, :] >= (10 - k)[:, None]
+
+
+def cold_start_view(tokens, ep, target_r, m):
+    """Masked tokens, relative premium, targets (total over retained years) and query mask."""
+    tot = (target_r * ep * m).sum(1) / (ep * m).sum(1)
+    qm = torch.cat([m[:, list(QUERY_AY)], torch.ones(len(m), 1, dtype=torch.bool)], dim=1)
+    return mask_tokens(tokens, m), relative_log_ep(ep, m), targets(target_r, tot), qm
 
 
 @torch.no_grad()
@@ -77,12 +99,14 @@ def evaluate(model, bar, data, device, batch: int = 2000) -> dict[str, float]:
         tok = data["tokens"][k:k + batch].to(device)
         rel = data["rel_ep"][k:k + batch].to(device)
         y = data["y"][k:k + batch].to(device)
-        logits = model(tok, rel)
+        am = data["ay_mask"][k:k + batch].to(device) if "ay_mask" in data else None
+        logits = model(tok, rel, ay_mask=am)
         nll.append(bar.nll(logits, y).cpu())
         crps.append(bar.crps(logits, y).cpu())
     model.train()
     nll, crps = torch.cat(nll), torch.cat(crps)
-    out = {"val_nll_total": nll[:, -1].mean().item(), "val_nll_ay_mean": nll[:, :-1].mean().item(),
+    qa = data["qmask"][:, :-1].float() if "qmask" in data else torch.ones_like(nll[:, :-1])
+    out = {"val_nll_total": nll[:, -1].mean().item(), "val_nll_ay_mean": ((nll[:, :-1] * qa).sum() / qa.sum()).item(),
            "val_crps_total": crps[:, -1].mean().item()}
     out["val_loss"] = 0.5 * out["val_nll_total"] + 0.5 * out["val_nll_ay_mean"]
     return out
@@ -110,6 +134,7 @@ def main() -> None:
         raise SystemExit("give exactly one of --stage and --ablation")
     prior = PriorConfig.from_dict(yaml.safe_load((ROOT / cfg_all["prior_config"]).read_text(encoding="utf-8"))["prior"])
     paid_only = False
+    cold = None
     if args.ablation:
         ab = dict(cfg_all["ablations"][args.ablation])
         if ab.get("prior_off"):
@@ -117,6 +142,9 @@ def main() -> None:
         if "noise_probs" in ab:
             prior = dataclasses.replace(prior, noise_probs=tuple(ab.pop("noise_probs")))
         paid_only = bool(ab.pop("paid_only", False))
+        cold = tuple(ab.pop("cold_start")) if "cold_start" in ab else None
+        if "borders_out" in ab:
+            cfg_all = {**cfg_all, "borders": {**cfg_all["borders"], "out": ab.pop("borders_out")}}
         st = {**cfg_all["step3b"], **ab}
         tag = f"phase4_ablation_{args.ablation}"
     else:
@@ -139,7 +167,7 @@ def main() -> None:
     opt = torch.optim.AdamW(model.parameters(), lr=st["lr"], weight_decay=st["weight_decay"])
 
     sv = cfg_all["synthetic_val"]
-    val = synthetic_set(prior, 2000 if smoke else int(sv["n"]), int(sv["seed"]), paid_only=paid_only)
+    val = synthetic_set(prior, 2000 if smoke else int(sv["n"]), int(sv["seed"]), paid_only=paid_only, cold_start=cold)
     b = int(st["batch_size"])
     n_steps = int(math.ceil(int(st["n_triangles"]) / b))
     if smoke:
@@ -162,12 +190,19 @@ def main() -> None:
     for step in range(n_steps):
         batch = generate(prior, b, gen)
         tok = paid_only_tokens(batch.tokens) if paid_only else batch.tokens
-        tok, rel = tok.to(device), relative_log_ep(batch.ep).to(device)
-        y = targets(batch.target_r, batch.target_r_total).to(device)
+        am = qm = None
+        if cold:
+            am = cold_start_mask(b, *cold, gen)
+            tok, rel, y, qm = cold_start_view(tok, batch.ep, batch.target_r, am)
+            am, qm = am.to(device), qm.to(device)
+        else:
+            rel = relative_log_ep(batch.ep)
+            y = targets(batch.target_r, batch.target_r_total)
+        tok, rel, y = tok.to(device), rel.to(device), y.to(device)
         for g in opt.param_groups:
             g["lr"] = lr_at(step, n_steps, st["lr"], st["warmup_frac"])
-        nll = bar.nll(model(tok, rel), y)
-        loss = weighted_loss(nll, total_w)
+        nll = bar.nll(model(tok, rel, ay_mask=am), y)
+        loss = weighted_loss(nll, total_w, qm)
         if not torch.isfinite(loss):
             raise RuntimeError(f"non-finite loss at step {step}")
         opt.zero_grad(set_to_none=True)
@@ -188,7 +223,7 @@ def main() -> None:
                 row.update(ev)
                 ckpt = {"model": model.state_dict(), "model_cfg": model_cfg.to_dict(), "step": step + 1,
                         "triangles": (step + 1) * b, "val": ev, "stage": args.stage, "ablation": args.ablation,
-                        "paid_only": paid_only}
+                        "paid_only": paid_only, "cold_start": cold}
                 torch.save(ckpt, run_dir / "last.pt")
                 if ev["val_loss"] < best[0]:
                     best = (ev["val_loss"], step + 1)
