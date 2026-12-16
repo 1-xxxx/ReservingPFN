@@ -82,6 +82,7 @@ def main() -> None:
         keep = (meta.split == "validation").to_numpy()
         obs = [o for o, kk in zip(obs, keep) if kk]
         meta = meta[keep].reset_index(drop=True)
+        assert set(meta.split) == {"validation"}  # R2
     ck = torch.load(run / "best.pt" if run.is_dir() else run, map_location="cpu", weights_only=False)
     assert ck.get("cold_start") is not None, "not a cold-start checkpoint"
     model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
