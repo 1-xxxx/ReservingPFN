@@ -66,27 +66,42 @@ def main() -> None:
     # ---- tables
     t = pd.read_csv(P4 / "table_test_all.csv")
     latex(pct(t, cov), TEX / "table_main_test.tex",
-          "Test companies (N = 750): total reserve as a share of earned premium. Point estimate: predictive median "
-          "(ReservingPFN), method point (baselines). Coverage in per cent.", "tab:main", pf)
-    for k, cap in [("test_vintage", "by data vintage"), ("test_line", "by line of business"), ("test_r3", "by sparsity stratum (rule R3)")]:
+          "Test triangles (N = 750 from 241 companies). Target: total outstanding reserve, i.e. cumulative paid losses "
+          "at development year 10 (called the ultimate here; no tail beyond year 10) minus the latest paid diagonal, "
+          "divided by the triangle's net earned premium. Point estimate: predictive median (ReservingPFN) or the "
+          "method's own point estimate (baselines). Coverage in per cent.", "tab:main", pf)
+    for k, cap in [("test_vintage", "by data vintage"), ("test_line", "by line of business"),
+                   ("test_r3", "by sparsity stratum (sparse: at most 27 positive cumulative paid cells in the upper triangle)")]:
         t = pd.read_csv(P4 / f"table_{k}.csv")
-        latex(pct(t, cov), TEX / f"table_{k}.tex", f"Test companies {cap}.", f"tab:{k}", pf)
+        latex(pct(t, cov), TEX / f"table_{k}.tex", f"Test triangles {cap}.", f"tab:{k}", pf)
     s = pd.read_csv(P4 / "significance.csv")
     s = s[s.group == "test_all"][["model", "loss", "baseline", "n", "mean_model", "mean_baseline",
                                    "share_model_better", "p_wilcoxon", "p_dm", "p_wilcoxon_holm", "p_dm_holm"]].copy()
     s["model"] = s.model.map(LABEL)
     s["baseline"] = s.baseline.map(LABEL)
-    latex(s, TEX / "table_significance.tex", "Paired tests on test companies (two-sided). Losses per triangle: CRPS "
-          "and absolute error of the point estimate. Holm adjustment within each model and loss.", "tab:sig",
+    latex(s, TEX / "table_significance.tex", "Paired tests on test triangles (two-sided Wilcoxon signed-rank and "
+          "Diebold-Mariano tests). Losses per triangle: CRPS and absolute error of the point estimate. Holm adjustment "
+          "over the six pre-specified baseline comparisons within each model and loss.", "tab:sig",
           {"n": "{:.0f}", "share_model_better": "{:.3f}", "p_wilcoxon": "{:.2e}", "p_dm": "{:.2e}",
            "p_wilcoxon_holm": "{:.2e}", "p_dm_holm": "{:.2e}"})
+    boundary_caption = {
+        "b2a_trend": "Calendar-year trend change: test triangles in the top third of the deviation of the latest three "
+                     "paid diagonals from their chain-ladder expectation, against the rest.",
+        "b2b_inflation": "Semi-synthetic calendar-year inflation step: every paid increment from the latest diagonal "
+                         "onwards, future cells included, multiplied by 1.05 or 1.10; every method is refitted on the "
+                         "modified upper triangle (Bayes CSR on commercial auto and workers' compensation only).",
+        "b3_long_tail": "Long-tailed lines (medical malpractice, workers' compensation), test triangles.",
+        "b4_negative": "Test triangles with and without negative paid increments in the upper triangle.",
+        "b5_size": "Test triangles by company size (terciles of ten-year net earned premium)."}
     for f in sorted(P4.glob("table_boundary_*.csv")):
         t = pd.read_csv(f)
-        latex(pct(t, [c for c in cov if c in t]), TEX / f"{f.stem}.tex", f"Boundary condition {f.stem[15:]}.",
+        latex(pct(t, [c for c in cov if c in t]), TEX / f"{f.stem}.tex", boundary_caption.get(f.stem[15:], f.stem[15:]),
               f"tab:{f.stem}", pf)
     if (P4 / "table_ablations.csv").exists():
         t = pd.read_csv(P4 / "table_ablations.csv")
-        latex(pct(t, ["cover_90", "cover_95"]), TEX / "table_ablations.tex", "Ablations (raw and own R8 factor).",
+        latex(pct(t, ["cover_90", "cover_95"]), TEX / "table_ablations.tex", "Ablations and controls on test triangles: synthetic training "
+              "size, prior mechanisms, information channels, seeds, network capacity and architecture. Raw: zero-shot; "
+              "own s: after the model's own interval scale factor fitted on validation triangles.",
               "tab:ablations", {"n": "{:.0f}", "triangles": "{:,.0f}", "s_own": "{:.2f}", "cover_90": "{:.1f}", "cover_95": "{:.1f}"})
 
     # ---- boundary 1 (cold-start extension model) and post hoc reviewer analyses
@@ -94,8 +109,8 @@ def main() -> None:
         t = pd.read_csv(P4 / "table_coldstart.csv")
         t = t[t.split == "test"].drop(columns=["split"])
         latex(pct(t, ["cover_90", "cover_95"]), TEX / "table_coldstart.tex",
-              "Boundary 1, cold start: test triangles truncated to the latest k accident years. Extension model "
-              "(variable-length cold-start version), trained on frozen-prior synthetic data only.", "tab:coldstart",
+              "Cold start: test triangles truncated to the latest k accident years. Extension model "
+              "(variable-length cold-start version), trained on synthetic data from the same prior only.", "tab:coldstart",
               {"n": "{:.0f}", "k": "{:.0f}", "mdape": "{:.1f}", "cover_90": "{:.1f}", "cover_95": "{:.1f}"})
     if (P4 / "cluster_bootstrap.csv").exists():
         t = pd.read_csv(P4 / "cluster_bootstrap.csv")
@@ -104,7 +119,7 @@ def main() -> None:
         t["model"], t["baseline"] = t.model.map(LABEL), t.baseline.map(LABEL)
         latex(t, TEX / "table_cluster_bootstrap.tex",
               "Company (GRCODE) cluster bootstrap, 10,000 resamples: mean CRPS difference (model minus baseline) with "
-              "95% intervals, triangle-weighted and company-weighted. Post hoc, at reviewer request.", "tab:cluster",
+              "95% intervals, triangle-weighted and company-weighted (post hoc).", "tab:cluster",
               {"n_triangles": "{:.0f}", "n_companies": "{:.0f}"})
     if (P4 / "review_tail_metrics.csv").exists():
         t = pd.read_csv(P4 / "review_tail_metrics.csv")
@@ -161,7 +176,7 @@ def main() -> None:
             a_ = g.groupby("size").agg(tri=("triangles", "mean"), m=("crps_mean", "mean"), lo=("crps_mean", "min"),
                                        hi=("crps_mean", "max"), n=("crps_mean", "size")).sort_values("tri")
             ax.errorbar(a_.tri, a_.m, yerr=[a_.m - a_.lo, a_.hi - a_.m], marker="o", capsize=2,
-                        ls="-" if split == "test" else "--", label=f"{split}, {'raw' if var == 'raw' else 'R8 (own s)'}")
+                        ls="-" if split == "test" else "--", label=f"{split}, {'raw' if var == 'raw' else 'calibrated (own s)'}")
         # capacity points are nudged left and right of 2M so they do not hide the seed bars
         extra = [("cap_small_2m", "v", "0.8M-param model, 2M", 0.85), ("cap_large_2m", "^", "21M-param model, 2M", 1.18),
                  ("mlp_5m", "x", "MLP (same prior), 5M", 1.0)]
@@ -219,7 +234,7 @@ def main() -> None:
     if p.exists():
         d = pd.read_csv(p)
         d = d[d.split == "test"]
-        meths = [("coldstart_pfn", "extension model", COLOR["pfn"]), ("coldstart_pfn_r8", "extension model + R8", COLOR["pfn_r8"]),
+        meths = [("coldstart_pfn", "extension model", COLOR["pfn"]), ("coldstart_pfn_r8", "extension model, calibrated", COLOR["pfn_r8"]),
                  ("coldstart_bf", "BF (peer ELR)", COLOR["bf"]), ("coldstart_cl_peer_tail", "CL + peer tail (point)", COLOR["mack"])]
         ks = sorted(d.k.unique())
         x = np.arange(len(ks))
@@ -243,13 +258,14 @@ def main() -> None:
         tt = d[["k", "method", "n", "crps_mean", "crps_median", "rre_median", "bias", "cover_95", "width_95", "in_training_support"]]
         latex(pct(tt.assign(in_training_support=tt.in_training_support.map({True: "yes", False: "no"})), ["cover_95"]),
               TEX / "table_coldstart_curve.tex",
-              "Boundary 1, full cold-start curve (post hoc): test triangles truncated to the latest k accident years. "
+              "Full cold-start curve (post hoc): test triangles truncated to the latest k accident years. "
               "The extension model was trained with k = 3 to 10; k = 1 and 2 are outside its training support. "
-              "r8: s = 1.21 fitted before the k = 4, 5 test run and reused for every k; s143: the main model's R8 "
-              "factor; s10: fitted on validation triangles at k = 10.", "tab:coldstart_curve",
+              "r8: interval scale factor s = 1.21 fitted on validation triangles before the first cold-start test "
+              "evaluation and reused for every k; s143: the main model's validation-fitted factor 1.43; s10: fitted on "
+              "validation triangles at k = 10.", "tab:coldstart_curve",
               {"n": "{:.0f}", "k": "{:.0f}", "cover_95": "{:.1f}"})
         lab = {"coldstart_pfn": ("extension model", COLOR["pfn"], "o", "-"),
-               "coldstart_pfn_r8": ("+ R8 (s = 1.21, fixed)", COLOR["pfn_r8"], "s", "-"),
+               "coldstart_pfn_r8": ("+ calibration (s = 1.21, fixed)", COLOR["pfn_r8"], "s", "-"),
                "coldstart_pfn_s143": ("+ s = 1.43 (post hoc)", "#2a9d8f", "^", "--"),
                "coldstart_pfn_s10": ("+ s fitted at k = 10 (post hoc)", "#6c5b7b", "v", ":"),
                "coldstart_bf": ("BF (peer ELR)", COLOR["bf"], "D", "-"),
@@ -279,7 +295,7 @@ def main() -> None:
     if p.exists():
         v = pd.read_csv(p)
         v = v[v.model == "pfn"]
-        base = {"bf": ("BF, ELR risk only (as registered)", COLOR["bf"], "D", -0.12),
+        base = {"bf": ("BF, ELR risk only (pre-specified)", COLOR["bf"], "D", -0.12),
                 "bf_param_process": ("BF + development-factor, ELR-median and process risk", "#6c5b7b", "o", 0.12)}
         fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.2), sharey=True)
         for ax, (w, title) in zip(axes, (("tri", "triangle-weighted"), ("com", "company-weighted"))):
@@ -306,8 +322,8 @@ def main() -> None:
         c = t.pivot_table(index="k", columns="method", values="cover_95")[["bf", "bf_param_process"]] * 100
         c.columns = [f"cover95_{x}" for x in c.columns]
         latex(w.join(c).reset_index(), TEX / "table_coldstart_bf_sensitivity.tex",
-              "Boundary 1, cold-start BF sensitivity (post hoc): mean CRPS on test triangles truncated to the latest k "
-              "accident years. bf: ELR uncertainty only (as registered); bf_peer_pattern: peer development pattern only; "
+              "Cold-start BF sensitivity (post hoc): mean CRPS on test triangles truncated to the latest k "
+              "accident years. bf: ELR uncertainty only (pre-specified); bf_peer_pattern: peer development pattern only; "
               "bf_param: adds resampling of peers and of the company's retained accident years (development-factor and "
               "ELR-median risk); bf_param_process: adds gamma process risk. Coverage of the 95% interval in %.",
               "tab:coldstart_bf_sensitivity", {"k": "{:.0f}", "cover95_bf": "{:.1f}", "cover95_bf_param_process": "{:.1f}"})
