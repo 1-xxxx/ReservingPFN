@@ -31,6 +31,7 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
 def latex(df: pd.DataFrame, path: Path, caption: str, label: str, fmt: dict | None = None) -> None:
     fmt = fmt or {}
     cols = list(df.columns)
+    caption = caption.replace("%", r"\%")  # a bare % starts a LaTeX comment
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small", f"\\caption{{{caption}}}", f"\\label{{{label}}}",
              r"\begin{tabular}{" + "".join("r" if pd.api.types.is_numeric_dtype(df[c]) else "l" for c in cols) + "}",
              r"\toprule", " & ".join(c.replace("_", r"\_") for c in cols) + r" \\", r"\midrule"]
@@ -41,7 +42,7 @@ def latex(df: pd.DataFrame, path: Path, caption: str, label: str, fmt: dict | No
             if isinstance(v, (float, np.floating)):
                 cells.append("--" if not np.isfinite(v) else fmt.get(c, "{:.4f}").format(v))
             else:
-                cells.append(str(v).replace("_", r"\_").replace("&", r"\&"))
+                cells.append(str(v).replace("_", r"\_").replace("&", r"\&").replace("%", r"\%"))
         lines.append(" & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -286,6 +287,42 @@ def main() -> None:
         ax.legend(fontsize=7, frameon=False)
         fig.tight_layout()
         fig.savefig(FIG / "fig_inflation.pdf", metadata={"CreationDate": None})
+        plt.close(fig)
+
+    # ---- conjugate analytic-posterior check (post hoc, reviewer P1)
+    p = P4 / "conjugate_check.csv"
+    if p.exists():
+        d = pd.read_csv(p)
+        rows = []
+        for c, lab_ in [("w1_net_sd", "W1 / posterior sd, network"), ("w1_plugin_sd", "W1 / posterior sd, plug-in"),
+                        ("mean_err_sd", "mean error / posterior sd"), ("sd_ratio", "sd ratio, network / exact"),
+                        ("qerr_0.05", "5% quantile error / sd"), ("qerr_0.5", "median error / sd"),
+                        ("qerr_0.95", "95% quantile error / sd"), ("qerr_0.995", "99.5% quantile error / sd"),
+                        ("cond_cover_0.5", "exact mass in network 50% interval"), ("cond_cover_0.9", "exact mass in network 90% interval"),
+                        ("cond_cover_0.95", "exact mass in network 95% interval")]:
+            rows.append({"metric": lab_, "mean": d[c].mean(), "p10": d[c].quantile(0.1), "median": d[c].median(), "p90": d[c].quantile(0.9)})
+        rows.append({"metric": "CRPS ratio, network / exact posterior", "mean": d.crps_net.mean() / d.crps_exact.mean(),
+                     "p10": np.nan, "median": np.nan, "p90": np.nan})
+        latex(pd.DataFrame(rows), TEX / "table_conjugate_check.tex",
+              f"Analytic-posterior check (post hoc): a network with the ReservingPFN architecture trained only on a "
+              f"conjugate Poisson-Gamma prior, compared with the exact posterior predictive of the total reserve on "
+              f"{len(d):,} fresh triangles from that prior.", "tab:conjugate_check")
+        fig, axes = plt.subplots(1, 2, figsize=(7, 2.8))
+        bins = np.linspace(0, max(d.w1_plugin_sd.quantile(0.99), d.w1_net_sd.quantile(0.99)), 40)
+        axes[0].hist(d.w1_net_sd, bins=bins, alpha=0.7, color=COLOR["pfn"], label="network")
+        axes[0].hist(d.w1_plugin_sd, bins=bins, alpha=0.6, color=COLOR["bf"], label="plug-in (no parameter uncertainty)")
+        axes[0].set_xlabel("Wasserstein-1 distance to exact posterior (posterior sd)")
+        axes[0].set_ylabel("triangles")
+        axes[0].legend(fontsize=7, frameon=False)
+        taus = ["0.05", "0.25", "0.5", "0.75", "0.95", "0.995"]
+        axes[1].boxplot([d[f"qerr_{t}"] for t in taus], showfliers=False)
+        axes[1].set_xticks(range(1, len(taus) + 1))
+        axes[1].set_xticklabels(taus)
+        axes[1].axhline(0, color="black", lw=0.6)
+        axes[1].set_xlabel("quantile level")
+        axes[1].set_ylabel("network minus exact quantile (posterior sd)")
+        fig.tight_layout()
+        fig.savefig(FIG / "fig_conjugate_check.pdf", metadata={"CreationDate": None})
         plt.close(fig)
 
     # ---- large-claim behaviour (Phase 3, validation companies)

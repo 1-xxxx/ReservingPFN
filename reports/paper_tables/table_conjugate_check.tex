@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Analytic-posterior check (post hoc): a network with the ReservingPFN architecture trained only on a conjugate Poisson-Gamma prior, compared with the exact posterior predictive of the total reserve on 2,000 fresh triangles from that prior.}
+\label{tab:conjugate_check}
+\begin{tabular}{lrrrr}
+\toprule
+metric & mean & p10 & median & p90 \\
+\midrule
+W1 / posterior sd, network & 0.1080 & 0.0472 & 0.0838 & 0.1756 \\
+W1 / posterior sd, plug-in & 0.2428 & 0.2079 & 0.2430 & 0.2783 \\
+mean error / posterior sd & 0.0107 & -0.0693 & 0.0142 & 0.0940 \\
+sd ratio, network / exact & 1.2220 & 1.0807 & 1.1657 & 1.3658 \\
+5\% quantile error / sd & -0.0911 & -0.1859 & -0.0435 & 0.0637 \\
+median error / sd & 0.0179 & -0.0633 & 0.0171 & 0.0968 \\
+95\% quantile error / sd & 0.1070 & -0.0369 & 0.0865 & 0.2705 \\
+99.5\% quantile error / sd & 0.7227 & 0.1927 & 0.4386 & 1.1255 \\
+exact mass in network 50\% interval & 0.4999 & 0.4770 & 0.4988 & 0.5230 \\
+exact mass in network 90\% interval & 0.9129 & 0.8935 & 0.9125 & 0.9312 \\
+exact mass in network 95\% interval & 0.9634 & 0.9510 & 0.9629 & 0.9766 \\
+CRPS ratio, network / exact posterior & 1.0054 & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
