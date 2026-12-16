@@ -307,11 +307,11 @@ def main() -> None:
               f"Analytic-posterior check (post hoc): a network with the ReservingPFN architecture trained only on a "
               f"conjugate Poisson-Gamma prior, compared with the exact posterior predictive of the total reserve on "
               f"{len(d):,} fresh triangles from that prior.", "tab:conjugate_check")
-        fig, axes = plt.subplots(1, 2, figsize=(7, 2.8))
+        fig, axes = plt.subplots(1, 2, figsize=(7.4, 3))
         bins = np.linspace(0, max(d.w1_plugin_sd.quantile(0.99), d.w1_net_sd.quantile(0.99)), 40)
         axes[0].hist(d.w1_net_sd, bins=bins, alpha=0.7, color=COLOR["pfn"], label="network")
         axes[0].hist(d.w1_plugin_sd, bins=bins, alpha=0.6, color=COLOR["bf"], label="plug-in (no parameter uncertainty)")
-        axes[0].set_xlabel("Wasserstein-1 distance to exact posterior (posterior sd)")
+        axes[0].set_xlabel("W1 distance to exact posterior (posterior sd)")
         axes[0].set_ylabel("triangles")
         axes[0].legend(fontsize=7, frameon=False)
         taus = ["0.05", "0.25", "0.5", "0.75", "0.95", "0.995"]
@@ -320,7 +320,7 @@ def main() -> None:
         axes[1].set_xticklabels(taus)
         axes[1].axhline(0, color="black", lw=0.6)
         axes[1].set_xlabel("quantile level")
-        axes[1].set_ylabel("network minus exact quantile (posterior sd)")
+        axes[1].set_ylabel("network - exact quantile (post. sd)")
         fig.tight_layout()
         fig.savefig(FIG / "fig_conjugate_check.pdf", metadata={"CreationDate": None})
         plt.close(fig)
