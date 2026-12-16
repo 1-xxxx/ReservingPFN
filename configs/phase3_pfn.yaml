@@ -70,6 +70,9 @@ ablations:
   full_500k_s3:  {n_triangles: 500000,  init_seed: 20261272, data_seed: 20261282}
   full_2m_s2:    {n_triangles: 2000000, init_seed: 20261273, data_seed: 20261283}
   full_2m_s3:    {n_triangles: 2000000, init_seed: 20261274, data_seed: 20261284}
+  # second-round review P1 (2026-12-16): two more seeds of the 5M main configuration (step3b), post hoc
+  full_5m_s2:    {n_triangles: 5000000, init_seed: 20261277, data_seed: 20261287}
+  full_5m_s3:    {n_triangles: 5000000, init_seed: 20261278, data_seed: 20261288}
   # capacity (reviewer P1, added 2026-12-16 after Jingxi asked for all reviewer items): same data stream as full_2m
   cap_small_2m:  {n_triangles: 2000000, init_seed: 20261275, data_seed: 20261243,
                   model: {n_layers: 4, d_model: 128, n_heads: 4, d_ff: 512, n_buckets: 200}}
