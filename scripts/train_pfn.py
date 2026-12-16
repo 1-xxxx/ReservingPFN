@@ -29,15 +29,25 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.model.bar_distribution import BarDistribution  # noqa: E402
-from src.model.reserving_pfn import QUERY_AY, N_QUERIES, QUERY_NAMES, PFNConfig, ReservingPFN, mask_tokens, relative_log_ep, targets  # noqa: E402
+from src.model.reserving_pfn import build_model, QUERY_AY, N_QUERIES, QUERY_NAMES, PFNConfig, ReservingPFN, mask_tokens, relative_log_ep, targets  # noqa: E402
+from src.prior_engine.conjugate import ConjugateConfig, generate_conjugate  # noqa: E402
 from src.prior_engine.generator import PriorConfig, generate  # noqa: E402
 from src.utils.device import select_device  # noqa: E402
 from src.utils.run_record import git_state, start_run, write_manifest, write_progress  # noqa: E402
 
 
-def load_bar(cfg_all: dict) -> BarDistribution:
+def conjugate_sha(cfg_all: dict) -> str:
+    return hashlib.sha256(json.dumps(cfg_all["conjugate_prior"], sort_keys=True).encode()).hexdigest()
+
+
+def draw(prior, b: int, gen: torch.Generator):
+    """One batch from the frozen prior, or from the conjugate check prior (Phase 4 reviewer item)."""
+    return generate_conjugate(prior, b, gen) if isinstance(prior, ConjugateConfig) else generate(prior, b, gen)
+
+
+def load_bar(cfg_all: dict, prior_sha: str | None = None) -> BarDistribution:
     z = np.load(ROOT / cfg_all["borders"]["out"])
-    prior_sha = hashlib.sha256((ROOT / cfg_all["prior_config"]).read_bytes()).hexdigest()
+    prior_sha = prior_sha or hashlib.sha256((ROOT / cfg_all["prior_config"]).read_bytes()).hexdigest()
     if str(z["prior_sha256"]) != prior_sha:
         raise SystemExit("bucket borders were not built from the current prior config: rerun scripts/build_borders.py")
     if tuple(z["query_names"]) != QUERY_NAMES:
@@ -57,7 +67,7 @@ def paid_only_tokens(tok: torch.Tensor) -> torch.Tensor:
 def synthetic_set(prior: PriorConfig, n: int, seed: int, batch: int = 5000, paid_only: bool = False,
                   cold_start: tuple[int, int] | None = None) -> dict[str, torch.Tensor]:
     gen = torch.Generator().manual_seed(seed)
-    parts = [generate(prior, min(batch, n - k), gen) for k in range(0, n, batch)]
+    parts = [draw(prior, min(batch, n - k), gen) for k in range(0, n, batch)]
     tok = torch.cat([p.tokens for p in parts])
     if cold_start:
         m = cold_start_mask(len(tok), *cold_start, torch.Generator().manual_seed(seed + 1))
@@ -135,8 +145,12 @@ def main() -> None:
     prior = PriorConfig.from_dict(yaml.safe_load((ROOT / cfg_all["prior_config"]).read_text(encoding="utf-8"))["prior"])
     paid_only = False
     cold = None
+    prior_sha = None
     if args.ablation:
         ab = dict(cfg_all["ablations"][args.ablation])
+        if ab.pop("conjugate", False):
+            prior = ConjugateConfig.from_dict(cfg_all["conjugate_prior"])
+            prior_sha = conjugate_sha(cfg_all)
         if ab.get("prior_off"):
             prior = prior.mechanism_off(*ab.pop("prior_off"))
         if "noise_probs" in ab:
@@ -159,10 +173,10 @@ def main() -> None:
     device = select_device(args.device)
     log.info("device %s; git %s", device, git_state())
 
-    bar = load_bar(cfg_all).to(device)
+    bar = load_bar(cfg_all, prior_sha).to(device)
     torch.manual_seed(int(st["init_seed"]))
     model_cfg = PFNConfig.from_dict(st["model"])
-    model = ReservingPFN(model_cfg).to(device)
+    model = build_model(model_cfg).to(device)
     log.info("model %s, %d parameters", model_cfg.to_dict(), model.n_params())
     opt = torch.optim.AdamW(model.parameters(), lr=st["lr"], weight_decay=st["weight_decay"])
 
@@ -188,7 +202,7 @@ def main() -> None:
     run_loss = []
     model.train()
     for step in range(n_steps):
-        batch = generate(prior, b, gen)
+        batch = draw(prior, b, gen)
         tok = paid_only_tokens(batch.tokens) if paid_only else batch.tokens
         am = qm = None
         if cold:

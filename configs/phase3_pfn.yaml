@@ -63,5 +63,19 @@ ablations:
   # Phase 4 extension (not an ablation): variable-length cold-start model, docs/phase4_plan.md boundary 1
   coldstart_5m:  {n_triangles: 5000000, init_seed: 20261237, data_seed: 20261247, cold_start: [3, 10],
                   borders_out: configs/phase4_coldstart_borders.npz}
+  # Reviewer items (docs/phase4_review_plan.md), post hoc: same-prior MLP on the 3B data stream; seed replicates
+  mlp_5m:        {n_triangles: 5000000, init_seed: 20261238, data_seed: 20261223,
+                  model: {arch: mlp, n_buckets: 200, mlp_width: 1024, mlp_blocks: 2}}
+  full_500k_s2:  {n_triangles: 500000,  init_seed: 20261271, data_seed: 20261281}
+  full_500k_s3:  {n_triangles: 500000,  init_seed: 20261272, data_seed: 20261282}
+  full_2m_s2:    {n_triangles: 2000000, init_seed: 20261273, data_seed: 20261283}
+  full_2m_s3:    {n_triangles: 2000000, init_seed: 20261274, data_seed: 20261284}
+  # analytic-posterior check: same architecture trained on the conjugate Poisson-Gamma prior below
+  conjugate_1m:  {n_triangles: 1000000, init_seed: 20261239, data_seed: 20261249, conjugate: true,
+                  borders_out: configs/phase4_conjugate_borders.npz}
 
 coldstart_borders: {seed: 20261251, k_seed: 20261252, n_samples: 2000000, batch_size: 10000}
+
+# Phase 4 reviewer item P1 (src/prior_engine/conjugate.py); not the ReservingPFN prior
+conjugate_prior: {alpha: 8.0, mean_lr: 0.7, phi: 5.0, ep_mean: 1000.0, ep_sd: 0.3, weibull_scale: 2.5, weibull_shape: 1.2}
+conjugate_check: {borders_seed: 20261291, borders_n: 1000000, test_seed: 20261292, test_n: 2000}

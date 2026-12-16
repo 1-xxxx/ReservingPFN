@@ -39,6 +39,9 @@ class PFNConfig:
     dropout: float = 0.0
     use_history: bool = False
     d_history: int = 18
+    arch: str = "transformer"  # "mlp": same-prior MLP comparator (Phase 4, reviewer item P0-3)
+    mlp_width: int = 1024
+    mlp_blocks: int = 2
 
     @classmethod
     def from_dict(cls, d: dict) -> "PFNConfig":
@@ -175,3 +178,44 @@ def mask_tokens(tokens: Tensor, ay_mask: Tensor) -> Tensor:
 def targets(target_r: Tensor, target_r_total: Tensor) -> Tensor:
     """(B, 10) query targets in QUERY_NAMES order from a PriorBatch's (B, 10) r_i and (B,) r_total."""
     return torch.cat([target_r[:, list(QUERY_AY)], target_r_total.unsqueeze(1)], dim=1)
+
+
+class MLPPFN(nn.Module):
+    """Same-prior MLP comparator: the 55 observed-cell features (processed as in ReservingPFN) and the 10 relative
+    log premiums are flattened into one vector; residual MLP blocks; the same bar-distribution head for all 10
+    queries. No attention, no positional structure beyond the fixed input order."""
+
+    def __init__(self, cfg: PFNConfig):
+        super().__init__()
+        self.cfg = cfg
+        w = cfg.mlp_width
+        self.inp = nn.Linear(N_OBS * N_FEATURES + 10, w)
+        self.blocks = nn.ModuleList(nn.Sequential(nn.LayerNorm(w), nn.Linear(w, w), nn.GELU(), nn.Linear(w, w))
+                                    for _ in range(cfg.mlp_blocks))
+        self.ln_f = nn.LayerNorm(w)
+        self.head = nn.Linear(w, N_QUERIES * cfg.n_buckets)
+        nn.init.normal_(self.head.weight, std=0.02)
+        nn.init.zeros_(self.head.bias)
+
+    def n_params(self) -> int:
+        return sum(p.numel() for p in self.parameters())
+
+    def forward(self, tokens: Tensor, rel_log_ep: Tensor, history: Tensor | None = None,
+                ay_mask: Tensor | None = None) -> Tensor:
+        if tokens.shape[1:] != (N_OBS, N_FEATURES) or rel_log_ep.shape[1:] != (10,):
+            raise ValueError("expected tokens (B, 55, 8) and rel_log_ep (B, 10)")
+        if history is not None or ay_mask is not None:
+            raise ValueError("the MLP comparator takes neither history tokens nor accident-year masks")
+        x = torch.cat([tokens[..., :3], symlog(tokens[..., LR_COLS])], dim=-1).flatten(1)
+        h = self.inp(torch.cat([x, rel_log_ep], dim=1))
+        for blk in self.blocks:
+            h = h + blk(h)
+        return self.head(self.ln_f(h)).view(-1, N_QUERIES, self.cfg.n_buckets)
+
+
+def build_model(cfg: PFNConfig) -> nn.Module:
+    if cfg.arch == "transformer":
+        return ReservingPFN(cfg)
+    if cfg.arch == "mlp":
+        return MLPPFN(cfg)
+    raise ValueError(f"unknown arch {cfg.arch!r}")

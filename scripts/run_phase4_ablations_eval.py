@@ -24,7 +24,7 @@ from scripts.run_phase4_test import load_all, targets  # noqa: E402
 from scripts.train_pfn import load_bar, paid_only_tokens  # noqa: E402
 from src.data.pipeline import Phase0Config  # noqa: E402
 from src.eval.calibration import ScaledBar, fit_scale  # noqa: E402
-from src.model.reserving_pfn import PFNConfig, ReservingPFN  # noqa: E402
+from src.model.reserving_pfn import build_model, PFNConfig, ReservingPFN  # noqa: E402
 
 OUT = ROOT / "reports/phase4"
 
@@ -55,7 +55,7 @@ def main() -> None:
         ck = torch.load(run / "best.pt", map_location="cpu", weights_only=False)
         name = ck.get("ablation") or "full_5m_main"
         paid_only = bool(ck.get("paid_only", False))
-        model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
+        model = build_model(PFNConfig.from_dict(ck["model_cfg"]))
         model.load_state_dict(ck["model"])
         model.eval()
         tok = paid_only_tokens(tok0) if paid_only else tok0
