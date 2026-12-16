@@ -1,5 +1,19 @@
 # Phase 4 复现记录（2026-12-16 UTC）
 
+## 第 5 版（提交 00315dc，审计报告第 5 版：第三轮审稿）
+
+判定方式与第 3、4 版相同。新增进入比对范围：冷启动 k = 4、5 的 Holm 列和统一后的冷启动区间、BF 变体的相对变化和逐三角形 CRPS、区间端点的蒙特卡洛精度（`run_phase4_coldstart_bootstrap_mc.py`）、post hoc 比较计数（`run_phase4_comparison_count.py`）、主表和边界表新增的区间宽度与 `n_mdape` 列、论文新表 `table_main_intervals.tex`。没有新的推理或训练。
+
+| 环境 | 起点 | logits 最大偏差：主模型 / 冷启动 k = 4、5 / 冷启动曲线 / 冷启动 k = 7、9 | 重写的表格 | 结果 | 用时 |
+| --- | --- | --- | --- | --- | --- |
+| Mac Studio（Apple M4 Max），只用 CPU | **全新克隆**提交 00315dc（临时目录 /tmp）→ `uv sync` → 下载并按 SHA-256 校验原始数据 → `run_phase0.py` → 复现脚本 | 2.24e-05 / 0 / 0 / 1.35e-05 | 56 个：逐位一致 25，数值等价 31，失败 0 | 退出码 0 | 全流程 126 秒（复现脚本 100 秒） |
+| Windows 笔记本（x86），只用 CPU | 工作目录原地运行，提交 00315dc | 0 / 9.78e-06 / 1.80e-05 / 0 | 57 个：逐位一致 46，数值等价 11，失败 0 | 退出码 0 | 382 秒 |
+
+- Mac 上数值等价表格的最大绝对偏差 3.6e-4（`coldstart_curve_company_metrics.csv`）；笔记本上 2.7e-4（`coldstart_company_metrics.csv`、`coldstart_curve_company_metrics.csv`）。
+- 新表：`posthoc_comparison_count.csv`、`table_main_intervals.tex` 两边逐位一致；`coldstart_bootstrap_mc.csv` 两边数值等价（最大绝对偏差 Mac 1.3e-08，笔记本 1.7e-09），`coldstart_bf_sensitivity_crps.csv` 两边数值等价（7.2e-07、1.8e-07）。
+- 笔记本比 Mac 多重写 `baseline_quantiles.csv`（逐位一致）。
+- 运行后笔记本工作目录中重写的文件已用 `git checkout` 恢复；Mac 的临时克隆在核对后删除。
+
 ## 第 4 版（提交 8ffc3bd，审计报告第 4 版：500 万种子复核）
 
 判定方式与第 3 版相同。新增：复现脚本用 `run_phase4_ablations_eval.py --retable` 从提交的逐三角形消融指标重建 `table_ablations.csv`（含 500 万的三个种子），所以它和配对检验 `ablation_significance.csv` 都在比对范围内；逐三角形评测本身需要不在仓库里的 checkpoint，仍不在复现范围内。
