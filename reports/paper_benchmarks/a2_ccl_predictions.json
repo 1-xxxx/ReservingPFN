@@ -1,0 +1,33 @@
+{
+  "method": "Correlated chain ladder (Meyers 2015) on case incurred, post hoc A2",
+  "prior": "hierarchical",
+  "primary_version": "b",
+  "k_line": {
+    "comauto": 1.0,
+    "medmal": 1.0,
+    "othliab": 1.0,
+    "ppauto": 1.0,
+    "prodliab": 1.0,
+    "wkcomp": 0.9845282011753635
+  },
+  "settings": {
+    "n_chains": 4,
+    "n_warmup": 1000,
+    "n_draws": 1000,
+    "max_depth": 10,
+    "target_accept": 0.95,
+    "rhat_max": 1.05,
+    "max_divergent_frac": 0.01,
+    "seed": 20261282,
+    "prior": "hierarchical"
+  },
+  "n": 885,
+  "n_test": 750,
+  "minutes": 116.5958734869957,
+  "workers": 12,
+  "machine": "macOS-26.5.1-arm64-arm-64bit",
+  "numpy": "2.5.5",
+  "code_sha256": "260610dcf5f68980152f1a9e1f84364b3c2453915f8ca32af7092b001a960261",
+  "predictions": "a2_ccl_predictions.npz",
+  "predictions_sha256": "1d41169506d15d371ca44a6ad392f71db8694012329c8255892dd07433504cb9"
+}
