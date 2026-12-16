@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tail metrics on test companies (post hoc): pinball loss at 0.99 and 0.995, threshold-weighted CRPS, exceedance rates of the upper 99% and 99.5% quantiles with Wilson and company-cluster intervals.}
+\label{tab:tail}
+\begin{tabular}{lrrrrrllrll}
+\toprule
+method & n & pinball\_0.99 & pinball\_0.995 & tw\_crps\_mean & exceed\_0.99 & exceed\_0.99\_wilson & exceed\_0.99\_cluster & exceed\_0.995 & exceed\_0.995\_wilson & exceed\_0.995\_cluster \\
+\midrule
+ReservingPFN & 750 & 0.0041 & 0.0028 & 0.0091 & 0.0320 & [0.022, 0.047] & [0.021, 0.045] & 0.0120 & [0.006, 0.023] & [0.005, 0.020] \\
+ReservingPFN + R8 & 750 & 0.0041 & 0.0029 & 0.0092 & 0.0080 & [0.004, 0.017] & [0.003, 0.015] & 0.0053 & [0.002, 0.014] & [0.001, 0.011] \\
+Mack & 750 & 0.0396 & 0.0367 & 0.0349 & 0.0907 & [0.072, 0.113] & [0.068, 0.114] & 0.0613 & [0.046, 0.081] & [0.043, 0.080] \\
+ODP Bootstrap & 750 & 0.0603 & 0.0564 & 0.0343 & 0.0680 & [0.052, 0.088] & [0.048, 0.089] & 0.0600 & [0.045, 0.079] & [0.041, 0.079] \\
+BF & 750 & 0.0087 & 0.0066 & 0.0116 & 0.0200 & [0.012, 0.033] & [0.010, 0.031] & 0.0160 & [0.009, 0.028] & [0.008, 0.025] \\
+Bayes CSR & 750 & 0.0517 & 0.0472 & 0.0556 & 0.0387 & [0.027, 0.055] & [0.024, 0.055] & 0.0227 & [0.014, 0.036] & [0.012, 0.035] \\
+DeepTriangle & 750 & 0.0066 & 0.0051 & 0.0106 & 0.0267 & [0.017, 0.041] & [0.015, 0.040] & 0.0267 & [0.017, 0.041] & [0.015, 0.040] \\
+Bayes CSR (R4) & 750 & 0.0198 & 0.0146 & 0.0490 & 0.0387 & [0.027, 0.055] & [0.024, 0.054] & 0.0227 & [0.014, 0.036] & [0.012, 0.035] \\
+\bottomrule
+\end{tabular}
+\end{table}

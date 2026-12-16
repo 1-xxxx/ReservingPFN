@@ -64,8 +64,9 @@ def mixed_factors(cum: np.ndarray, k: int, peer: np.ndarray) -> tuple[np.ndarray
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--run", required=True)
+    ap.add_argument("--run", required=True, help="run directory with best.pt, or a checkpoint file")
     ap.add_argument("--smoke", action="store_true", help="validation companies only (R2)")
+    ap.add_argument("--rescore", action="store_true", help="predict again, report the deviation, score the committed predictions")
     args = ap.parse_args()
     run = Path(args.run)
     cfg = yaml.safe_load((ROOT / "configs/phase3_pfn.yaml").read_text(encoding="utf-8"))
@@ -81,7 +82,7 @@ def main() -> None:
         keep = (meta.split == "validation").to_numpy()
         obs = [o for o, kk in zip(obs, keep) if kk]
         meta = meta[keep].reset_index(drop=True)
-    ck = torch.load(run / "best.pt", map_location="cpu", weights_only=False)
+    ck = torch.load(run / "best.pt" if run.is_dir() else run, map_location="cpu", weights_only=False)
     assert ck.get("cold_start") is not None, "not a cold-start checkpoint"
     model = ReservingPFN(PFNConfig.from_dict(ck["model_cfg"]))
     model.load_state_dict(ck["model"])
@@ -98,9 +99,15 @@ def main() -> None:
         metas.append(meta.assign(k=k))
     logits = torch.cat(logits)
     meta_k = pd.concat(metas, ignore_index=True)
-    np.savez_compressed(pred_path, logits=logits.numpy(), k=meta_k.k.to_numpy(), grcode=meta_k.grcode.to_numpy(),
-                        vintage=meta_k.vintage.to_numpy(), line=meta_k.line.to_numpy(), split=meta_k.split.to_numpy())
-    print("saved cold-start predictions before reading targets:", pred_path, flush=True)
+    if args.rescore:
+        z = np.load(pred_path, allow_pickle=True)
+        assert (z["grcode"] == meta_k.grcode.to_numpy()).all() and (z["k"] == meta_k.k.to_numpy()).all()
+        print(f"cold-start model: max |logit - committed| = {float(np.max(np.abs(logits.numpy() - z['logits']))):.2e}", flush=True)
+        logits = torch.as_tensor(z["logits"])
+    else:
+        np.savez_compressed(pred_path, logits=logits.numpy(), k=meta_k.k.to_numpy(), grcode=meta_k.grcode.to_numpy(),
+                            vintage=meta_k.vintage.to_numpy(), line=meta_k.line.to_numpy(), split=meta_k.split.to_numpy())
+        print("saved cold-start predictions before reading targets:", pred_path, flush=True)
 
     # targets: reserve of the retained accident years over their premium
     y = np.empty(len(meta_k))

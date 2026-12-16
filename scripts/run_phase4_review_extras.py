@@ -150,7 +150,10 @@ def main() -> None:
     ep_tot = mk.ep_total
     cl_pt = mk.point_lr
     npos = mk.n_pos_paid
-    for m in (*BASELINES, "bayes_csr_r4"):
+    if not (P1_RUN / "predictions").exists():  # clean checkout: Phase 1 samples are not committed
+        old = pd.read_csv(OUT / "review_tail_company.csv")
+        comp += old[~old.method.isin(["pfn", "pfn_r8"])].to_dict("records")
+    for m in ((*BASELINES, "bayes_csr_r4") if (P1_RUN / "predictions").exists() else ()):
         src = "bayes_csr" if m == "bayes_csr_r4" else m
         for (v, ln), grp in tm.groupby(["vintage", "line"]):
             zz = np.load(P1_RUN / "predictions" / v / ln / f"{src}.npz", allow_pickle=True)

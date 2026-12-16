@@ -88,6 +88,38 @@ def main() -> None:
         latex(pct(t, ["cover_90", "cover_95"]), TEX / "table_ablations.tex", "Ablations (raw and own R8 factor).",
               "tab:ablations", {"n": "{:.0f}", "triangles": "{:,.0f}", "s_own": "{:.2f}", "cover_90": "{:.1f}", "cover_95": "{:.1f}"})
 
+    # ---- boundary 1 (cold-start extension model) and post hoc reviewer analyses
+    if (P4 / "table_coldstart.csv").exists():
+        t = pd.read_csv(P4 / "table_coldstart.csv")
+        t = t[t.split == "test"].drop(columns=["split"])
+        latex(pct(t, ["cover_90", "cover_95"]), TEX / "table_coldstart.tex",
+              "Boundary 1, cold start: test triangles truncated to the latest k accident years. Extension model "
+              "(variable-length cold-start version), trained on frozen-prior synthetic data only.", "tab:coldstart",
+              {"n": "{:.0f}", "k": "{:.0f}", "mdape": "{:.1f}", "cover_90": "{:.1f}", "cover_95": "{:.1f}"})
+    if (P4 / "cluster_bootstrap.csv").exists():
+        t = pd.read_csv(P4 / "cluster_bootstrap.csv")
+        t = t[(t.loss == "crps") & t.model.isin(["pfn", "pfn_r8"]) & ~t.baseline.str.startswith("pfn")]
+        t = t[["group", "model", "baseline", "n_triangles", "n_companies", "delta_tri", "lo_tri", "hi_tri", "delta_com", "lo_com", "hi_com"]].copy()
+        t["model"], t["baseline"] = t.model.map(LABEL), t.baseline.map(LABEL)
+        latex(t, TEX / "table_cluster_bootstrap.tex",
+              "Company (GRCODE) cluster bootstrap, 10,000 resamples: mean CRPS difference (model minus baseline) with "
+              "95% intervals, triangle-weighted and company-weighted. Post hoc, at reviewer request.", "tab:cluster",
+              {"n_triangles": "{:.0f}", "n_companies": "{:.0f}"})
+    if (P4 / "review_tail_metrics.csv").exists():
+        t = pd.read_csv(P4 / "review_tail_metrics.csv")
+        t["method"] = t.method.map(LABEL)
+        latex(t, TEX / "table_tail.tex", "Tail metrics on test companies (post hoc): pinball loss at 0.99 and 0.995, "
+              "threshold-weighted CRPS, exceedance rates of the upper 99% and 99.5% quantiles with Wilson and "
+              "company-cluster intervals.", "tab:tail", {"n": "{:.0f}"})
+    if (P4 / "paid_only_comparison.csv").exists():
+        t = pd.read_csv(P4 / "paid_only_comparison.csv")
+        t = t[(t.group == "test_all") & (t.loss == "crps") & (t.model == "pfn_paid_only")]
+        t = t[["baseline", "n_triangles", "delta_tri", "lo_tri", "hi_tri", "lo_com", "hi_com", "p_wilcoxon", "p_dm", "p_wilcoxon_holm", "p_dm_holm"]].copy()
+        t["baseline"] = t.baseline.map(LABEL)
+        latex(t, TEX / "table_paid_only.tex", "Paid-only ReservingPFN (ablation model, 2M triangles, incurred features "
+              "set to zero) against paid-only baselines and DeepTriangle, CRPS, test companies (post hoc).", "tab:paidonly",
+              {"n_triangles": "{:.0f}", "p_wilcoxon": "{:.2e}", "p_dm": "{:.2e}", "p_wilcoxon_holm": "{:.2e}", "p_dm_holm": "{:.2e}"})
+
     # ---- PIT histograms
     fig, axes = plt.subplots(2, 4, figsize=(9, 4), sharey=True)
     for ax, meth in zip(axes.flat, MAIN + ["bayes_csr_r4"]):

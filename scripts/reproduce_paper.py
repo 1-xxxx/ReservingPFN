@@ -6,7 +6,8 @@ reports/phase1_company_metrics.csv.
 
 1. Re-runs ReservingPFN inference on CPU for all 885 triangles and compares the logits with the committed
    predictions (the committed file is what the tables were computed from).
-2. Re-scores the committed predictions, rebuilds the boundary tables and the paper figures and tables.
+2. Re-scores the committed predictions, rebuilds the boundary tables, re-runs the cold-start extension model
+   (models/reservingpfn_coldstart.pt) on CPU, re-runs the post hoc analyses, and rebuilds the paper figures and tables.
 3. Compares every regenerated CSV and LaTeX table with the committed version (git HEAD).
 Ablation and inflation-injection tables are rebuilt from their committed per-company files; retraining the
 ablation models needs the Mac Studio (scripts/train_pfn.py --ablation NAME).
@@ -43,13 +44,18 @@ def committed(path: str) -> bytes | None:
     return r.stdout if r.returncode == 0 else None
 
 
+# float32 inference and quantile arithmetic differ slightly between CPU architectures (x86 laptop, Apple silicon):
+# observed relative differences up to 4e-5 in extreme-quantile widths. Same machine reproduces bit for bit.
+RTOL, ATOL = 1e-4, 1e-6
+
+
 def same_csv(a: bytes, b: Path) -> bool:
     x, y = pd.read_csv(io.BytesIO(a)), pd.read_csv(b)
     if list(x.columns) != list(y.columns) or len(x) != len(y):
         return False
     for c in x.columns:
         if pd.api.types.is_numeric_dtype(x[c]) and pd.api.types.is_numeric_dtype(y[c]):
-            if not np.allclose(x[c].to_numpy(float), y[c].to_numpy(float), rtol=1e-9, atol=1e-12, equal_nan=True):
+            if not np.allclose(x[c].to_numpy(float), y[c].to_numpy(float), rtol=RTOL, atol=ATOL, equal_nan=True):
                 return False
         elif not (x[c].fillna("").astype(str) == y[c].fillna("").astype(str)).all():
             return False
@@ -77,6 +83,10 @@ def main() -> int:
 
     run("scripts/run_phase4_test.py", "--rescore")
     run("scripts/run_phase4_boundaries.py")
+    run("scripts/run_phase4_coldstart.py", "--run", "models/reservingpfn_coldstart.pt", "--rescore")
+    for script in ("run_phase4_coldstart_tests.py", "run_phase4_ablation_tests.py", "run_phase4_cluster_bootstrap.py",
+                   "run_phase4_review_extras.py", "run_phase4_sparse_diagnostic.py"):
+        run(f"scripts/{script}")
     run("scripts/make_paper_outputs.py")
 
     bad, n = [], 0
