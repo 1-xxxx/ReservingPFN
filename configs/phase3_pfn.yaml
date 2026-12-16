@@ -70,6 +70,11 @@ ablations:
   full_500k_s3:  {n_triangles: 500000,  init_seed: 20261272, data_seed: 20261282}
   full_2m_s2:    {n_triangles: 2000000, init_seed: 20261273, data_seed: 20261283}
   full_2m_s3:    {n_triangles: 2000000, init_seed: 20261274, data_seed: 20261284}
+  # capacity (reviewer P1, added 2026-12-16 after Jingxi asked for all reviewer items): same data stream as full_2m
+  cap_small_2m:  {n_triangles: 2000000, init_seed: 20261275, data_seed: 20261243,
+                  model: {n_layers: 4, d_model: 128, n_heads: 4, d_ff: 512, n_buckets: 200}}
+  cap_large_2m:  {n_triangles: 2000000, init_seed: 20261276, data_seed: 20261243,
+                  model: {n_layers: 12, d_model: 384, n_heads: 8, d_ff: 1536, n_buckets: 200}}
   # analytic-posterior check: same architecture trained on the conjugate Poisson-Gamma prior below
   conjugate_1m:  {n_triangles: 1000000, init_seed: 20261239, data_seed: 20261249, conjugate: true,
                   borders_out: configs/phase4_conjugate_borders.npz}
