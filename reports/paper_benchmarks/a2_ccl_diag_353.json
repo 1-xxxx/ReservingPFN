@@ -1,0 +1,44 @@
+{
+  "method": "CCL sampler check on commercial auto 353, monograph prior (plan \u00a77)",
+  "variants": {
+    "ii_other_seed": {
+      "n_chains": 4,
+      "n_warmup": 1000,
+      "n_draws": 1000,
+      "max_depth": 10,
+      "target_accept": 0.95,
+      "rhat_max": 1.05,
+      "max_divergent_frac": 0.01,
+      "seed": 20261290,
+      "prior": "monograph"
+    },
+    "iii_long_ta099": {
+      "n_chains": 4,
+      "n_warmup": 2000,
+      "n_draws": 5000,
+      "max_depth": 10,
+      "target_accept": 0.99,
+      "rhat_max": 1.05,
+      "max_divergent_frac": 0.01,
+      "seed": 20261282,
+      "prior": "monograph"
+    },
+    "iv_non_centred": {
+      "n_chains": 4,
+      "n_warmup": 1000,
+      "n_draws": 1000,
+      "max_depth": 10,
+      "target_accept": 0.95,
+      "rhat_max": 1.05,
+      "max_divergent_frac": 0.01,
+      "seed": 20261282,
+      "prior": "monograph"
+    }
+  },
+  "minutes": 3.880331802368164,
+  "machine": "macOS-26.5.1-arm64-arm-64bit",
+  "numpy": "2.5.5",
+  "code_sha256": "260610dcf5f68980152f1a9e1f84364b3c2453915f8ca32af7092b001a960261",
+  "predictions": "a2_ccl_diag_353.npz",
+  "predictions_sha256": "91ebd2432b3092452d0b9df79b66faa38a844ff69fdc72d2aca29fb81061d05a"
+}

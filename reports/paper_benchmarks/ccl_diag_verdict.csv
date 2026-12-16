@@ -1,0 +1,14 @@
+criterion,met
+D all four <= 12.0,True
+D comauto <= 19.2,True
+D ppauto <= 19.2,True
+D wkcomp <= 19.2,True
+D othliab <= 20.8,True
+"SD 353 within 15% of 1,901",True
+verdict,"implementation correct, the gap comes from the fallback prior"
+"SD 353 change vs (i): (ii) monograph prior, other seed",+0.063
+"SD 353 change vs (i): (iii) monograph prior, 4 x (2,000 + 5,000), target 0.99",-0.057
+"SD 353 change vs (i): (iv) monograph prior, non-centred levels",-0.076
+validation triangles reproduced bitwise,30/30
+max abs difference to the validation-only run,0
+refit minutes (12 processes),11.8

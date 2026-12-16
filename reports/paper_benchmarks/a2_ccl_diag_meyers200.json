@@ -1,0 +1,24 @@
+{
+  "method": "CCL diagnostic refit, monograph prior, Meyers' 200 triangles (plan \u00a77)",
+  "prior": "monograph",
+  "settings": {
+    "n_chains": 4,
+    "n_warmup": 1000,
+    "n_draws": 1000,
+    "max_depth": 10,
+    "target_accept": 0.95,
+    "rhat_max": 1.05,
+    "max_divergent_frac": 0.01,
+    "seed": 20261282,
+    "prior": "monograph"
+  },
+  "n": 200,
+  "n_test": 170,
+  "minutes": 11.81466748714447,
+  "workers": 12,
+  "machine": "macOS-26.5.1-arm64-arm-64bit",
+  "numpy": "2.5.5",
+  "code_sha256": "260610dcf5f68980152f1a9e1f84364b3c2453915f8ca32af7092b001a960261",
+  "predictions": "a2_ccl_diag_meyers200.npz",
+  "predictions_sha256": "c89095b75631c95921ac59955e148ee8d0627f309735a7c779b3dbdb691a7026"
+}
