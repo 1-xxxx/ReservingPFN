@@ -1,0 +1,56 @@
+# 论文修订：case reserve 生成口径消融（训练前登记）
+
+- 登记日期：2026-12-17。批准：Jingxi（在论文大修审稿意见后选择“只做 case reserve 消融”）。
+- 性质：事后、探索性。测试集已在 Phase 4（提交 `55e1311`）打开；本实验不用于任何模型选择，不替换主模型、R8 系数或任何主分析结果。
+- 本文件在任何训练开始之前提交；训练、评测与配对检验的提交号在结果出来后追加在文末，旧内容不改。
+
+## 1. 动机（审稿意见 Major 2）
+
+冻结的 Phase 2 先验中，普通赔案的 case reserve 为
+
+    C_ij = A_ij · w_ij · (P^att_{i,10} − P^att_{ij} + T_i)_+ ,   w_ij = (H_i(j) − G_i(j)) / (1 − G_i(j))
+
+其中 `P^att_{i,10} − P^att_{ij}` 是**已实现的**未来 attritional 已付赔款（`src/prior_engine/generator.py`，case reserve 段），A_ij 是对数正态的充足度因子。已实现的未来已付包含未来的过程噪声、未来的日历年通胀和日历年冲击。联合模拟本身在概率上没有问题，也不涉及真实测试数据，但合成数据里的 case reserve 可能比真实的 case reserve 携带更多关于未来随机冲击的信息。网络可能因此过度依赖 case-incurred 信息，这会影响对主结果来源和区间偏窄的解释。
+
+## 2. 变体定义（`case_basis: expected`）
+
+把已实现的未来已付换成给定事故年参数、按该单元格所在日历年成本水平计算的期望：
+
+    C_ij = A_ij · ELR_i · (H_i(j) − G_i(j)) · I_ij
+
+I_ij 是从事故年到该单元格日历年的累计通胀（在该单元格的日期已知）。这个口径不含未来的过程噪声、未来通胀和日历年冲击。其余一切不变：充足度因子 A_ij 的全部成分、开放赔案为零时 case reserve 为零的规则、大额赔案的 case reserve、no-case 概率、数据伪影。该分支不消耗随机数，所以在同一种子下，除 case reserve（以及由它算出的 incurred 特征）外，合成三角形逐位相同；见 `tests/test_prior_case_basis.py`。冻结先验的默认值仍是 `realized`，所有已有结果不受影响。
+
+## 3. 训练
+
+| 运行 | init_seed | data_seed | 配对对象 |
+| --- | --- | --- | --- |
+| `case_exp_5m` | 20261222 | 20261223 | `full_5m_main`（主模型） |
+| `case_exp_5m_s2` | 20261277 | 20261287 | `full_5m_s2` |
+| `case_exp_5m_s3` | 20261278 | 20261288 | `full_5m_s3` |
+
+网络结构、500 万个三角形、批大小、学习率、权重衰减、分箱边界（`configs/phase3_borders.npz`，不重建，因为已付和目标的分布不变）、检查点选择规则（该先验下固定的合成验证集）都与主模型相同。Mac Studio MPS，每次约 47 分钟，三次顺序运行。命令：
+
+    uv run python scripts/train_pfn.py --ablation case_exp_5m
+    uv run python scripts/train_pfn.py --ablation case_exp_5m_s2
+    uv run python scripts/train_pfn.py --ablation case_exp_5m_s3
+
+## 4. 评测与检验（沿用已有消融的脚本，不新增口径）
+
+1. `scripts/run_phase4_ablations_eval.py --append --runs <三个运行目录>`：135 个验证三角形和 750 个测试三角形；原版（raw）和各自按 R8 程序在验证集上拟合放宽系数的版本（r8_own）；r_total 的 CRPS 均值与中位数、90% 和 95% 覆盖率、95% 区间宽度。
+2. `scripts/run_phase4_ablation_tests.py`：三对配对比较（expected 减 realized），DM 检验、Wilcoxon 检验、公司聚类 bootstrap 区间（三角形等权与公司等权，10,000 次重抽样）。
+
+## 5. 预先写下的解读规则
+
+1. 主要量：三对的 raw CRPS 均值差（expected − realized）及其平均；raw 95% 覆盖率之差。
+2. 如果 expected 版本不比 realized 差（三对平均差 ≤ 0，或三对中至少两对的三角形等权聚类区间包含 0），论文写：主结果不依赖合成 case reserve 中的未来已实现赔款信息。
+3. 如果 expected 版本明显更差（三对平均差 > 0，且至少两对的三角形等权聚类区间不含 0），论文写：一部分优势依赖合成 case reserve 携带的未来信息，并把它列为主要局限。主模型与主结果不替换。
+4. 覆盖率只作描述：如果 expected 版本的 raw 95% 覆盖率更接近 95%，报告为“区间偏窄部分来自 case reserve 信息”的证据，但不据此下因果结论。
+5. 结果无论好坏都写进论文；不会根据结果修改变体、追加训练或换种子。
+
+## 6. 合成数据诊断（不训练）
+
+在 2 万个合成三角形上，比较两种口径下最新对角线 case reserve 与真实未来已付的秩相关（排除大额赔案、无 case reserve 和伪影三角形）。只作描述，用来说明两种口径的信息差异有多大。
+
+## 7. 防泄露
+
+训练只读合成数据（R1、R2）。检查点只按合成验证集选择。评测用与其他消融相同的脚本，对冻结的检查点推理一次并评分，不做任何选择或调整。

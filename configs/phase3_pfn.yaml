@@ -78,6 +78,12 @@ ablations:
                   model: {n_layers: 4, d_model: 128, n_heads: 4, d_ff: 512, n_buckets: 200}}
   cap_large_2m:  {n_triangles: 2000000, init_seed: 20261276, data_seed: 20261243,
                   model: {n_layers: 12, d_model: 384, n_heads: 8, d_ff: 1536, n_buckets: 200}}
+  # paper revision (2026-12-17, post hoc, registered in docs/paper_revision_plan.md before training): case reserves
+  # from expected instead of realized future payments. Same init and data seeds as the three 5M runs, so each pair
+  # sees the same synthetic triangles except for their case reserves.
+  case_exp_5m:    {n_triangles: 5000000, init_seed: 20261222, data_seed: 20261223, case_basis: expected}
+  case_exp_5m_s2: {n_triangles: 5000000, init_seed: 20261277, data_seed: 20261287, case_basis: expected}
+  case_exp_5m_s3: {n_triangles: 5000000, init_seed: 20261278, data_seed: 20261288, case_basis: expected}
   # analytic-posterior check: same architecture trained on the conjugate Poisson-Gamma prior below
   conjugate_1m:  {n_triangles: 1000000, init_seed: 20261239, data_seed: 20261249, conjugate: true,
                   borders_out: configs/phase4_conjugate_borders.npz}

@@ -24,7 +24,10 @@ PAIRS = [("full_2m", "odp_2m"), ("full_2m", "odp_infl_2m"), ("odp_infl_2m", "odp
          ("full_2m", "cap_small_2m"), ("cap_large_2m", "full_2m"),
          # second-round review: 5M runs 2 and 3 against 2M runs 2 and 3. Independently trained runs (every run has
          # its own init_seed and data_seed, configs/phase3_pfn.yaml), paired on the same test triangles.
-         ("full_5m_s2", "full_2m_s2"), ("full_5m_s3", "full_2m_s3")]
+         ("full_5m_s2", "full_2m_s2"), ("full_5m_s3", "full_2m_s3"),
+         # paper revision (docs/paper_revision_plan.md): expected-basis case reserves against the realized basis,
+         # same init and data seeds within each pair
+         ("case_exp_5m", "full_5m_main"), ("case_exp_5m_s2", "full_5m_s2"), ("case_exp_5m_s3", "full_5m_s3")]
 
 
 def main() -> None:

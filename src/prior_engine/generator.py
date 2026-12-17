@@ -28,6 +28,7 @@ DTYPE = torch.float32
 
 FAMILIES = ("exponential", "weibull", "loglogistic")
 NOISES = ("odp", "compound_poisson_gamma", "lognormal")
+CASE_BASES = ("realized", "expected")
 FLAG_NAMES = (
     "settlement_change",
     "inflation",
@@ -108,12 +109,18 @@ class PriorConfig:
     artefact_prob: float
     artefact_max_rows: int
     artefact_max_lag: int
+    # Paper revision ablation (docs/paper_revision_plan.md, registered before training). "realized": the frozen
+    # Phase 2 prior, case reserves scale the realized future attritional payments. "expected": they scale the
+    # expected outstanding amount on reported claims at the cell's own cost level instead, so they carry no
+    # information about future process noise, future inflation or calendar shocks. Default keeps the frozen prior.
+    case_basis: str = "realized"
 
     @classmethod
     def from_dict(cls, d: dict) -> "PriorConfig":
         names = {f.name for f in dataclasses.fields(cls)}
+        required = {f.name for f in dataclasses.fields(cls) if f.default is dataclasses.MISSING}
         unknown = set(d) - names
-        missing = names - set(d)
+        missing = required - set(d)
         if unknown or missing:
             raise ValueError(f"prior config: unknown keys {sorted(unknown)}, missing keys {sorted(missing)}")
         out = {k: tuple(v) if isinstance(v, list) else v for k, v in d.items()}
@@ -122,6 +129,8 @@ class PriorConfig:
             p = getattr(cfg, name)
             if len(p) != 3 or abs(sum(p) - 1.0) > 1e-3 or min(p) < 0:
                 raise ValueError(f"{name} must be 3 probabilities summing to 1")
+        if cfg.case_basis not in CASE_BASES:
+            raise ValueError(f"case_basis must be one of {CASE_BASES}")
         return cfg
 
     def mechanism_off(self, *names: str) -> "PriorConfig":
@@ -398,7 +407,15 @@ def generate(cfg: PriorConfig, batch_size: int, gen: torch.Generator) -> PriorBa
     g_rep = pattern_cdf(fam3, th3, om3, lags0[:, :, 1:] * speed * r_speed)  # H_i(j)
     g_j = g_paid[:, :, 1:]
     w = ((g_rep - g_j) / (1.0 - g_j).clamp_min(1e-6)).clamp(0.0, 1.0)
-    true_os = w * future.clamp_min(0.0)
+    if cfg.case_basis == "realized":
+        true_os = w * future.clamp_min(0.0)
+    elif cfg.case_basis == "expected":
+        # E[outstanding on reported claims | AY parameters, cost level of the cell's calendar year]
+        # = w * ELR_i * (1 - G_i(j)) * infl_ij = ELR_i * (H_i(j) - G_i(j)) * infl_ij; no random number is drawn here,
+        # so the rest of the batch (paid, targets, every other draw) is identical to the realized basis
+        true_os = w * elr[:, :, None] * (1.0 - g_j).clamp_min(0.0) * infl
+    else:
+        raise ValueError(f"case_basis must be one of {CASE_BASES}")
     bias = r.ur(cfg.case_bias_mean, b)
     b_ay = _ar1(r, b, N_AY, r.ur(cfg.case_ay_rho, b), r.ur(cfg.case_ay_sd, b))
     d_cal = _ar1(r, b, N_CAL, r.ur(cfg.case_cal_rho, b), r.ur(cfg.case_cal_sd, b))

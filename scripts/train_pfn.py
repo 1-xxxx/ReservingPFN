@@ -153,6 +153,8 @@ def main() -> None:
             prior_sha = conjugate_sha(cfg_all)
         if ab.get("prior_off"):
             prior = prior.mechanism_off(*ab.pop("prior_off"))
+        if "case_basis" in ab:  # paper revision ablation (docs/paper_revision_plan.md)
+            prior = dataclasses.replace(prior, case_basis=ab.pop("case_basis"))
         if "noise_probs" in ab:
             prior = dataclasses.replace(prior, noise_probs=tuple(ab.pop("noise_probs")))
         paid_only = bool(ab.pop("paid_only", False))
