@@ -54,3 +54,15 @@ I_ij 是从事故年到该单元格日历年的累计通胀（在该单元格的
 ## 7. 防泄露
 
 训练只读合成数据（R1、R2）。检查点只按合成验证集选择。评测用与其他消融相同的脚本，对冻结的检查点推理一次并评分，不做任何选择或调整。
+
+## 8. 运行记录（训练完成后追加）
+
+| 运行 | 运行目录 | 训练所用提交 | 开始（UTC） | 结束（UTC） |
+| --- | --- | --- | --- | --- |
+| `case_exp_5m` | `runs/phase4_ablation_case_exp_5m_20261217T033302Z` | `1c30826d6d0179e8ff6d02a16826eb2c8fedb153`（dirty: false） | 2026-12-17T03:33:01Z | 2026-12-17T04:20:50Z |
+| `case_exp_5m_s2` | `runs/phase4_ablation_case_exp_5m_s2_20261217T042051Z` | `1c30826d6d0179e8ff6d02a16826eb2c8fedb153`（dirty: false） | 2026-12-17T04:20:50Z | 2026-12-17T05:08:34Z |
+| `case_exp_5m_s3` | `runs/phase4_ablation_case_exp_5m_s3_20261217T050835Z` | `1c30826d6d0179e8ff6d02a16826eb2c8fedb153`（dirty: false） | 2026-12-17T05:08:34Z | 2026-12-17T05:56:20Z |
+
+开始与结束时间取自驱动日志 `runs/case_exp_driver.log` 的 START/DONE 行；提交与 dirty 标记取自各运行目录的 `run_meta.json`。
+
+评测与配对检验由 `scripts/run_phase4_ablations_eval.py --append --runs <上述三个运行目录>` 和 `scripts/run_phase4_ablation_tests.py` 产生（2026-12-17T05:56:20Z 至 05:56:29Z），未改动第 2–5 节登记的变体、种子或解读规则。
