@@ -3,10 +3,11 @@ cluster_bootstrap.csv,156,0,156,72,84
 coldstart_significance.csv,16,0,16,0,16
 coldstart_curve_significance.csv,64,0,64,0,64
 coldstart_vs_bf.csv,80,20,60,0,60
-ablation_significance.csv,34,0,34,0,34
+ablation_significance.csv,40,0,40,0,40
 pic_significance.csv,8,0,8,0,8
 pic_ok_significance.csv,28,0,28,0,28
 pic_threshold_sensitivity.csv,6,1,5,0,5
 review_check_bootstrap.csv,6,2,4,0,4
 paper_benchmarks/benchmarks_significance.csv,26,0,26,0,26
-total,424,23,401,72,329
+paper_revision/revision_comparisons.csv,24,13,11,0,11
+total,454,36,418,72,346

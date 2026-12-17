@@ -21,6 +21,11 @@ comparisons.
   benchmarks (A1), the correlated chain ladder (A2) and TabPFN (A3) on the 750 test triangles; all new. The CCL check
   and its diagnostic refit (reports/paper_benchmarks/ccl_check.md) are descriptive diagnostics of CCL alone, with no
   comparison between methods, and are not counted.
+- reports/paper_revision/revision_comparisons.csv (paper revision, docs/paper_revision_plan.md section 9): the
+  company-cluster robust t-tests repeat the twelve ReservingPFN-versus-benchmark CRPS comparisons of
+  cluster_bootstrap.csv with another inference and are duplicates; the CCL subset over all test triangles repeats a
+  comparison of benchmarks_significance.csv; the other CCL subsets, TabPFN without its most extreme triangle and the
+  case-reserve basis summaries are new. The descriptive numbers in revision_descriptive.csv are not comparisons.
 Output: reports/phase4/posthoc_comparison_count.csv.
 """
 from __future__ import annotations
@@ -53,6 +58,8 @@ def keys(name: str, d: pd.DataFrame) -> list[tuple]:
         return [(r.model_a, r.model_b, r.loss, "test_all") for r in d.itertuples()]
     if name == "benchmarks_significance":
         return [(r.model, r.comparator, r.loss, "test_all") for r in d.itertuples()]
+    if name == "revision_comparisons":
+        return [(r.model_a, r.model_b, r.loss, r.group) for r in d.itertuples()]
     if name == "pic_threshold_sensitivity":
         return [("pfn", "pic" if r.registered else f"pic_max_log_sd_{r.max_log_sd}", "crps", "test_all")
                 for r in d.itertuples()]
@@ -62,8 +69,8 @@ def keys(name: str, d: pd.DataFrame) -> list[tuple]:
 # Tables that a duplicate is attributed to come first.
 POSTHOC = ["cluster_bootstrap", "coldstart_significance", "coldstart_curve_significance", "coldstart_vs_bf",
            "ablation_significance", "pic_significance", "pic_ok_significance", "pic_threshold_sensitivity",
-           "review_check_bootstrap", "benchmarks_significance"]
-SOURCE = {"benchmarks_significance": PB}  # every other table is in reports/phase4
+           "review_check_bootstrap", "benchmarks_significance", "revision_comparisons"]
+SOURCE = {"benchmarks_significance": PB, "revision_comparisons": ROOT / "reports/paper_revision"}  # others: reports/phase4
 INTERVAL_COLS = ["mean_model", "mean_baseline", "delta_tri", "lo_tri", "hi_tri", "delta_com", "lo_com", "hi_com"]
 
 
@@ -96,7 +103,8 @@ def main() -> None:
                 rean += 1
             else:
                 new += 1
-        rows.append({"table": f"{'paper_benchmarks/' if name in SOURCE else ''}{name}.csv", "rows": len(d), "duplicate_rows": dup,
+        prefix = f"{SOURCE[name].relative_to(ROOT / 'reports').as_posix()}/" if name in SOURCE else ""
+        rows.append({"table": f"{prefix}{name}.csv", "rows": len(d), "duplicate_rows": dup,
                      "distinct_comparisons": rean + new, "reanalysis_of_preregistered": rean,
                      "new_posthoc_comparisons": new})
     t = pd.DataFrame(rows)
