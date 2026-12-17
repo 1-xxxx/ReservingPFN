@@ -16,6 +16,7 @@ What is recomputed here:
    CCL and TabPFN rescored from their committed draws, every A1 widening factor re-derived from the committed
    validation objective, and all their summaries, paired tests and LaTeX tables; the CCL check against Meyers (2015)
    and the scoring of its diagnostic refit (reports/paper_benchmarks/ccl_check.md), from their committed draws.
+   The analyses added in the paper revision (reports/paper_revision/, docs/paper_revision_plan.md section 9).
 3. Comparison. Every table this run rewrote is compared with git HEAD and classed as
    - bitwise identical: the same bytes (line endings ignored);
    - numerically equivalent: same rows, columns and text, every number within ATOL + RTOL * max(|a|, |b|);
@@ -175,11 +176,13 @@ def main() -> int:
     run("scripts/run_paper_benchmarks_stats.py")
     run("scripts/run_paper_a2_ccl_check.py")  # descriptive CCL diagnostics, not comparisons (ccl_check.md)
     run("scripts/run_paper_a2_ccl_diagnostic.py", "--score")
+    run("scripts/run_paper_revision_analyses.py")  # paper revision (docs/paper_revision_plan.md, section 9)
     run("scripts/run_phase4_comparison_count.py")  # last: counts the rows of the tables written above, A1-A3 included
 
     print("3. comparing every table this run rewrote with git HEAD")
     classes = {"bitwise": [], "equivalent": [], "failed": []}
     for p in sorted([*P4.glob("*.csv"), *(ROOT / "reports/paper_benchmarks").glob("*.csv"),
+                     *(ROOT / "reports/paper_revision").glob("*.csv"),
                      *(ROOT / "reports/paper_tables").glob("*.tex")]):
         rel_p = p.relative_to(ROOT).as_posix()
         ref = committed(rel_p)
