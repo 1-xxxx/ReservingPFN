@@ -348,7 +348,8 @@ uv run pytest                                  # tests, including the leakage te
 ```
 
 `reproduce_paper.py` reruns both released models on all triangles, recomputes the tables from the saved predictions, and
-fails if anything differs from the committed files beyond a small tolerance. It takes a few minutes on a desktop CPU.
+fails if anything differs from the committed files beyond a small tolerance. On a 4-core Linux machine
+without a GPU it took 6.5 minutes.
 
 It does not retrain the networks or refit the benchmarks. Those results are committed, with their configurations and
 seeds. To train from scratch, use `uv run python scripts/train_pfn.py --stage 3b`; the device is chosen automatically
