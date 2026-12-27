@@ -6,32 +6,36 @@ triangle, it returns a full predictive distribution of the outstanding reserve i
 the company.
 
 > [!NOTE]
-> This is research code and an informal release of results. The work is unpublished: a manuscript is in preparation, and
-> neither the results nor the proofs below have been peer reviewed or reproduced by anyone outside the project.
-> Nothing here is actuarial advice.
+> **Informal research release · December 2026**
+> This repository shares code, trained models and preliminary results. The manuscript is still being revised.
+> The work has not been peer reviewed or independently reproduced. It is intended for research and education.
 
 [Findings](#findings) · [Method](#method) · [Theory and proofs](#theory-and-proofs) · [Evaluation protocol](#evaluation-protocol) ·
 [Quick start](#quick-start) · [Reproduce the results](#reproduce-the-results) · [Data](#data) · [Use of AI](#use-of-ai) · [Citation and license](#citation-and-license)
 
 ## Findings
 
-All numbers refer to 750 test triangles from 241 companies in the CAS Schedule P database (six lines, accident years
-1988–1997 and 1998–2007). The target is the total reserve to development year 10 as a share of premium. The main score
-is the continuous ranked probability score (CRPS, lower is better).
+The test set contains 750 triangles from 241 companies in the CAS Schedule P database, covering six lines and
+two accident-year periods (1988–1997 and 1998–2007). We predict remaining payments through development year 10
+divided by earned premium. The continuous ranked probability score (CRPS) evaluates the whole distribution.
+Lower scores are better.
 
-1. **Accurate without company-level fitting.** Mean CRPS is 0.0348, against 0.0448 for Bornhuetter–Ferguson (BF) and
-   0.0475 for DeepTriangle, the two strongest pre-registered benchmarks. All six Holm-adjusted Diebold–Mariano p-values
-   are at most 0.03, and the gains over BF and DeepTriangle remain significant when triangles are clustered by company.
-2. **Zero-shot intervals are too narrow.** The 95% interval covers only 83.1% of outcomes. One scale factor
-   (s = 1.43), fitted on validation companies before the test run, brings coverage to 94.0%.
-3. **The prior and the case-incurred data matter; the architecture was not shown to.** Without case-incurred data, mean
-   CRPS rises from 0.0347 to 0.0419. Two simpler priors give 0.0373 and 0.0379, mainly because their intervals are far
-   too narrow; after separate calibration the gap is no longer significant. A similarly sized MLP trained on the full
-   prior is not significantly worse than the transformer (0.0367 against 0.0348, p = 0.22).
-4. **More training does not fix a misspecified prior.** From 500,000 to 5 million synthetic triangles, accuracy on real
-   data does not improve, while 95% coverage falls from 95.1–96.4% to 81.5–83.1% (three runs each). In a check with a
-   simple prior whose exact posterior is known, the network is not over-confident. Together this points to a gap between
-   the prior and real triangles.
+1. **Accuracy on held-out companies.** Mean CRPS was **0.0348** for the zero-shot model, **0.0448** for
+   Bornhuetter–Ferguson (BF) and **0.0475** for DeepTriangle. These are reductions of 22% and 27% in mean CRPS.
+   The gains over both methods remained significant in the [company-cluster analysis](#evaluation-protocol).
+2. **Intervals were too narrow.** The nominal 95% interval covered **83.1%** of outcomes. Scaling the spread by
+   1.43 using 135 real validation triangles raised coverage to **94.0%** and increased mean width from 0.178 to
+   0.255 of premium. This calibration uses realized reserves. Its availability depends on the valuation date.
+3. **Case-incurred data helped.** At the same training budget of two million triangles, removing this input
+   raised mean CRPS from 0.0347 to 0.0419. At five million triangles, a similarly sized MLP trained on the
+   same prior scored 0.0367 versus 0.0348 for the transformer. One MLP run showed no significant difference
+   (paired test, p = 0.22). Architectural equivalence remains unproven.
+4. **Simpler priors produced narrower intervals.** Two reduced priors scored 0.0373 and 0.0379. After fitting a
+   separate spread factor for each model, the difference from the full prior was no longer significant.
+5. **Longer training reduced coverage.** Across three runs at each budget, 95% coverage on real triangles fell
+   from 95.1–96.4% at 500,000 synthetic triangles to 81.5–83.1% at five million. Mean CRPS showed no clear
+   improvement. The [exact-posterior check](#empirical-check-against-an-exact-posterior) suggests that a gap
+   between the synthetic prior and real claims experience may help explain this pattern.
 
 ### Main results
 
@@ -56,7 +60,7 @@ is the continuous ranked probability score (CRPS, lower is better).
 CRPS, error and width are shares of premium. The large means of the chain-ladder methods come from a minority of
 irregular triangles; their medians are much closer.
 
-![Empirical coverage against median interval width for all pre-registered methods](docs/figures/coverage_width.png)
+![Empirical coverage against median interval width for the main comparison methods](docs/figures/coverage_width.png)
 
 *Coverage against median interval width on the test triangles; the dotted line is the nominal level. "ReservingPFN + R8"
 is the calibrated model.*
@@ -77,9 +81,23 @@ is the calibrated model.*
 - **Scope.** There is no tail beyond development year 10, no one-year claims development result, no joint distribution
   across accident years, and no claim about Solvency II or any other capital standard.
 
-An extension model for young portfolios (3 to 10 accident years) has a mean CRPS 16–23% below BF for those sizes. The
-evidence is clearest for 3 and 4 years. The test used mature companies cut to a few years, which is optimistic for a
-genuinely new one. See [the figure](reports/paper_figures/fig_coldstart_curve.pdf).
+### Short histories and sensitivity to simulated case reserves
+
+**Short histories.** We tested a separate model by keeping only the latest accident years of mature portfolios.
+With four years, its mean CRPS was 0.0656 against 0.0840 for BF. With five years, the scores were 0.0583 and
+0.0723. The extension trained on 3–10 years. With two years it still scored better on average, but with one year
+it scored 0.3644 against 0.3530 and tended to understate the reserve. Both are extrapolations. These exploratory
+tests may be optimistic for genuinely new portfolios.
+[Full results](reports/phase4/coldstart_curve.md) · [Curve](reports/paper_figures/fig_coldstart_curve.pdf)
+
+**Case reserves.** The original simulator uses realized future attritional payments to construct simulated case
+reserves. We tested a version based on expected payments at current cost levels. Across three matched pairs
+of training runs, mean CRPS changed by −0.0003 (expected minus realized, triangle-weighted 95% company-cluster
+interval [−0.0022, 0.0019]). There was no clear loss of accuracy. Uncalibrated 95% coverage rose from
+81.5–83.1% to 87.9–88.4%, still below nominal. The experiment was exploratory. The average across pairs was
+added after seeing the individual results.
+[Plan](docs/paper_revision_plan.md) · [Individual runs](reports/phase4/ablation_significance.csv) ·
+[Paired comparisons](reports/paper_revision/revision_comparisons.csv) · [Coverage](reports/paper_revision/revision_descriptive.csv)
 
 ## Method
 
@@ -104,7 +122,145 @@ Exported to ONNX, it needs about 2 ms per triangle on a CPU. See
 [`src/model/reserving_pfn.py`](src/model/reserving_pfn.py).
 
 **Calibration.** The calibrated version stretches the predictive distribution around its median by one factor,
-$`Q_s(u) = m + s\,(Q(u) - m)`$. The factor is shared by all lines and periods.
+$`Q_s(u) = m + s\,(Q(u) - m)`$. The main factor is shared by all lines and periods.
+In an [exploratory cross-period check](reports/phase4/review_oot_r8.csv), fitting the scale on the 67 earlier
+validation triangles alone gave a factor of 1.57 and 96.5% coverage on the 373 later test triangles. The prior
+design used both periods, so this checks transfer of the scale factor only.
+
+## Theory and proofs
+
+These draft results describe the population training objective, the effect of using 200 bins and the limits of training
+under a fixed prior. They do not guarantee convergence of a finite network. Proposition 1 is standard.
+
+**Notation.** $`x`$ is the observed upper triangle with premiums, $`y`$ a reserve target, $`\Pi`$ the prior and
+$`p(x,y)`$ the joint distribution it implies. The population objective for a predictor # ReservingPFN
+
+**Amortized Bayesian inference for non-life loss reserving.** ReservingPFN is a prior-data fitted network (PFN) trained
+only on synthetic run-off triangles drawn from an explicit actuarial prior. Given a real 10 × 10 paid and case-incurred
+triangle, it returns a full predictive distribution of the outstanding reserve in one forward pass, with no fitting to
+the company.
+
+> [!NOTE]
+> **Informal research release · December 2026**
+> This repository shares code, trained models and preliminary results. The manuscript is still being revised.
+> The work has not been peer reviewed or independently reproduced. It is intended for research and education.
+
+[Findings](#findings) · [Method](#method) · [Theory and proofs](#theory-and-proofs) · [Evaluation protocol](#evaluation-protocol) ·
+[Quick start](#quick-start) · [Reproduce the results](#reproduce-the-results) · [Data](#data) · [Use of AI](#use-of-ai) · [Citation and license](#citation-and-license)
+
+## Findings
+
+The test set contains 750 triangles from 241 companies in the CAS Schedule P database, covering six lines and
+two accident-year periods (1988–1997 and 1998–2007). We predict remaining payments through development year 10
+divided by earned premium. The continuous ranked probability score (CRPS) evaluates the whole distribution.
+Lower scores are better.
+
+1. **Accuracy on held-out companies.** Mean CRPS was **0.0348** for the zero-shot model, **0.0448** for
+   Bornhuetter–Ferguson (BF) and **0.0475** for DeepTriangle. These are reductions of 22% and 27% in mean CRPS.
+   The gains over both methods remained significant in the [company-cluster analysis](#evaluation-protocol).
+2. **Intervals were too narrow.** The nominal 95% interval covered **83.1%** of outcomes. Scaling the spread by
+   1.43 using 135 real validation triangles raised coverage to **94.0%** and increased mean width from 0.178 to
+   0.255 of premium. This calibration uses realized reserves. Its availability depends on the valuation date.
+3. **Case-incurred data helped.** At the same training budget of two million triangles, removing this input
+   raised mean CRPS from 0.0347 to 0.0419. At five million triangles, a similarly sized MLP trained on the
+   same prior scored 0.0367 versus 0.0348 for the transformer. One MLP run showed no significant difference
+   (paired test, p = 0.22). Architectural equivalence remains unproven.
+4. **Simpler priors produced narrower intervals.** Two reduced priors scored 0.0373 and 0.0379. After fitting a
+   separate spread factor for each model, the difference from the full prior was no longer significant.
+5. **Longer training reduced coverage.** Across three runs at each budget, 95% coverage on real triangles fell
+   from 95.1–96.4% at 500,000 synthetic triangles to 81.5–83.1% at five million. Mean CRPS showed no clear
+   improvement. The [exact-posterior check](#empirical-check-against-an-exact-posterior) suggests that a gap
+   between the synthetic prior and real claims experience may help explain this pattern.
+
+### Main results
+
+| Method | Mean CRPS | Median CRPS | Mean abs. error | 95% coverage | Mean 95% width |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **ReservingPFN, zero-shot** | 0.0348 | 0.0160 | 0.0463 | 83.1% | 0.178 |
+| **ReservingPFN, calibrated** (s = 1.43) | 0.0337 | 0.0163 | 0.0463 | 94.0% | 0.255 |
+| Bornhuetter–Ferguson | 0.0448 | 0.0271 | 0.0563 | 89.3% | 0.448 |
+| DeepTriangle | 0.0475 | 0.0319 | 0.0642 | 95.2% | 0.335 |
+| Bayesian CSR, with failure rule | 0.0886 | 0.0236 | 0.2098 | 86.9% | 1.057 |
+| Bayesian CSR | 0.0953 | 0.0237 | 0.3618 | 86.8% | 2.044 |
+| ODP bootstrap | 0.0956 | 0.0229 | 0.1486 | 78.9% | 1.325 |
+| Mack chain ladder | 0.0970 | 0.0223 | 0.1486 | 70.3% | 0.483 |
+| *Added after the test run (post hoc):* | | | | | |
+| TabPFN v2, across triangles † | 0.0369 | 0.0183 | 0.0498 | 92.1% | 0.268 |
+| Correlated chain ladder (hierarchical prior) | 0.0785 | 0.0244 | 0.1499 | 79.3% | 0.640 |
+| Paid–incurred chain | 0.1290 | 0.0180 | 0.2227 | 67.5% | 0.865 |
+| TabPFN v2, within one triangle | 0.4061 | 0.0352 | 0.5240 | 78.0% | 5.773 |
+
+† Uses 135 real triangles with their realized reserves as context, which would not be available at a real valuation date.
+
+CRPS, error and width are shares of premium. The large means of the chain-ladder methods come from a minority of
+irregular triangles; their medians are much closer.
+
+![Empirical coverage against median interval width for the main comparison methods](docs/figures/coverage_width.png)
+
+*Coverage against median interval width on the test triangles; the dotted line is the nominal level. "ReservingPFN + R8"
+is the calibrated model.*
+
+### Where it does not work
+
+- **Sparse triangles.** On the 15 test triangles with at most 27 of 55 positive paid cells, mean CRPS is 0.197, more
+  than twice that of BF (0.095) and DeepTriangle (0.077).
+- **Products liability.** DeepTriangle is slightly better (0.096 against 0.102).
+- **The later period.** For accident years 1998–2007 alone, an advantage over BF and DeepTriangle cannot be claimed: the
+  company-weighted intervals of the difference include zero.
+- **Paid data only.** Without case-incurred data, the advantage over BF is small and not shown to differ from zero.
+- **Generic tabular models.** TabPFN v2 does poorly on a single triangle, but given 135 real triangles with known
+  outcomes it reaches a similar CRPS (difference −0.0020, 95% interval −0.0068 to 0.0027). We do not claim to
+  outperform tabular foundation models in general.
+- **A pre-specified sanity check failed.** Adding a large settled claim to the latest diagonal should have raised that
+  accident year's reserve in at least 27 of 30 triangles. It did so in 9.
+- **Scope.** There is no tail beyond development year 10, no one-year claims development result, no joint distribution
+  across accident years, and no claim about Solvency II or any other capital standard.
+
+### Short histories and sensitivity to simulated case reserves
+
+**Short histories.** We tested a separate model by keeping only the latest accident years of mature portfolios.
+With four years, its mean CRPS was 0.0656 against 0.0840 for BF. With five years, the scores were 0.0583 and
+0.0723. The extension trained on 3–10 years. With two years it still scored better on average, but with one year
+it scored 0.3644 against 0.3530 and tended to understate the reserve. Both are extrapolations. These exploratory
+tests may be optimistic for genuinely new portfolios.
+[Full results](reports/phase4/coldstart_curve.md) · [Curve](reports/paper_figures/fig_coldstart_curve.pdf)
+
+**Case reserves.** The original simulator uses realized future attritional payments to construct simulated case
+reserves. We tested a version based on expected payments at current cost levels. Across three matched pairs
+of training runs, mean CRPS changed by −0.0003 (expected minus realized, triangle-weighted 95% company-cluster
+interval [−0.0022, 0.0019]). There was no clear loss of accuracy. Uncalibrated 95% coverage rose from
+81.5–83.1% to 87.9–88.4%, still below nominal. The experiment was exploratory. The average across pairs was
+added after seeing the individual results.
+[Plan](docs/paper_revision_plan.md) · [Individual runs](reports/phase4/ablation_significance.csv) ·
+[Paired comparisons](reports/paper_revision/revision_comparisons.csv) · [Coverage](reports/paper_revision/revision_descriptive.csv)
+
+## Method
+
+![Training on simulated triangles, inference on real ones](docs/figures/overview.png)
+
+**Prior.** A simulator draws complete 10 × 10 squares of paid and case-incurred loss ratios. It combines:
+
+- development patterns (exponential, Weibull, log-logistic), settlement-speed changes and three noise structures;
+- calendar-year inflation with regime shifts;
+- reporting delay, case-reserve adequacy cycles and recoveries, which allow negative increments;
+- large losses, catastrophe years and calendar-year shocks;
+- data artifacts.
+
+Its ranges came from the literature and from the upper triangles of validation companies only, and it was frozen before
+the network was trained. See [`configs/phase2_prior.yaml`](configs/phase2_prior.yaml) and
+[`src/prior_engine/generator.py`](src/prior_engine/generator.py).
+
+**Network.** A transformer encoder (8 layers, width 256, 6.4 million parameters) reads the 55 observed cells as tokens
+and answers 10 queries: the reserves of accident years 2 to 10 and the total. Each answer is a distribution over 200
+bins. The main model saw 5 million synthetic triangles, each once, which took about 47 minutes on an Apple M4 Max.
+Exported to ONNX, it needs about 2 ms per triangle on a CPU. See
+[`src/model/reserving_pfn.py`](src/model/reserving_pfn.py).
+
+**Calibration.** The calibrated version stretches the predictive distribution around its median by one factor,
+$`Q_s(u) = m + s\,(Q(u) - m)`$. The main factor is shared by all lines and periods.
+In an [exploratory cross-period check](reports/phase4/review_oot_r8.csv), fitting the scale on the 67 earlier
+validation triangles alone gave a factor of 1.57 and 96.5% coverage on the 373 later test triangles. The prior
+design used both periods, so this checks transfer of the scale factor only.
 
 ## Theory and proofs
 
@@ -112,12 +268,13 @@ The statements below say what the network learns, how much the 200 bins cost, an
 draft results. Proposition 1 is standard and included for context only.
 
 **Notation.** $`x`$ is the observed upper triangle with premiums, $`y`$ a reserve target, $`\Pi`$ the prior and
-$`p(x,y)`$ the joint distribution it implies. The network $`q`$ minimizes
+$`p(x,y)`$ the joint distribution it implies. q`$ is
 $`\mathcal{L}(q) = \mathbb{E}_{(x,y)\sim p}[-\log q(y \mid x)]`$. For distribution functions with finite mean, let
 $`D(F,G) = \bigl(\int (F-G)^2\,dz\bigr)^{1/2}`$, the Cramér distance.
 
 ### Proposition 1: the training target is the Bayesian posterior predictive
 
+Assume the conditional law has a density with respect to the same reference measure as the forecasts.
 If $`\mathcal{L}`$ is finite at $`p(\cdot \mid \cdot)`$, then for every conditional density $`q`$
 
 ```math
@@ -137,7 +294,7 @@ almost everywhere. By Bayes' theorem, $`p(y\mid x) = \int p(y\mid x,\theta)\,\Pi
 
 </details>
 
-### Proposition 2: binning does not bias the target, even with point masses
+### Proposition 2: optimal bin probabilities, including for outcomes with point masses
 
 Reserves can be exactly zero, so they need not have a density. The network outputs
 $`q(y\mid x) = \sum_{k=1}^{K} w_k(x)\,u_k(y)`$ with fixed bins $`B_k`$ and fixed shapes $`u_k`$: uniform on the interior
@@ -163,7 +320,7 @@ cross-entropy between two probability vectors, which by Gibbs' inequality is min
 
 </details>
 
-### Proposition 3: the cost of binning is small and computable
+### Proposition 3: a bound on the cost of binning
 
 Fix $`x`$. Let $`F`$ be the distribution function of $`Y`$ given $`x`$, with finite mean, let $`\hat F`$ be the binned
 distribution with the exact bin probabilities $`w_k`$, and let $`b_1 \lt \dots \lt b_{K-1}`$ be the bin edges.
@@ -181,11 +338,12 @@ distribution with the exact bin probabilities $`w_k`$, and let $`b_1 \lt \dots \
 
 where $`\sigma_1, \sigma_K`$ are the scales of the half-normal tails.
 
-(ii) If a quantile of $`F`$ lies in an interior bin, the same quantile of $`\hat F`$ lies in the closure of that bin.
-The two differ by at most the bin width.
+(ii) For an interior bin and a probability level $`F(b_{k-1}-) \lt u \le F(b_k-)`$, the two lower quantiles at $`u`$
+lie in the closure of the bin and differ by at most its width.
 
-For the main model on the test triangles, the interior term is 0.3% of the expected CRPS for the median triangle, with
-the network's own bin probabilities in place of the exact ones.
+As a diagnostic, we substituted the network's bin probabilities for the unknown exact ones. The median ratio of
+the interior term to the model's expected CRPS under its own forecast was 0.3% across the test set. This calculation
+excludes the two tail terms and cannot bound the full prediction error.
 
 <details>
 <summary>Proof</summary>
@@ -203,9 +361,8 @@ On the lower outer bin both functions lie in $`[0,w_1]`$, so $`(\hat F-F)^2 \le 
 $`\int_{-\infty}^{b_1}F\,dz = \mathbb{E}_F[(b_1-Y)_+]`$, and $`\int_{-\infty}^{b_1}\hat F\,dz = w_1\sigma_1\sqrt{2/\pi}`$
 for the half-normal tail. This gives $`\tau_1`$. The upper outer bin is the same with $`1-F`$ and $`1-\hat F`$.
 
-(ii) If $`Q_F(u) = \inf\{z : F(z)\ge u\}`$ lies in the interior bin $`B_k`$, then $`F(b_{k-1}-) \lt u \le F(b_k-)`$, that
-is, $`\hat F(b_{k-1}) \lt u \le \hat F(b_k)`$. Since $`\hat F`$ is continuous and non-decreasing, its $`u`$-quantile lies
-in $`(b_{k-1}, b_k]`$. ∎
+(ii) The assumed inequalities imply $`b_{k-1}\le Q_F(u)\le b_k`$ for $`Q_F(u) = \inf\{z : F(z)\ge u\}`$.
+At the edges $`\hat F(b_{k-1}) \lt u \le \hat F(b_k)`$, so the binned quantile lies in $`(b_{k-1}, b_k]`$. ∎
 
 </details>
 
@@ -240,9 +397,10 @@ $`D(P^\Pi_x,P^\ast_x) \le D(P^\Pi_x,\bar Q_x) + D(\bar Q_x,Q_x) + D(Q_x,P^\ast_x
 
 ### Lemma: dropping the premium level loses nothing under the prior
 
-The network sees loss ratios and relative premiums $`\pi_i/\bar\pi`$, written $`\varphi(x)`$, but not the absolute size
-of the company. Under this prior, $`p(y\mid x) = p(y\mid\varphi(x))`$. For real companies, size may carry information
-that the network does not see.
+Let $`\varphi(x)`$ denote the loss ratios and **unclipped** relative premiums $`\pi_i/\bar\pi`$.
+Under this prior, $`p(y\mid x) = p(y\mid\varphi(x))`$. The implementation clips relative premiums to
+[0.0001, 10000] before taking logs. The lemma concerns removal of the common scale only and does not
+establish sufficiency after clipping. For real companies, absolute size may be informative.
 
 <details>
 <summary>Proof</summary>
@@ -269,18 +427,23 @@ guarantee.
 - **Split by company.** 15% of companies are for validation (44 companies, 135 triangles) and 85% for testing (241
   companies, 750 triangles). A company stays in the same fold in every line and period. No real triangle is used to
   train the network.
-- **One test run.** The checkpoint, bin borders, calibration factor and test plan were committed first. Predictions were
-  saved before the test outcomes were read.
-- **What the registration does not cover.** The five original benchmarks had already been scored on the test companies
-  before the prior was designed, so the protocol constrains ReservingPFN, not the benchmarks.
-- **Confirmatory or exploratory.** Only the comparison with the six pre-registered benchmarks (Bayesian CSR counts
-  twice, with and without its failure rule) is confirmatory. Ablations, stress tests and the comparisons marked post hoc
-  are exploratory and mostly not corrected for multiple testing.
+- **Timing.** The original benchmarks had been scored on the test companies before the prior was designed.
+  A test case motivated the Bayesian CSR failure rule. Both CSR versions appear in the results.
+  The checkpoint, bin borders, calibration factor and analysis plan were fixed before the first ReservingPFN
+  test run. That run saved predictions before reading the test outcomes.
+- **Main comparison.** The plan covered six benchmark rows, including the two CSR variants. The primary
+  comparison weights triangles equally. Ablations, stress tests and additional benchmarks were exploratory.
+- **Clustering by company.** We added cluster-robust t-tests after the main run, with Holm correction over
+  the six comparisons separately for each weighting. With equal weight per triangle all six adjusted p-values
+  were at most 0.033. With equal weight per company, four were below 0.05 (BF 0.033, DeepTriangle 0.024
+  and both CSR variants). Mack and ODP each gave 0.066.
+  [Statistical results](reports/paper_revision/revision_comparisons.csv)
 - **Leakage tests.** [`tests/test_no_leakage.py`](tests/test_no_leakage.py) overwrites the lower triangles with extreme
   values and checks that no model input changes.
 
-The registered rules are in [`docs/preregistration.md`](docs/preregistration.md), and every step can be traced in the
-commit history. The phase reports in `reports/` and most planning documents are in Chinese.
+The dated evaluation rules are in [`docs/preregistration.md`](docs/preregistration.md), and every step can be traced in the
+commit history. The [project specification](reservingpfn_agents.md), [evaluation plan](docs/phase4_plan.md)
+and most phase reports in `reports/` are in Chinese.
 
 ## Quick start
 
@@ -335,21 +498,21 @@ print(f"simulated outcome: {simulated.target_r_total.item():.4f}")
 ```
 
 Rows are accident years and columns development years, oldest first. Only the upper triangle is read; cells below it may
-be `nan`. Case-incurred means paid plus case reserves, without bulk or IBNR reserves. Use the calibrated version for
-real triangles.
+be `nan`. Case-incurred means paid plus case reserves, without bulk or IBNR reserves. Check calibration on relevant historical outcomes before applying the scale to a new portfolio.
 
 ## Reproduce the results
 
 ```bash
 uv run python scripts/download_schedule_p.py   # downloads the CAS files and checks their SHA-256
 uv run python scripts/run_phase0.py            # builds the triangles in data/processed
-uv run python scripts/reproduce_paper.py       # recomputes every table and figure on a CPU
+uv run python scripts/reproduce_paper.py       # checks model inference and regenerates result tables on CPU
 uv run pytest                                  # tests, including the leakage tests
 ```
 
-`reproduce_paper.py` reruns both released models on all triangles, recomputes the tables from the saved predictions, and
-fails if anything differs from the committed files beyond a small tolerance. On a 4-core Linux machine
-without a GPU it took 6.5 minutes.
+`reproduce_paper.py` checks fresh CPU inference against stored predictions for both released models. It rebuilds
+analysis tables and plots using saved predictions and precomputed metrics, then compares regenerated tables with the
+committed versions within numerical tolerances. The [PR #2 run](https://github.com/1-xxxx/ReservingPFN/pull/2)
+reported 80 tables checked in 6.5 minutes on a four-core Linux CPU.
 
 It does not retrain the networks or refit the benchmarks. Those results are committed, with their configurations and
 seeds. To train from scratch, use `uv run python scripts/train_pfn.py --stage 3b`; the device is chosen automatically
@@ -390,6 +553,7 @@ Generative AI was used throughout this project.
 - **GPT 6.3 Astra** (OpenAI) reviewed a draft of the manuscript. Its questions led to the lemma, Propositions 3 and 4
   and the extension of Proposition 2 to point masses, and it suggested further analyses.
 - **Claude Opus 5.6** (Anthropic) drafted this README from the manuscript and the committed results.
+  ChatGPT (OpenAI) helped check the reported values and revise the public summary.
 
 AI-assisted checks are not peer review. No AI tool generated data or changed a prediction outside the committed scripts.
 
