@@ -141,7 +141,7 @@ almost everywhere. By Bayes' theorem, $`p(y\mid x) = \int p(y\mid x,\theta)\,\Pi
 
 Reserves can be exactly zero, so they need not have a density. The network outputs
 $`q(y\mid x) = \sum_{k=1}^{K} w_k(x)\,u_k(y)`$ with fixed bins $`B_k`$ and fixed shapes $`u_k`$: uniform on the interior
-bins, half-normal on the two outer ones. If $`\mathbb{E}_p[Y^2] < \infty`$, the minimizer of $`\mathcal{L}`$ in this
+bins, half-normal on the two outer ones. If $`\mathbb{E}_p[Y^2] \lt \infty`$, the minimizer of $`\mathcal{L}`$ in this
 class is
 
 ```math
@@ -152,24 +152,21 @@ w_k^\ast(x) = \Pr\nolimits_p(Y \in B_k \mid x), \qquad k = 1,\dots,K .
 <summary>Proof</summary>
 
 The bins are disjoint, so for $`y \in B_k`$ we have $`-\log q(y\mid x) = -\log w_k(x) - \log u_k(y)`$. This holds for
-every real $`y`$, so no density of $`Y`$ is needed. Hence
+every real $`y`$, so no density of $`Y`$ is needed. Hence $`\mathcal{L}(q)`$ is the sum of two terms:
 
-```math
-\mathcal{L}(q) = \mathbb{E}_{x}\Bigl[-\sum_{k=1}^{K} \Pr\nolimits_p(Y\in B_k\mid x)\,\log w_k(x)\Bigr]
-  + \mathbb{E}_{(x,y)}\bigl[-\log u_{k(y)}(y)\bigr],
-```
+1. $`\mathbb{E}_{x}\bigl[-\sum_{k} \Pr\nolimits_p(Y\in B_k\mid x)\,\log w_k(x)\bigr]`$
+2. $`\mathbb{E}_{(x,y)}\bigl[-\log u_{k(y)}(y)\bigr]`$, where $`k(y)`$ is the bin containing $`y`$
 
-where $`k(y)`$ is the bin containing $`y`$. The second term does not depend on $`q`$. It is finite because
-$`-\log u_k`$ is constant on interior bins and grows quadratically on the outer ones, and $`\mathbb{E}_p[Y^2]<\infty`$.
-For each $`x`$ the first term is a cross-entropy between two probability vectors, which by Gibbs' inequality is
-minimized only when they are equal. ∎
+The second term does not depend on the weights $`w_k`$. It is finite because $`-\log u_k`$ is constant on interior bins and
+grows quadratically on the outer ones, and $`\mathbb{E}_p[Y^2] \lt \infty`$. For each $`x`$ the first term is a
+cross-entropy between two probability vectors, which by Gibbs' inequality is minimized only when they are equal. ∎
 
 </details>
 
 ### Proposition 3: the cost of binning is small and computable
 
 Fix $`x`$. Let $`F`$ be the distribution function of $`Y`$ given $`x`$, with finite mean, let $`\hat F`$ be the binned
-distribution with the exact bin probabilities $`w_k`$, and let $`b_1 < \dots < b_{K-1}`$ be the bin edges.
+distribution with the exact bin probabilities $`w_k`$, and let $`b_1 \lt \dots \lt b_{K-1}`$ be the bin edges.
 
 (i) The excess expected CRPS of $`\hat F`$ over $`F`$ is
 
@@ -198,7 +195,7 @@ $`\mathbb{E}\bigl[(G(z)-\mathbf{1}\{Y\le z\})^2\bigr] = G(z)^2 - 2G(z)F(z) + F(z
 with $`G = F`$ and integrating over $`z`$ gives an excess CRPS of $`\int (G-F)^2\,dz`$.
 
 Write $`F(b-)`$ for left limits. $`\hat F`$ is continuous and $`w_k = F(b_k-) - F(b_{k-1}-)`$, so
-$`\hat F(b_k) = F(b_k-)`$ at every edge. For $`b_{k-1}\le z < b_k`$, both $`F(z)`$ and $`\hat F(z)`$ lie in
+$`\hat F(b_k) = F(b_k-)`$ at every edge. For $`b_{k-1}\le z \lt b_k`$, both $`F(z)`$ and $`\hat F(z)`$ lie in
 $`[F(b_{k-1}-), F(b_k-)]`$, an interval of length $`w_k`$. The integral over the bin is therefore at most
 $`(b_k-b_{k-1})\,w_k^2`$.
 
@@ -206,8 +203,8 @@ On the lower outer bin both functions lie in $`[0,w_1]`$, so $`(\hat F-F)^2 \le 
 $`\int_{-\infty}^{b_1}F\,dz = \mathbb{E}_F[(b_1-Y)_+]`$, and $`\int_{-\infty}^{b_1}\hat F\,dz = w_1\sigma_1\sqrt{2/\pi}`$
 for the half-normal tail. This gives $`\tau_1`$. The upper outer bin is the same with $`1-F`$ and $`1-\hat F`$.
 
-(ii) If $`Q_F(u) = \inf\{z : F(z)\ge u\}`$ lies in the interior bin $`B_k`$, then $`F(b_{k-1}-) < u \le F(b_k-)`$, that
-is, $`\hat F(b_{k-1}) < u \le \hat F(b_k)`$. Since $`\hat F`$ is continuous and non-decreasing, its $`u`$-quantile lies
+(ii) If $`Q_F(u) = \inf\{z : F(z)\ge u\}`$ lies in the interior bin $`B_k`$, then $`F(b_{k-1}-) \lt u \le F(b_k-)`$, that
+is, $`\hat F(b_{k-1}) \lt u \le \hat F(b_k)`$. Since $`\hat F`$ is continuous and non-decreasing, its $`u`$-quantile lies
 in $`(b_{k-1}, b_k]`$. ∎
 
 </details>
